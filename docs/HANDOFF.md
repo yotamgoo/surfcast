@@ -37,7 +37,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
 - **Design history:**
   - Rejected: docs/shots/01-02 (first screen), docs/directions/a-corduroy, b-almanac, c-instrument.
     Reasons: decorative illustration, newspaper nostalgia and wordiness, a crude dial.
-  - References: docs/references (26 images, apps.md, editorial.md, inst.md, BOARD.md, board.jpg).
+  - References: docs/references/BOARD.md (traits and the identity in five lines). The 26 third-party capture images and their lists are kept private, not in the public repo.
 - **Sent to owner, awaiting pick (docs/directions/board-d1-d2.jpg):** D1 "Plate" (polar instrument of the break, light chart paper) and
   D2 "Backlit" (shared-time stack with tapes, dark backlit instrument), output docs/directions/d1-plate.html and d2-backlit.html
   plus d1.jpg / d2.jpg.
@@ -57,3 +57,18 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
 ## Deploy approval (2026-12-13)
 Owner approved (via manager): public repo `surfcast` on `yotamgoo` + GitHub Pages, ONLY after the D1 UI build is finished, reviewed, tests pass. Nothing else (no other hosting, paid features, custom domain).
 Before first push: (1) author emails -> GitHub noreply, keep original history as local backup branch/bundle; (2) keep `docs/references/` and third-party captures out of the public history (URLs stay in BOARD.md); (3) no secrets/home paths/log data; (4) PWA must work under `/surfcast/` (relative start_url/scope/SW paths). Verify live: loads, SW active, spot screen after offline reload. Deploy mechanics via a Sonnet sub-session. iPhone install + airplane test = owner's step.
+
+## Publishing (2026-12-13)
+Live: https://yotamgoo.github.io/surfcast/ . Repo: https://github.com/yotamgoo/surfcast (public). Deployed by `.github/workflows/pages.yml`
+(uploads `app/` on every push to `main`; Pages source = GitHub Actions). Paths in the app are relative, so the `/surfcast/` sub-path works.
+Checked live: data loads, service worker active, all 23 shell files in the cache `surfcast-shell-v5`. Not checked: true offline (network off) reload,
+iPhone Add to Home Screen.
+
+Branches and history (local):
+- `public` = the published line. It tracks `origin/main` (single orphan root commit, author and committer `yotamgoo` with the GitHub noreply address).
+  Continue work here and push with `git push` (that updates `origin/main`). Local `main` is an archive of the full private history. Do not push it.
+- `main` (local) = original history incl. `docs/references/` (third-party captures) and the old author email. Never push it.
+- `backup/original-history` and `~/SurfCast-backup-2026-12-13.bundle` = backups of the original history. Never delete.
+- Repo-local git identity is the noreply one. On `public`, `docs/references/*` (except BOARD.md) and `docs/directions/board-d1-d2.jpg` exist only as untracked
+  local files. Never `git add` them (add them to `.git/info/exclude`).
+- Bump `CACHE` in `app/sw.js` whenever a shell file changes.
