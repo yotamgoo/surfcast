@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e0d">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f1efe8">
+<title>Uluwatu · D2 Backlit</title>
+<!--
+  D2 · BACKLIT — a backlit instrument face for the sea, time first.
+
+  TYPE
+  - Geist (grotesque): engineered, low-contrast, true tabular figures (tnum) so numbers do not jitter while
+    the cursor scrubs; its light weight stays crisp at 76 px for the one focal number.
+  - Geist Mono (scale labels): same skeleton as Geist, so axis/tape labels read as the instrument's own
+    engraving rather than a second voice.
+
+  COLOUR
+  - Field #0a0e0d: green-black of an unlit CRT/panel, not pure black and not navy-slate.
+  - Ink #e2ebe6: cool phosphor white, used at four fixed strengths for hierarchy (no greys invented per element).
+  - Signal = FMS magenta #ff5cc0. In glass cockpits magenta marks the active route / the target to fly to:
+    "this is where you go". It is the complement of the green-black field, so it is luminous at small sizes,
+    and it is neither teal nor lime. Used ONLY for go: score >= 7, offshore wind, ideal height band.
+  - Onshore #a3876a: dusty ochre, muted, warm against the cool field: bad but not alarming.
+  - Daylight variant (prefers-color-scheme: light or ?theme=light): chart paper, ink-black, deeper magenta.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --field:#0a0e0d; --dayf:#121916; --nightf:#080b0a;
+  --ink:#e2ebe6; --ink-rgb:226,235,230;
+  --i1:rgba(var(--ink-rgb),.92); --i2:rgba(var(--ink-rgb),.56); --i3:rgba(var(--ink-rgb),.30); --i4:rgba(var(--ink-rgb),.13); --i5:rgba(var(--ink-rgb),.06);
+  --sig:#ff5cc0; --sig-rgb:255,92,192;
+  --on:#a3876a;
+  --sheet:#111715;
+  --hair:.75px;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  --sans:"Geist",system-ui,-apple-system,sans-serif;
+}
+:root[data-theme=light]{
+  --field:#f1efe8; --dayf:#fbfaf6; --nightf:#e3e1d9;
+  --ink:#151918; --ink-rgb:21,25,24;
+  --i1:rgba(var(--ink-rgb),.94); --i2:rgba(var(--ink-rgb),.60); --i3:rgba(var(--ink-rgb),.34); --i4:rgba(var(--ink-rgb),.14); --i5:rgba(var(--ink-rgb),.06);
+  --sig:#c3137f; --sig-rgb:195,19,127; --on:#93683f; --sheet:#fbfaf6;
+}
+*{box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--field)}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--field);color:var(--ink);font-family:var(--sans);
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;transition:background-color .3s ease}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:focus-visible{outline:1px solid var(--sig);outline-offset:2px}
+.app{height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto auto 1fr auto;
+  padding:max(env(safe-area-inset-top),10px) 0 max(env(safe-area-inset-bottom),6px)}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px;height:52px}
+h1{margin:0;font-weight:560;font-size:21px;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}
+.offline-ic{display:none;width:16px;height:16px;color:var(--on)}
+[data-state=offline] .offline-ic{display:block}
+.next{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 14px;border-radius:2px;transition:transform .14s var(--ease-out),opacity .2s}
+.next:active{transform:scale(.97)}
+.next .tm{font-size:15px;font-weight:450;color:var(--i2);letter-spacing:.01em}
+.next .sc{font-size:15px;font-weight:560;color:var(--sig)}
+.next .dot{width:6px;height:6px;border-radius:50%;background:var(--sig);box-shadow:0 0 8px rgba(var(--sig-rgb),.7)}
+.next[aria-current=true] .tm{color:var(--i1)}
+
+/* readout */
+.readout{display:flex;align-items:center;gap:0;height:150px;padding:0 20px}
+.score{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:44px;min-height:96px;
+  margin-right:auto;position:relative;transition:transform .14s var(--ease-out)}
+.score:active{transform:scale(.97)}
+.score .n{font-weight:340;font-size:78px;line-height:.86;letter-spacing:-.045em;color:var(--i1)}
+.score.go .n{color:var(--sig)}
+.score.dark .n{opacity:.42}
+.score .t{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--i2);margin-top:10px;display:flex;align-items:center;gap:6px}
+.score .t svg{width:11px;height:11px;color:var(--i3)}
+.gauges{display:flex;align-items:center;gap:10px}
+#bearing{width:70px;height:70px;overflow:visible}
+.tape{width:40px;height:116px;overflow:visible;margin-top:12px}
+.inst{position:relative;min-height:0;touch-action:none;cursor:ew-resize;outline:none}
+svg text{user-select:none;-webkit-user-select:none;pointer-events:none}
+.inst,.readout,.week{user-select:none;-webkit-user-select:none}
+.inst svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+
+/* week stripe */
+.week{display:grid;grid-template-columns:repeat(7,1fr);padding:4px 14px 2px;height:64px}
+.day{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:7px;min-height:52px;padding:0 3px 4px;position:relative;
+  transition:transform .14s var(--ease-out)}
+.day:active{transform:scale(.96)}
+.day .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5px;height:20px}
+.day .cells i{display:block;height:100%}
+.day .l{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--i3);text-align:center;transition:color .2s}
+.day[aria-pressed=true] .l{color:var(--i1)}
+.day::before{content:"";position:absolute;left:3px;right:3px;top:6px;height:4px;border:var(--hair) solid var(--i1);border-bottom:0;
+  opacity:0;transform:translateY(3px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.day[aria-pressed=true]::before{opacity:1;transform:none}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .28s ease}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--sheet);
+  border-top:var(--hair) solid var(--i3);padding:6px 20px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .22s cubic-bezier(.4,0,1,1);touch-action:none}
+.sheet.open{transform:none;transition:transform .34s var(--ease-drawer)}
+.grab{display:block;width:100%;height:28px;position:relative}
+.grab::after{content:"";position:absolute;left:50%;top:12px;width:36px;height:0;border-top:1.5px solid var(--i3);transform:translateX(-50%)}
+.sh-top{display:flex;align-items:baseline;gap:14px;margin:4px 0 18px}
+.sh-top .n{font-weight:300;font-size:44px;letter-spacing:-.04em;line-height:1}
+.sh-top .f{font-family:var(--mono);font-size:11px;color:var(--i2);letter-spacing:.02em}
+.fac{display:grid;grid-template-columns:72px 1fr 40px;align-items:center;gap:12px;height:36px;border-top:var(--hair) solid var(--i4)}
+.fac .k{font-size:14px;color:var(--i2)}
+.fac .v{font-family:var(--mono);font-size:12px;text-align:right}
+.fac svg{width:100%;height:12px;overflow:visible}
+.note{font-size:13px;line-height:1.45;color:var(--i2);margin:16px 0 0;max-width:34em}
+.note b{color:var(--i1);font-weight:500}
+.sh-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;border-top:var(--hair) solid var(--i4);padding-top:4px}
+.sh-foot .age{font-family:var(--mono);font-size:10.5px;color:var(--i3);letter-spacing:.03em}
+.theme-btn{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:flex-end;color:var(--i2)}
+.theme-btn svg{width:18px;height:18px}
+
+@media (prefers-reduced-motion: reduce){
+  .sheet,.sheet.open{transition:opacity .2s ease;transform:none;opacity:0;pointer-events:none}
+  .sheet.open{opacity:1;pointer-events:auto}
+  .day::before{transition:opacity .2s}
+}
+</style>
+</head>
+<body>
+<!-- icon family: 16-unit grid, 1px stroke, round caps, no fills -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M8 7.2v4M8 4.8v.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-offline" viewBox="0 0 16 16"><path d="M2.5 6.2a8 8 0 0 1 11 0M4.6 8.4a5 5 0 0 1 6.8 0M6.8 10.6a2 2 0 0 1 2.4 0M3 2.5l10 11" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></symbol>
+  <symbol id="ic-wave" viewBox="0 0 16 16"><path d="M1.5 11c2 0 2.5-6 6-6 2.4 0 3 2.4 1.6 3.4C8 9.3 6.8 8 7.6 7M1.5 13.5h13" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></symbol>
+  <symbol id="ic-theme" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></symbol>
+</svg>
+
+<main class="app" id="app">
+  <header>
+    <h1><span id="name">Uluwatu</span><svg class="offline-ic" aria-label="Offline"><use href="#ic-offline"/></svg></h1>
+    <button class="next" id="next" aria-label="Next good window"><i class="dot"></i><span class="tm" id="nextT"></span><span class="sc" id="nextS"></span></button>
+  </header>
+
+  <section class="readout">
+    <button class="score" id="score" aria-haspopup="dialog" aria-label="Score at cursor. Open why.">
+      <span class="n" id="scoreN">–</span>
+      <span class="t"><span id="scoreT">--:--</span><svg><use href="#ic-info"/></svg></span>
+    </button>
+    <div class="gauges">
+      <svg id="bearing" viewBox="0 0 70 70" aria-label="Swell direction against the reef"></svg>
+      <svg class="tape" id="tapeH" aria-label="Break height"></svg>
+      <svg class="tape" id="tapeT" aria-label="Swell period"></svg>
+      <svg class="tape" id="tapeW" aria-label="Wind speed"></svg>
+    </div>
+  </section>
+
+  <div class="inst" id="inst"><svg id="stack" aria-label="Today: height, wind, tide, daylight"></svg></div>
+
+  <nav class="week" id="week" aria-label="Week"></nav>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Why this score" aria-hidden="true">
+  <button class="grab" id="grab" aria-label="Close"></button>
+  <div class="sh-top"><span class="n" id="shN"></span><span class="f" id="shF"></span></div>
+  <div id="facs"></div>
+  <p class="note"><b>Height is an estimate</b> from open-ocean swell (height, period, direction) against this reef — not a measurement at the break. Band width around the trace = how far the models disagree.</p>
+  <p class="note">Score = 10 × quality × size × wind × tide. Ideal height for this spot is the magenta band, 1.5–3 m; works from 1 m up to 5 m.</p>
+  <div class="sh-foot"><span class="age" id="age"></span><button class="theme-btn" id="themeBtn" aria-label="Toggle daylight theme"><svg><use href="#ic-theme"/></svg></button></div>
+</aside>
+
+<script src="uluwatu-data.js"></script>
+<script>
+(() => {
+const S = window.SNAP, SPOT = S.spot, DAYS = S.days;
+const NS = "http://www.w3.org/2000/svg";
+const qs = new URLSearchParams(location.search);
+const STATE = qs.get("state") || "live";           // live | stale | offline | loading | empty
+const root = document.documentElement;
+if (qs.get("theme")) root.dataset.theme = qs.get("theme");
+else if (matchMedia("(prefers-color-scheme: light)").matches) root.dataset.theme = "light";
+document.getElementById("app").dataset.state = STATE;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- time ---------- */
+const nowParts = S.nowLocal.split("T");
+const snapDayIdx = Math.max(0, DAYS.findIndex(d => d.date === nowParts[0]));
+const hm = s => { const [h, m] = s.split(":").map(Number); return h + m / 60; };
+const snapH = hm(nowParts[1]);
+// stale/offline: the clock has moved on since the snapshot (demo: +6 h 10 min)
+const nowH = (STATE === "stale" || STATE === "offline") ? snapH + 6.17 : snapH;
+const fmt = h => { h = (h + 24) % 24; let H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H = (H + 1) % 24; M = 0; } return String(H).padStart(2, "0") + ":" + String(M).padStart(2, "0"); };
+const WD = ["S","M","T","W","T","F","S"];
+const wd = d => WD[new Date(d + "T12:00").getDay()];
+
+/* ---------- data access ---------- */
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const angDiff = (a, b) => ((b - a + 540) % 360) - 180;
+function row(di, h) { // h integer 0..24
+  if (h >= 24) return DAYS[di + 1] ? DAYS[di + 1].hours[0] : DAYS[di].hours[23];
+  return DAYS[di].hours[clamp(h, 0, 23)];
+}
+function at(di, hf, key) {
+  const h0 = Math.floor(clamp(hf, 0, 24)), t = clamp(hf, 0, 24) - h0;
+  const a = row(di, h0), b = row(di, h0 + 1);
+  if (key === "swD" || key === "windD" || key === "sw2D") return (a[key] + angDiff(a[key], b[key]) * t + 360) % 360;
+  if (key === "c") return lerp(a.conf.c, b.conf.c, t);
+  return lerp(a[key], b[key], t);
+}
+const near = (di, hf) => row(di, Math.round(clamp(hf, 0, 23)));
+function lightAt(di, h) {
+  const s = DAYS[di].sun, ss = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  return Math.min(ss((h - s.rise + .5) / 1), ss((s.set + .5 - h) / 1));
+}
+const relWind = windD => ((windD + 180 - SPOT.facing) % 360 + 540) % 360 - 180; // 0 = blowing out to sea (offshore)
+const relSwell = swD => ((swD - SPOT.facing) % 360 + 540) % 360 - 180;           // 0 = straight onto the reef
+
+/* next good window: earliest session at or after now */
+const sessions = S.sessions.slice().sort((a, b) => (a.day + String(a.from).padStart(2, "0")).localeCompare(b.day + String(b.from).padStart(2, "0")));
+const nextSes = sessions.find(s => s.day > DAYS[snapDayIdx].date || (s.day === DAYS[snapDayIdx].date && s.to > nowH)) || sessions[0];
+const nextDi = DAYS.findIndex(d => d.date === nextSes.day);
+
+/* ---------- svg helpers ---------- */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", Object.assign({ x, y }, attrs), parent); t.textContent = s; return t; }
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+function smooth(pts) { // catmull-rom -> cubic bezier
+  if (!pts.length) return "";
+  let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${c1[0].toFixed(2)},${c1[1].toFixed(2)} ${c2[0].toFixed(2)},${c2[1].toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
+  }
+  return d;
+}
+const MONO = "font-family:var(--mono);font-size:9px;letter-spacing:.04em";
+const HAIR = .75;
+
+/* ---------- state ---------- */
+let day = (STATE === "loading" || STATE === "empty") ? snapDayIdx : snapDayIdx;
+let cur = clamp(nowH, 0, 23.99);
+let G = null;  // geometry
+let dayArrays = null; // current (possibly tweened) arrays for static layer
+
+/* ---------- stack geometry ---------- */
+const stack = document.getElementById("stack");
+function geom() {
+  const r = stack.getBoundingClientRect(), W = r.width, H = r.height;
+  const x0 = 20, x1 = W - 26;
+  const axisH = 22, windH = 46, tideH = 104, gap = 14;
+  const axisY = H - axisH;
+  const tideBot = axisY - 18, tideTop = tideBot - tideH + 12;
+  const windMid = tideTop - gap - windH / 2;
+  const hTop = 14, hBot = windMid - windH / 2 - gap;
+  return { W, H, x0, x1, axisY, tideTop, tideBot, windMid, hTop, hBot,
+    x: h => x0 + (h / 24) * (x1 - x0),
+    h: x => clamp(((x - x0) / (x1 - x0)) * 24, 0, 23.99),
+    yH: m => hBot - (m / 3.25) * (hBot - hTop),
+    yT: s => tideBot - ((s + .7) / 2.4) * (tideBot - tideTop) };
+}
+function arraysFor(di) {
+  const a = { hb: [], w: [], sea: [], score: [], light: [] };
+  for (let h = 0; h <= 24; h++) {
+    const r = row(di, h);
+    a.hb.push(r.hb); a.w.push(r.hb * (1 - r.conf.c) * .62); a.sea.push(r.sea); a.score.push(r.score); a.light.push(lightAt(di, h));
+  }
+  return a;
+}
+function mixArrays(A, B, t) { const o = {}; for (const k in A) o[k] = A[k].map((v, i) => lerp(v, B[k][i], t)); return o; }
+
+let LStatic, LCursor, defs;
+function buildStack() {
+  stack.innerHTML = "";
+  G = geom();
+  stack.setAttribute("viewBox", `0 0 ${G.W} ${G.H}`);
+  defs = el("defs", {}, stack);
+  const hatch = el("pattern", { id: "hatch", width: 4, height: 4, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 4, stroke: "var(--i3)", "stroke-width": .6 }, hatch);
+  LStatic = el("g", {}, stack);
+  LCursor = el("g", {}, stack);
+  drawStatic();
+  drawCursor();
+}
+
+function drawStatic(arr, swapT = 1) {
+  const g = G, A = arr || dayArrays || arraysFor(day);
+  dayArrays = A;
+  LStatic.innerHTML = "";
+  [...defs.querySelectorAll(".dyn")].forEach(n => n.remove());
+  const isLive = !(STATE === "loading" || STATE === "empty");
+  const hasPast = day === snapDayIdx;
+  const nowX = hasPast ? g.x(clamp(nowH, 0, 24)) : (day < snapDayIdx ? g.x1 : g.x0);
+  const di = day, sun = DAYS[di].sun;
+
+  // daylight = field brightness
+  const dl = el("linearGradient", { id: "dl", class: "dyn", gradientUnits: "userSpaceOnUse", x1: g.x0, x2: g.x1, y1: 0, y2: 0 }, defs);
+  [[sun.rise - .6, "var(--nightf)"], [sun.rise + .6, "var(--dayf)"], [sun.set - .6, "var(--dayf)"], [sun.set + .6, "var(--nightf)"]]
+    .forEach(([h, c]) => el("stop", { offset: clamp(h / 24, 0, 1), "stop-color": c }, dl));
+  el("rect", { x: 0, y: 0, width: g.W, height: g.axisY, fill: "url(#dl)" }, LStatic);
+
+  // past (hours gone) — hatched
+  if (nowX > g.x0) el("rect", { x: g.x0, y: 0, width: nowX - g.x0, height: g.axisY, fill: "url(#hatch)", opacity: .5 }, LStatic);
+
+  // height grid + ideal band
+  const ideal = SPOT.size.ideal;
+  const ig = el("linearGradient", { id: "ideal", class: "dyn", gradientUnits: "userSpaceOnUse", x1: 0, x2: 0, y1: g.yH(ideal[0]), y2: g.yH(ideal[1]) }, defs);
+  el("stop", { offset: 0, "stop-color": "var(--sig)", "stop-opacity": .10 }, ig); el("stop", { offset: 1, "stop-color": "var(--sig)", "stop-opacity": 0 }, ig);
+  el("rect", { x: g.x0, y: g.yH(ideal[1]), width: g.x1 - g.x0, height: g.yH(ideal[0]) - g.yH(ideal[1]), fill: "url(#ideal)" }, LStatic);
+  el("line", { x1: g.x0, x2: g.x1, y1: g.yH(ideal[0]), y2: g.yH(ideal[0]), stroke: "rgba(var(--sig-rgb),.6)", "stroke-width": HAIR, "stroke-dasharray": "2 3" }, LStatic);
+  el("line", { x1: g.x0, x2: g.x1, y1: g.yH(ideal[1]), y2: g.yH(ideal[1]), stroke: "rgba(var(--sig-rgb),.22)", "stroke-width": HAIR, "stroke-dasharray": "2 3" }, LStatic);
+  [1, 2, 3].forEach(m => {
+    el("line", { x1: g.x0, x2: g.x1, y1: g.yH(m), y2: g.yH(m), stroke: "var(--i5)", "stroke-width": HAIR }, LStatic);
+    txt(LStatic, g.x1 + 8, g.yH(m) + 3, m, { style: MONO, fill: "var(--i2)" });
+  });
+  el("line", { x1: g.x0, x2: g.x1, y1: g.yH(0), y2: g.yH(0), stroke: "var(--i4)", "stroke-width": HAIR }, LStatic);
+  // hour grid (6-hourly verticals, very faint)
+  for (let h = 6; h < 24; h += 6) el("line", { x1: g.x(h), x2: g.x(h), y1: 6, y2: g.axisY, stroke: "var(--i5)", "stroke-width": HAIR }, LStatic);
+
+  // axis
+  el("line", { x1: g.x0, x2: g.x1, y1: g.axisY, y2: g.axisY, stroke: "var(--i3)", "stroke-width": HAIR }, LStatic);
+  for (let h = 0; h <= 24; h++) {
+    const big = h % 6 === 0, mid = h % 3 === 0;
+    el("line", { x1: g.x(h), x2: g.x(h), y1: g.axisY, y2: g.axisY + (big ? 5 : mid ? 3.5 : 2), stroke: big ? "var(--i2)" : "var(--i3)", "stroke-width": HAIR }, LStatic);
+  }
+  [6, 12, 18].forEach(h => txt(LStatic, g.x(h), g.axisY + 15, String(h).padStart(2, "0"), { style: MONO, fill: "var(--i2)", "text-anchor": "middle" }));
+
+  if (!isLive) {
+    if (STATE === "loading") {
+      const sw = el("line", { x1: g.x0, x2: g.x0, y1: 6, y2: g.axisY, stroke: "var(--i3)", "stroke-width": HAIR }, LStatic);
+      if (!RM) sw.animate([{ transform: "translateX(0)" }, { transform: `translateX(${g.x1 - g.x0}px)` }], { duration: 1600, iterations: Infinity, easing: "linear" });
+    } else {
+      el("line", { x1: g.x0, x2: g.x1, y1: g.yH(0), y2: g.yH(0), stroke: "var(--i3)", "stroke-width": 1, "stroke-dasharray": "1 4" }, LStatic);
+    }
+    return;
+  }
+
+  const P = A.hb.map((v, h) => [g.x(h), g.yH(v)]);
+  // forecast clip
+  const clip = el("clipPath", { id: "fc", class: "dyn" }, defs);
+  el("rect", { x: nowX, y: 0, width: Math.max(0, g.x1 - nowX + 2), height: g.H }, clip);
+  const clipP = el("clipPath", { id: "pc", class: "dyn" }, defs);
+  el("rect", { x: 0, y: 0, width: Math.max(0, nowX), height: g.H }, clipP);
+
+  // confidence band
+  const up = A.hb.map((v, h) => [g.x(h), g.yH(v + A.w[h])]);
+  const lo = A.hb.map((v, h) => [g.x(h), g.yH(Math.max(0, v - A.w[h]))]).reverse();
+  el("path", { d: smooth(up) + "L" + smooth(lo).slice(1) + "Z", fill: "rgba(var(--ink-rgb),.075)", "clip-path": "url(#fc)" }, LStatic);
+  el("path", { d: smooth(up), fill: "none", stroke: "var(--i4)", "stroke-width": HAIR, "clip-path": "url(#fc)" }, LStatic);
+  el("path", { d: smooth(lo), fill: "none", stroke: "var(--i4)", "stroke-width": HAIR, "clip-path": "url(#fc)" }, LStatic);
+  // trace: gone = thin dim, forecast = luminous
+  el("path", { d: smooth(P), fill: "none", stroke: "var(--i3)", "stroke-width": 1, "clip-path": "url(#pc)" }, LStatic);
+  el("path", { d: smooth(P), fill: "none", stroke: "var(--i1)", "stroke-width": 1.5, "stroke-linejoin": "round", "clip-path": "url(#fc)" }, LStatic);
+
+  // hourly score strip on the time axis: same ramp as the week stripe, dimmed at night
+  const sg = el("g", { opacity: swapT }, LStatic), cw = (g.x1 - g.x0) / 24;
+  for (let h = 0; h < 24; h++) {
+    const r = el("rect", { x: g.x(h) + .5, y: g.axisY - 6, width: cw - 1, height: 5 }, sg);
+    r.style.fill = ramp(row(di, h).score); r.style.opacity = (.3 + .7 * lightAt(di, h + .5)).toFixed(2);
+  }
+
+  // wind row — fades through the swap during a day change
+  const wg = el("g", { opacity: swapT }, LStatic);
+  el("line", { x1: g.x0, x2: g.x1, y1: g.windMid, y2: g.windMid, stroke: "var(--i5)", "stroke-width": HAIR }, wg);
+  for (let h = 0; h <= 24; h++) windTick(wg, g.x(h), g.windMid, row(di, h), .62);
+
+  // tide row
+  const T = A.sea.map((v, h) => [g.x(h), g.yT(v)]);
+  el("path", { d: smooth(T) + `L${g.x1},${g.tideBot}L${g.x0},${g.tideBot}Z`, fill: "rgba(var(--ink-rgb),.05)" }, LStatic);
+  el("path", { d: smooth(T), fill: "none", stroke: "var(--i2)", "stroke-width": 1 }, LStatic);
+  // highs/lows labelled in place
+  const tg = el("g", { opacity: swapT }, LStatic);
+  for (let h = 1; h < 24; h++) {
+    const a = A.sea[h - 1], b = A.sea[h], c = A.sea[h + 1];
+    const isMax = b > a && b >= c, isMin = b < a && b <= c;
+    if (!isMax && !isMin) continue;
+    const den = a - 2 * b + c, off = den ? clamp((a - c) / (2 * den), -.5, .5) : 0, ht = h + off;
+    const y = g.yT(b);
+    el("circle", { cx: g.x(ht), cy: y, r: 1.4, fill: "var(--i1)" }, tg);
+    txt(tg, g.x(ht), isMax ? y - 6 : y + 13, fmt(ht), { style: MONO, fill: "var(--i2)", "text-anchor": "middle", class: "tl", "data-h": ht.toFixed(2) });
+  }
+
+  // now rule
+  if (hasPast) {
+    const dim = STATE === "stale" || STATE === "offline";
+    el("line", { x1: nowX, x2: nowX, y1: 6, y2: g.axisY, stroke: dim ? "var(--i3)" : "var(--i2)", "stroke-width": HAIR, "stroke-dasharray": dim ? "1 3" : "none" }, LStatic);
+    el("path", { d: `M${nowX - 3.5},${g.axisY + 6.5}L${nowX},${g.axisY + 1.5}L${nowX + 3.5},${g.axisY + 6.5}Z`, fill: dim ? "var(--i3)" : "var(--i1)" }, LStatic);
+    if (dim) { // data age on the axis: bracket from snapshot to now
+      const sx = g.x(snapH);
+      el("path", { d: `M${sx},${g.axisY - 10}V${g.axisY - 14}H${nowX}V${g.axisY - 10}`, fill: "none", stroke: "var(--on)", "stroke-width": HAIR }, LStatic);
+      txt(LStatic, (sx + nowX) / 2, g.axisY - 18, Math.round(nowH - snapH) + "h", { style: MONO, fill: "var(--on)", "text-anchor": "middle" });
+    }
+  }
+}
+
+function windTick(parent, cx, cy, r, op, strong) {
+  const col = r.kind === "offshore" ? "var(--sig)" : r.kind === "onshore" ? "var(--on)" : "var(--i1)";
+  if (r.glassy && r.wind < 2) { el("circle", { cx, cy, r: strong ? 2.6 : 1.8, fill: "none", stroke: col, "stroke-width": strong ? 1 : HAIR, opacity: op }, parent); return; }
+  const a = relWind(r.windD) * Math.PI / 180, L = 7 + Math.min(r.wind, 16) / 16 * 11;
+  const dx = Math.sin(a), dy = -Math.cos(a);
+  const x1 = cx - dx * L / 2, y1 = cy - dy * L / 2, x2 = cx + dx * L / 2, y2 = cy + dy * L / 2;
+  const hx = 2.6, b = Math.PI * .8;
+  const g = el("g", { stroke: col, "stroke-width": strong ? 1.25 : 1, "stroke-linecap": "round", fill: "none", opacity: op }, parent);
+  el("line", { x1, y1, x2, y2 }, g);
+  el("path", { d: `M${x2 + Math.sin(a + b) * hx},${y2 - Math.cos(a + b) * hx}L${x2},${y2}L${x2 + Math.sin(a - b) * hx},${y2 - Math.cos(a - b) * hx}` }, g);
+}
+
+/* ---------- cursor layer ---------- */
+function drawCursor() {
+  const g = G; LCursor.innerHTML = "";
+  if (STATE === "loading" || STATE === "empty") return;
+  const x = g.x(cur), hb = at(day, cur, "hb"), sea = at(day, cur, "sea");
+  LStatic.querySelectorAll(".tl").forEach(t => t.style.opacity = Math.abs(+t.dataset.h - cur) < 1.1 ? 0 : 1);
+  const go = at(day, cur, "score") >= 7 && lightAt(day, cur) > .5;
+  const col = go ? "var(--sig)" : "var(--i1)";
+  el("line", { x1: x, x2: x, y1: 4, y2: g.axisY, stroke: col, "stroke-width": 1 }, LCursor);
+  el("path", { d: `M${x - 4},0L${x + 4},0L${x},5Z`, fill: col }, LCursor);
+  el("circle", { cx: x, cy: g.yH(hb), r: 3.2, fill: "var(--field)", stroke: col, "stroke-width": 1.25 }, LCursor);
+  el("circle", { cx: x, cy: g.yT(sea), r: 2.6, fill: "var(--field)", stroke: "var(--i1)", "stroke-width": 1 }, LCursor);
+  // wind at cursor (interpolated, full strength) on a small field plate so it reads over the row
+  el("circle", { cx: x, cy: g.windMid, r: 12, fill: "var(--field)", stroke: "var(--i3)", "stroke-width": HAIR }, LCursor);
+  const n = near(day, cur);
+  windTick(LCursor, x, g.windMid, Object.assign({}, n, { wind: at(day, cur, "wind"), windD: at(day, cur, "windD") }), 1, true);
+}
+
+/* ---------- tapes ---------- */
+function buildTape(id, cfg) {
+  const svg = document.getElementById(id), W = 40, H = 116, C = H / 2;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = "";
+  const d = el("defs", {}, svg);
+  const lg = el("linearGradient", { id: id + "f", x1: 0, x2: 0, y1: 0, y2: 1 }, d);
+  [[0, 0], [.22, 1], [.78, 1], [1, 0]].forEach(([o, a]) => el("stop", { offset: o, "stop-color": "#fff", "stop-opacity": a }, lg));
+  const mk = el("mask", { id: id + "m" }, d); el("rect", { x: -4, y: 0, width: W + 8, height: H, fill: `url(#${id}f)` }, mk);
+  const win = el("g", { mask: `url(#${id}m)` }, svg);
+  el("line", { x1: 0, x2: 0, y1: 0, y2: H, stroke: "var(--i4)", "stroke-width": HAIR }, win);
+  const strip = el("g", {}, win);
+  for (let v = cfg.min; v <= cfg.max + 1e-6; v = +(v + cfg.minor).toFixed(3)) {
+    const y = -v * cfg.ppu, big = Math.abs(v / cfg.major - Math.round(v / cfg.major)) < 1e-6, mid = cfg.mid && Math.abs(v / cfg.mid - Math.round(v / cfg.mid)) < 1e-6;
+    el("line", { x1: 0, x2: big ? 8 : mid ? 5.5 : 3, y1: y, y2: y, stroke: big ? "var(--i2)" : "var(--i3)", "stroke-width": HAIR }, strip);
+    if (big && v > 0) { const t = txt(strip, 12, y + 3, cfg.lab ? cfg.lab(v) : v, { style: MONO, fill: "var(--i2)" }); t.dataset.v = v; }
+  }
+  if (cfg.band) el("rect", { x: -1.5, y: -cfg.band[1] * cfg.ppu, width: 2, height: (cfg.band[1] - cfg.band[0]) * cfg.ppu, fill: "var(--sig)" }, strip);
+  // fixed index: pointer box
+  const bx = 6, bh = 20;
+  el("path", { d: `M${bx},${C}L${bx + 5},${C - bh / 2}H${W}V${C + bh / 2}H${bx + 5}Z`, fill: "var(--field)", stroke: "var(--i1)", "stroke-width": HAIR }, svg);
+  const val = txt(svg, W - 3, C + 4.5, "", { "text-anchor": "end", style: "font-family:var(--sans);font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums", fill: "var(--i1)" });
+  txt(svg, W - 1, -6, cfg.unit, { "text-anchor": "end", style: MONO, fill: "var(--i2)" });
+  return { strip, val, cfg, C, set(v, color) { strip.setAttribute("transform", `translate(0 ${C + v * cfg.ppu})`);
+    strip.querySelectorAll("text").forEach(t => { const d = Math.abs(+t.dataset.v - v) * cfg.ppu; t.style.opacity = clamp((d - 11) / 8, 0, 1); }); val.textContent = cfg.fmt(v); val.setAttribute("fill", color || "var(--i1)"); } };
+}
+const tapes = {
+  H: buildTape("tapeH", { min: 0, max: 6, minor: .1, mid: .5, major: 1, ppu: 64, unit: "m", band: SPOT.size.ideal, fmt: f1 }),
+  T: buildTape("tapeT", { min: 0, max: 25, minor: 1, mid: 0, major: 5, ppu: 6, unit: "s", fmt: v => String(Math.round(v)) }),
+  W: buildTape("tapeW", { min: 0, max: 40, minor: 1, mid: 0, major: 5, ppu: 5, unit: "kn", fmt: v => String(Math.round(v)) }),
+};
+
+/* ---------- bearing ---------- */
+const brg = document.getElementById("bearing");
+let brgPrim, brgSec;
+function buildBearing() {
+  brg.innerHTML = "";
+  const bd = el("defs", {}, brg), bp = el("pattern", { id: "bhatch", width: 3, height: 3, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, bd);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 3, stroke: "var(--i4)", "stroke-width": .6 }, bp);
+  const c = 35, R = 25, P = a => [Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180)];
+  // land half: faint fill below the shoreline (spot faces up = sea is up)
+  el("path", { d: `M${c - R},${c} A${R},${R} 0 0 0 ${c + R},${c} Z`, fill: "url(#bhatch)" }, brg);
+  el("line", { x1: c - R - 4, x2: c + R + 4, y1: c, y2: c, stroke: "var(--i2)", "stroke-width": 1 }, brg);
+  // graduated sea half: every 10°, longer every 30°
+  for (let a = -90; a <= 90; a += 10) {
+    const [s, k] = P(a), big = a % 30 === 0;
+    el("line", { x1: c + s * R, y1: c + k * R, x2: c + s * (R - (big ? 5 : 2.5)), y2: c + k * (R - (big ? 5 : 2.5)), stroke: big ? "var(--i2)" : "var(--i3)", "stroke-width": HAIR }, brg);
+  }
+  // swell window arc
+  const w0 = relSwell(SPOT.swell[0]), w1 = relSwell(SPOT.swell[1]), Rw = R + 3.5;
+  const [s0, k0] = P(w0), [s1, k1] = P(w1);
+  el("path", { d: `M${c + s0 * Rw},${c + k0 * Rw} A${Rw},${Rw} 0 0 1 ${c + s1 * Rw},${c + k1 * Rw}`, fill: "none", stroke: "rgba(var(--sig-rgb),.6)", "stroke-width": 1.5 }, brg);
+  // swell marks (rotated groups, drawn pointing straight down from the top = travelling onto the reef)
+  brgSec = el("g", {}, brg);
+  el("line", { x1: c, y1: c - R - 1, x2: c, y2: c - 11, stroke: "var(--i3)", "stroke-width": 1, "stroke-dasharray": "1.5 2" }, brgSec);
+  brgPrim = el("g", {}, brg);
+  el("line", { x1: c, y1: c - R - 7, x2: c, y2: c - 5, stroke: "currentColor", "stroke-width": 1.25, "stroke-linecap": "round" }, brgPrim);
+  el("path", { d: `M${c - 3},${c - 8.5}L${c},${c - 4.5}L${c + 3},${c - 8.5}`, fill: "none", stroke: "currentColor", "stroke-width": 1.25, "stroke-linecap": "round", "stroke-linejoin": "round" }, brgPrim);
+  el("circle", { cx: c, cy: c, r: 1.3, fill: "var(--i1)" }, brg);
+}
+
+/* ---------- readout update ---------- */
+const $ = id => document.getElementById(id);
+const scoreBtn = $("score");
+function updateReadout() {
+  if (STATE === "loading" || STATE === "empty") {
+    $("scoreN").textContent = "–"; $("scoreT").textContent = "--:--";
+    Object.values(tapes).forEach(t => { t.strip.style.opacity = .35; t.val.textContent = "–"; });
+    brgPrim.style.opacity = 0; brgSec.style.opacity = 0;
+    return;
+  }
+  const sc = at(day, cur, "score"), L = lightAt(day, cur), n = near(day, cur);
+  $("scoreN").textContent = f1(sc);
+  $("scoreT").textContent = fmt(cur);
+  scoreBtn.classList.toggle("go", sc >= 7 && L > .5);
+  scoreBtn.classList.toggle("dark", L < .5);
+  const hb = at(day, cur, "hb"), ideal = SPOT.size.ideal;
+  tapes.H.set(hb, hb >= ideal[0] && hb <= ideal[1] ? "var(--sig)" : "var(--i1)");
+  tapes.T.set(at(day, cur, "swT"));
+  tapes.W.set(at(day, cur, "wind"), n.kind === "offshore" ? "var(--sig)" : n.kind === "onshore" ? "var(--on)" : "var(--i1)");
+  const ps = relSwell(at(day, cur, "swD")), ss = relSwell(at(day, cur, "sw2D"));
+  const inWin = ps >= relSwell(SPOT.swell[0]) && ps <= relSwell(SPOT.swell[1]);
+  brgPrim.setAttribute("transform", `rotate(${ps.toFixed(2)} 35 35)`); brgPrim.style.color = inWin ? "var(--sig)" : "var(--on)";
+  brgSec.setAttribute("transform", `rotate(${ss.toFixed(2)} 35 35)`);
+  const nb = $("next"), inNext = day === nextDi && cur >= nextSes.from && cur < nextSes.to;
+  nb.setAttribute("aria-current", inNext ? "true" : "false");
+  if (sheetOpen) fillSheet();
+}
+function render() { drawCursor(); updateReadout(); }
+
+/* ---------- motion: cursor glide (the one authored moment: tapes slide under the index) ---------- */
+let glideRaf = 0;
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 4);
+function glideTo(to, dur = 520, ease = easeInOut) {
+  cancelAnimationFrame(glideRaf);
+  to = clamp(to, 0, 23.99);
+  if (RM || dur <= 0) { cur = to; render(); return; }
+  const from = cur, t0 = performance.now();
+  const step = now => {
+    const t = clamp((now - t0) / dur, 0, 1);
+    cur = lerp(from, to, ease(t)); render();
+    if (t < 1) glideRaf = requestAnimationFrame(step);
+  };
+  glideRaf = requestAnimationFrame(step);
+}
+
+/* ---------- day change: traces morph from one day into the next ---------- */
+let dayRaf = 0;
+function bestHour(di) {
+  const w = DAYS[di].windows.slice().sort((a, b) => b.score - a.score)[0];
+  let best = w.from, bs = -1;
+  for (let h = w.from; h < w.to; h++) if (DAYS[di].hours[h].score > bs) { bs = DAYS[di].hours[h].score; best = h; }
+  return best;
+}
+function setDay(di, hour) {
+  if (di === day) { glideTo(hour); return; }
+  const A = dayArrays || arraysFor(day), B = arraysFor(di);
+  cancelAnimationFrame(dayRaf);
+  day = di; updateWeek();
+  if (RM) { dayArrays = B; drawStatic(B); glideTo(hour, 0); return; }
+  const t0 = performance.now(), dur = 420;
+  const step = now => {
+    const t = clamp((now - t0) / dur, 0, 1), e = easeInOut(t);
+    drawStatic(mixArrays(A, B, e), Math.abs(1 - 2 * e) < 1 ? Math.max(.0, Math.abs(1 - 2 * e)) : 1);
+    if (t < 1) dayRaf = requestAnimationFrame(step); else { dayArrays = B; drawStatic(B, 1); }
+    drawCursor();
+  };
+  dayRaf = requestAnimationFrame(step);
+  glideTo(hour, 560);
+}
+
+/* ---------- scrub ---------- */
+const inst = $("inst");
+let drag = null;
+inst.addEventListener("pointerdown", e => {
+  if (STATE === "loading" || STATE === "empty" || drag) return;
+  inst.setPointerCapture(e.pointerId);
+  const r = stack.getBoundingClientRect();
+  drag = { id: e.pointerId, moved: false, sx: e.clientX };
+  glideTo(G.h(e.clientX - r.left), 200, easeOut);
+});
+inst.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.abs(e.clientX - drag.sx) < 3) return;
+  drag.moved = true; cancelAnimationFrame(glideRaf);
+  const r = stack.getBoundingClientRect();
+  cur = G.h(e.clientX - r.left); render();
+});
+const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; glideTo(Math.round(clamp(cur, 0, 23)), 180, easeOut); };
+inst.addEventListener("pointerup", endDrag); inst.addEventListener("pointercancel", endDrag);
+// keyboard: arrows step one hour
+inst.tabIndex = 0;
+inst.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { cancelAnimationFrame(glideRaf); cur = clamp(Math.round(cur) + (e.key === "ArrowRight" ? 1 : -1), 0, 23); render(); e.preventDefault(); }
+});
+
+/* ---------- week stripe ---------- */
+const week = $("week");
+function ramp(s) {
+  // one ramp: dim ink -> magenta. Below ~4 almost nothing; the go cells glow.
+  const p = clamp((s - 3) / 6.2, 0, 1);
+  return `color-mix(in oklch, var(--sig) ${Math.round(Math.pow(p, 1.35) * 100)}%, rgba(var(--ink-rgb),.10))`;
+}
+function buildWeek() {
+  week.innerHTML = "";
+  DAYS.forEach((d, i) => {
+    const b = document.createElement("button");
+    b.className = "day"; b.dataset.i = i;
+    b.setAttribute("aria-label", d.date);
+    const cells = document.createElement("span"); cells.className = "cells";
+    d.windows.forEach(w => { const c = document.createElement("i"); c.style.background = (STATE === "loading" || STATE === "empty") ? "var(--i5)" : ramp(w.score); cells.appendChild(c); });
+    const l = document.createElement("span"); l.className = "l"; l.textContent = wd(d.date);
+    b.append(cells, l);
+    b.addEventListener("click", () => setDay(i, i === day ? cur : bestHour(i)));
+    week.appendChild(b);
+  });
+  updateWeek();
+}
+function updateWeek() { [...week.children].forEach((b, i) => b.setAttribute("aria-pressed", i === day ? "true" : "false")); }
+
+/* ---------- header ---------- */
+$("nextT").textContent = (nextDi !== snapDayIdx ? wd(nextSes.day) + " " : "") + String(nextSes.from).padStart(2, "0") + "–" + String(nextSes.to).padStart(2, "0");
+$("nextS").textContent = f1(nextSes.score);
+$("next").addEventListener("click", () => setDay(nextDi, nextSes.from));
+if (STATE === "loading" || STATE === "empty") { $("next").style.opacity = .3; $("next").disabled = true; $("nextT").textContent = "--–--"; $("nextS").textContent = "–"; }
+
+/* ---------- why sheet ---------- */
+const sheet = $("sheet"), scrim = $("scrim");
+let sheetOpen = false;
+function fillSheet() {
+  const n = near(day, cur), f = n.f;
+  $("shN").textContent = f1(n.score);
+  $("shF").textContent = `${fmt(Math.round(clamp(cur, 0, 23)))} · 10 × ${f.quality.toFixed(2)} × ${f.size.toFixed(2)} × ${f.wind.toFixed(2)} × ${f.tide.toFixed(2)}`;
+  const facs = $("facs"); facs.innerHTML = "";
+  [["Quality", f.quality], ["Size", f.size], ["Wind", f.wind], ["Tide", f.tide]].forEach(([k, v]) => {
+    const r = document.createElement("div"); r.className = "fac";
+    r.innerHTML = `<span class="k">${k}</span><svg viewBox="0 0 200 12" preserveAspectRatio="none"></svg><span class="v">${v.toFixed(2)}</span>`;
+    const s = r.querySelector("svg");
+    el("line", { x1: 0, x2: 200, y1: 6, y2: 6, stroke: "var(--i4)", "stroke-width": HAIR, "vector-effect": "non-scaling-stroke" }, s);
+    el("line", { x1: 0, x2: 200 * v, y1: 6, y2: 6, stroke: v >= .95 ? "var(--sig)" : "var(--i1)", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }, s);
+    [0, .5, 1].forEach(t => el("line", { x1: 200 * t, x2: 200 * t, y1: 2, y2: 10, stroke: "var(--i3)", "stroke-width": HAIR, "vector-effect": "non-scaling-stroke" }, s));
+    facs.appendChild(r);
+  });
+  const fd = new Date(S.fetched);
+  $("age").textContent = `${n.conf.label} agreement · data ${fd.toISOString().slice(5, 16).replace("T", " ")} UTC`;
+}
+function openSheet() { if (STATE === "loading" || STATE === "empty") return; sheetOpen = true; fillSheet(); sheet.classList.add("open"); scrim.classList.add("open"); sheet.setAttribute("aria-hidden", "false"); sheet.style.transform = ""; $("grab").focus({ preventScroll: true }); }
+function closeSheet() { sheetOpen = false; sheet.classList.remove("open"); scrim.classList.remove("open"); sheet.setAttribute("aria-hidden", "true"); sheet.style.transform = ""; scoreBtn.focus({ preventScroll: true }); }
+scoreBtn.addEventListener("click", openSheet);
+scrim.addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && sheetOpen) closeSheet(); });
+// drag to dismiss (velocity-aware)
+let sd = null;
+sheet.addEventListener("pointerdown", e => { if (e.target.closest(".theme-btn")) return; sd = { y: e.clientY, t: performance.now(), dy: 0, tgt: e.target }; sheet.setPointerCapture(e.pointerId); sheet.style.transition = "none"; });
+sheet.addEventListener("pointermove", e => { if (!sd) return; let dy = e.clientY - sd.y; if (dy < 0) dy = dy * .2; sd.dy = dy; sd.v = dy / (performance.now() - sd.t); sheet.style.transform = `translateY(${dy}px)`; });
+sheet.addEventListener("pointerup", e => {
+  if (!sd) return; sheet.style.transition = "";
+  const { dy, tgt } = sd, v = dy / (performance.now() - sd.t); sd = null;
+  if (dy > 90 || v > .5) closeSheet(); else if (Math.abs(dy) < 4) { if (tgt.closest && tgt.closest("#grab")) closeSheet(); else sheet.style.transform = ""; } else sheet.style.transform = "";
+});
+$("themeBtn").addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light"; });
+
+/* ---------- boot ---------- */
+function layout() { buildStack(); render(); }
+buildBearing(); buildWeek();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  layout();
+  if (STATE === "loading" || STATE === "empty") return;
+  // open on "now", then the cursor travels to the next good window: the tapes slide to its values
+  const target = nextDi === day ? nextSes.from : null;
+  if (target !== null) setTimeout(() => glideTo(target, 1100, easeInOut), RM ? 0 : 450);
+  else setTimeout(() => setDay(nextDi, nextSes.from), RM ? 0 : 450);
+});
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout, 80); });
+})();
+</script>
+</body>
+</html>

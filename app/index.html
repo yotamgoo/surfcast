@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F3F0E8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Personal surf forecast from open data">
+<title>SurfCast</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!-- IBM Plex from Google Fonts when online; offline falls back to the system stack (tabular figures kept).
+     Self-hosting the OFL files needs the owner's OK. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" class="app" data-state="live">
+  <noscript><p class="nojs">SurfCast needs JavaScript to read the forecast.</p></noscript>
+  <main id="view" class="view"></main>
+</div>
+<div id="sheetWrap" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details">
+    <div class="grab" id="grab"></div>
+    <button class="icon sheet-x" id="sheetClose" aria-label="Close"></button>
+    <div id="sheetBody"></div>
+  </section>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

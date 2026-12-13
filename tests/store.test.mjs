@@ -1,0 +1,188 @@
+// store.js selectors, offline: localStorage/navigator shims + mocked fetch that serves tests/fixtures/*.json.
+// Fixed clock: 2026-12-14 10:00 local (WITA, UTC+8) = 02:00Z, inside the fixture's 8 days (2026-12-14 .. 12-21).
+import { test, before, beforeEach, after, mock } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const mem = new Map();
+globalThis.localStorage = {
+  getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => void mem.set(k, String(v)),
+  removeItem: k => void mem.delete(k), clear: () => mem.clear(),
+};
+let online = true;
+Object.defineProperty(globalThis, 'navigator', { value: { get onLine() { return online; } }, configurable: true });
+
+const fx = f => JSON.parse(readFileSync(new URL(`./fixtures/${f}.json`, import.meta.url)));
+const MARINE = fx('marine'), WEATHER = fx('weather');
+let fetchCalls = 0, failFetch = false;
+// Serve one fixture entry per requested coordinate (cycled), with model-suffixed variables when `models=` is asked.
+globalThis.fetch = async url => {
+  fetchCalls++;
+  if (failFetch) return { ok: false, status: 500, text: async () => 'boom', json: async () => ({}) };
+  const u = new URL(url), n = u.searchParams.get('latitude').split(',').length;
+  const src = u.pathname.includes('marine') ? MARINE : WEATHER;
+  const models = (u.searchParams.get('models') || '').split(',').filter(Boolean);
+  const out = Array.from({ length: n }, (_, i) => {
+    const e = structuredClone(src[i % src.length]);
+    if (models.length) {
+      const h = {}, f = i % 2 ? 1.15 : 0.9;                         // models disagree a little, differently per model
+      for (const [mi, m] of models.entries()) for (const [k, v] of Object.entries(e.hourly)) {
+        h[k === 'time' ? k : `${k}_${m}`] = k === 'time' ? v : v.map(x => (typeof x === 'number' && (k.includes('height') || k.includes('speed')) ? x * (mi ? f : 1) : x));
+      }
+      e.hourly = h;
+    }
+    return e;
+  });
+  return { ok: true, status: 200, json: async () => out };
+};
+
+mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-14T02:00:00Z') });
+const store = await import('../app/js/store.js');
+const { SEED } = await import('../app/js/spots.js');
+const { BASES, driveMin } = await import('../app/js/travel.js');
+const { addLog } = await import('../app/js/log.js');
+const { WINDOWS } = await import('../app/js/score.js');
+const { state, load, prefs, boardView, spotView, bestSessions, todayTomorrow, pulsesView, dataStatus, rebuild } = store;
+after(() => mock.timers.reset());
+
+before(async () => { await load(true); });
+
+test('load builds an entry for every seed spot', () => {
+  assert.equal(state.entries.length, SEED.length);
+  assert.equal(store.localNowIso(), '2026-12-14T10:00');
+});
+
+test('boardView: ranked rows, 7 x 4 ribbon, fields', () => {
+  const rows = boardView({ dayIndex: 0, windowId: 'morning' });
+  assert.equal(rows.length, SEED.length);
+  for (let i = 1; i < rows.length; i++) assert.ok((rows[i - 1].score ?? -1) >= (rows[i].score ?? -1), 'sorted by score desc');
+  for (const r of rows) {
+    assert.equal(r.ribbon.length, 7);
+    for (const d of r.ribbon) { assert.equal(d.length, WINDOWS.length); for (const c of d) assert.ok('score' in c); }
+    assert.ok(['offshore', 'cross', 'onshore', null].includes(r.windKind));
+    if (r.score != null) {
+      assert.ok(r.hr >= 9 && r.hr < 12, 'best hour lies in the window');
+      assert.equal(r.ribbon[0][1].score, r.score, 'ribbon cell for the slot equals the row score');
+      assert.ok(r.conf && ['low', 'medium', 'high'].includes(r.conf.label) && r.conf.c >= 0 && r.conf.c <= 1);
+      for (const k of ['hb', 'swT', 'swD', 'windKn', 'tideWord']) assert.notEqual(r[k], null, k);
+    }
+  }
+  const dp = rows.find(r => r.spotId === 'desert-point');
+  assert.equal(dp.drive, driveMin(BASES.find(b => b.id === prefs.base), SEED.find(s => s.id === 'desert-point')));
+});
+
+test('boardView: area filter, other windows, day out of range', () => {
+  const kuta = boardView({ area: 'Kuta Lombok' });
+  assert.ok(kuta.length > 0 && kuta.every(r => r.area === 'Kuta Lombok'));
+  const dawn = boardView({ windowId: 'dawn' }), late = boardView({ windowId: 'late', dayIndex: 3 });
+  assert.notDeepEqual(dawn.map(r => r.score), late.map(r => r.score));
+  assert.ok(boardView({ dayIndex: 40 }).every(r => r.score === null && r.ribbon.length === 7));
+});
+
+test('spotView: shape, hours cover the day, factors multiply to the score', () => {
+  const v = spotView('uluwatu', 1);
+  assert.ok(v && v.spot.id === 'uluwatu');
+  for (const k of ['facing', 'offshore', 'guideWind', 'swell', 'tide', 'quality', 'conf', 'sources', 'notes', 'size']) assert.ok(k in v.spot, k);
+  assert.equal(v.spot.offshore, (v.spot.facing + 180) % 360);
+  assert.equal(v.days.length, 7);
+  assert.equal(v.days[0].windows.length, 4);
+  assert.equal(v.date, '2026-12-15');
+  assert.equal(v.hours.length, 24);
+  assert.ok(v.sun.rise > 4 && v.sun.set > 15);
+  let checked = 0;
+  for (const h of v.hours) {
+    if (h.score == null) continue;
+    const f = h.factors, p = 10 * f.quality * f.size * f.wind * f.tide;
+    assert.ok(Math.abs(p - h.score) <= 0.051, `${h.t}: ${p} vs ${h.score}`);
+    checked++;
+  }
+  assert.ok(checked >= 20);
+  assert.ok(v.tide.max > v.tide.min && v.tide.highs.length >= 1 && v.tide.lows.length >= 1);
+  for (const x of [...v.tide.highs, ...v.tide.lows]) assert.ok(x.hr >= 0 && x.hr < 24 && typeof x.sea === 'number');
+  assert.ok(v.tide.highs.every(x => x.sea > v.tide.min) && v.tide.lows.every(x => x.sea < v.tide.max));
+  assert.equal(spotView('nope', 0), null);
+});
+
+test('spotView: next = first hour >= 6 from now (current hour included), else best of the week', () => {
+  const v = spotView('desert-point');
+  const all = state.entries.find(e => e.spot.id === 'desert-point').m.hours.filter(h => h.light && h.r && h.t >= '2026-12-14T10:00');
+  const good = all.find(h => h.r.score >= 6);
+  const pick = good || all.reduce((a, h) => (h.r.score > a.r.score ? h : a));
+  assert.equal(v.next.t, pick.t); assert.equal(v.next.good, !!good);
+  assert.equal(v.date, pick.day, 'default day = day of the next window');
+});
+
+test('bestSessions: reachability against the base and the limit', () => {
+  prefs.base = 'kuta-lombok'; prefs.maxDrive = 75; rebuild();
+  const reach = bestSessions({ limit: 200 });
+  assert.ok(reach.length > 0);
+  const lombok = new Set(SEED.filter(s => s.region === 'Lombok').map(s => s.id));
+  for (const s of reach) { assert.ok(s.drive != null && s.drive <= 75); assert.ok(lombok.has(s.spotId), 'no Bali spot from a Lombok base'); }
+  for (let i = 1; i < reach.length; i++) assert.ok(reach[i - 1].score >= reach[i].score);
+  const everything = bestSessions({ reachableOnly: false, limit: 500 });
+  assert.ok(everything.length > reach.length);
+  assert.ok(everything.some(s => s.drive == null), 'Bali spots have no drive from Lombok');
+  assert.equal(bestSessions({ limit: 3 }).length, 3);
+  assert.ok(!('hours' in reach[0]) && !('after' in reach[0]), 'plain data, no hour objects');
+  // raising the limit pulls Desert Point (far) in; changing base needs no rebuild
+  const far = driveMin(BASES[0], SEED.find(s => s.id === 'desert-point'));
+  prefs.maxDrive = far - 1;
+  assert.ok(!bestSessions({ limit: 500 }).some(s => s.spotId === 'desert-point'));
+  prefs.maxDrive = far + 1;
+  assert.ok(bestSessions({ limit: 500 }).some(s => s.spotId === 'desert-point'));
+  prefs.base = 'uluwatu'; prefs.maxDrive = 75;
+  assert.ok(bestSessions({ limit: 500 }).every(s => SEED.find(x => x.id === s.spotId).region === 'Bali'));
+  prefs.base = 'kuta-lombok';
+});
+
+test('todayTomorrow and pulsesView', () => {
+  const t = todayTomorrow();
+  assert.match(t.today.text, /^Today/); assert.match(t.tomorrow.text, /^Tomorrow/);
+  assert.equal(t.today.session.day, '2026-12-14'); assert.equal(t.tomorrow.session.day, '2026-12-15');
+  assert.ok(t.today.session.drive <= prefs.maxDrive);
+  const p = pulsesView();
+  assert.deepEqual(p.map(x => x.region).sort(), ['Bali', 'Lombok']);
+  assert.ok(p.every(x => Array.isArray(x.pulses)));
+});
+
+test('dataStatus kinds', async () => {
+  const d0 = state.data.fetched;
+  const set = ago => { state.data.fetched = Date.now() - ago * 60000; };
+  set(10); assert.deepEqual(dataStatus(), { kind: 'fresh', minutes: 10, loading: false, error: null });
+  set(181); assert.equal(dataStatus().kind, 'stale');
+  set(1441); assert.equal(dataStatus().kind, 'old');
+  online = false; assert.equal(dataStatus().error, 'offline'); online = true;
+  state.error = 'fetch-failed'; assert.equal(dataStatus().error, 'fetch-failed'); state.error = null;
+  state.loading = true; assert.equal(dataStatus().loading, true); state.loading = false;
+  const keep = state.data; state.data = null;
+  assert.deepEqual(dataStatus(), { kind: 'none', minutes: null, loading: false, error: null });
+  state.data = keep; state.data.fetched = d0;
+});
+
+test('load: fetch failure keeps cached data and reports the error', async () => {
+  failFetch = true; await load(true); failFetch = false;
+  assert.equal(dataStatus().error, 'fetch-failed');
+  assert.ok(boardView().length > 0, 'old data still served');
+  await load(true);
+  assert.equal(dataStatus().error, null);
+});
+
+test('calibration applies after 4 logs, not before', () => {
+  const size = id => spotView(id, 1).hours.map(h => h.hb);
+  const base = size('uluwatu');
+  const log = size => addLog({ spotId: 'uluwatu', t: '2026-12-10T08', size, good: true, fc: 1 });
+  for (let i = 0; i < 3; i++) log(1);
+  rebuild();
+  assert.deepEqual(size('uluwatu'), base, '3 logs: no correction');
+  assert.equal(spotView('uluwatu', 1).cal.active, false);
+  log(1); rebuild();                                   // 4 logs, all "bigger": factor 1.2
+  const v = spotView('uluwatu', 1);
+  assert.equal(v.cal.active, true); assert.ok(Math.abs(v.cal.factor - 1.2) < 1e-9);
+  const hs = v.hours.filter(h => h.hb > 0.3);
+  assert.ok(hs.length > 0);
+  hs.forEach(h => assert.equal(h.factors.calib, 1.2));
+  const after4 = size('uluwatu');
+  base.forEach((b, i) => { if (b > 0) assert.ok(Math.abs(after4[i] - 1.2 * b) <= 0.11, `hb x1.2 at ${i}: ${b} -> ${after4[i]}`); });
+  assert.deepEqual(size('desert-point'), spotView('desert-point', 1).hours.map(h => h.hb));
+  assert.ok(spotView('desert-point', 1).hours.every(h => !h.factors || h.factors.calib === 1), 'other spots untouched');
+});

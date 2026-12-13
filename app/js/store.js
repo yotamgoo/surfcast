@@ -1,0 +1,230 @@
+// One place that turns raw fetches into everything a screen needs. UI-agnostic: any visual direction reads `state`.
+import { allSpots } from './spots.js';
+import { fetchAll, readCache, model, spotKey, MAX_AGE_MS } from './data.js';
+import { fetchEnsemble, readEnsemble, cacheEnsemble, confidence } from './ensemble.js';
+import { findSessions, daySentence, swellPulses, explain, tideWord } from './sessions.js';
+import { readLogs, calibration } from './log.js';
+import { BASES, driveMin, areaOf } from './travel.js';
+import { WINDOWS, offshoreDir } from './score.js';
+
+const PREF_KEY = 'surfcast.prefs';
+export const prefs = Object.assign({ units: 'm', theme: 'auto', base: 'kuta-lombok', maxDrive: 75 },
+  (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
+export const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} };
+
+export const state = { data: null, ens: null, entries: [], sessions: [], pulses: [], days: [], loading: false, error: null };
+const listeners = new Set();
+export const subscribe = fn => (listeners.add(fn), () => listeners.delete(fn));
+const emit = () => listeners.forEach(fn => fn(state));
+
+export const base = () => BASES.find(b => b.id === prefs.base) || BASES[0];
+
+// Local "now" at the spots (all seed spots share WITA, UTC+8; user spots take their own offset from the data).
+export function localNowIso() {
+  const d = state.data && Object.values(state.data.bySpot)[0];
+  const off = d ? d.utcOffset : 8 * 3600;
+  return new Date(Date.now() + off * 1000).toISOString().slice(0, 16);
+}
+
+function build() {
+  if (!state.data) return;
+  const logs = readLogs();
+  state.entries = allSpots().filter(s => state.data.bySpot[s.id]).map(s => {
+    const cal = calibration(logs, s.id);
+    const spot = { ...s, calib: cal.factor, area: areaOf(s) };
+    const m = model(spot, state.data.bySpot[s.id]);
+    // per-hour confidence from model agreement, when the ensemble for this spot is present
+    const e = state.ens?.bySpot?.[s.id];
+    if (e) {
+      const idx = new Map(e.time.map((t, i) => [t, i]));
+      const nowMs = Date.parse(localNowIso() + ':00Z');
+      for (const h of m.hours) {
+        const i = idx.get(h.t);
+        if (i != null) h.conf = confidence(e, i, Math.max(0, (Date.parse(h.t + ':00Z') - nowMs) / 3.6e6));
+      }
+    }
+    return { spot, m, cal, drive: driveMin(base(), spot) };
+  });
+  const startIso = localNowIso();
+  state.sessions = findSessions(state.entries, { startIso }).map(s => ({ ...s, ...explain(s), drive: state.entries.find(e => e.spot.id === s.spotId).drive }));
+  state.pulses = swellPulses(state.entries, { startIso });
+  state.days = [0, 1].map(i => daySentence(reachableEntries(), i, { startIso }));
+}
+export const reachableEntries = () => state.entries.filter(e => e.drive != null && e.drive <= prefs.maxDrive);
+export const sessionsReachable = () => state.sessions.filter(s => s.drive != null && s.drive <= prefs.maxDrive);
+
+export async function load(force = false) {
+  const spots = allSpots();
+  if (!state.data) { state.data = readCache(); state.ens = readEnsemble(); build(); emit(); }
+  const fresh = state.data && state.data.key === spotKey(spots) && Date.now() - state.data.fetched < MAX_AGE_MS;
+  // a fresh forecast cache without the ensemble (first run after an ensemble failure) still refetches, or confidence never appears
+  if ((fresh && state.ens && !force) || (!navigator.onLine && state.data)) return;
+  state.loading = true; emit();
+  try {
+    const [d, e] = await Promise.all([fetchAll(spots), fetchEnsemble(spots).catch(() => null)]);
+    state.data = d; if (e) { state.ens = e; cacheEnsemble(e); }
+    state.error = null;
+  } catch (err) {
+    state.error = navigator.onLine ? 'fetch-failed' : 'offline';
+  }
+  state.loading = false; build(); emit();
+}
+export const rebuild = () => { build(); emit(); };
+// 'fresh' | 'stale' (> 3 h) | 'old' (> 24 h) | 'none'
+export function dataAge() {
+  if (!state.data) return { kind: 'none', min: null };
+  const min = Math.round((Date.now() - state.data.fetched) / 60000);
+  return { kind: min > 1440 ? 'old' : min > 180 ? 'stale' : 'fresh', min };
+}
+
+// ======================================================================================================
+// Selectors: plain data for any UI (no DOM, no HTML). Documented in docs/DATA_API.md. All of them read `state`
+// (call load() first) and use the same local "now" as localNowIso(). Drive time is computed from the CURRENT
+// base, so changing prefs.base / prefs.maxDrive needs no rebuild.
+// ======================================================================================================
+const r1 = n => (n == null ? null : Math.round(n * 10) / 10);
+const fresh = e => driveMin(base(), e.spot);
+
+// Forecast dates from today (spot-local) on; dayIndex 0 = today. If all data is older than today, all dates are used.
+function dates() {
+  const all = [...new Set(state.entries.flatMap(e => e.m.days.map(d => d.date)))].sort();
+  const today = localNowIso().slice(0, 10);
+  const from = all.filter(d => d >= today);
+  return from.length ? from : all;
+}
+// Dominant swell train at the break (what the UI should call "the swell").
+const topPart = h => (h.r?.parts || []).reduce((a, p) => (!a || p.hb > a.hb ? p : a), null);
+const confOf = h => (h.conf ? { label: h.conf.label, c: h.conf.c, why: h.conf.why } : null);
+const winScore = (day, wi) => day?.windows[wi]?.score ?? null;
+
+// One hour as plain data. Factors multiply: score ~= 10 x quality x size x wind x tide (rounded to 0.1);
+// `calib` is already inside hb (and so inside size); it is shown, not multiplied again.
+function hourView(h) {
+  const r = h.r, top = r && topPart(h);
+  return {
+    t: h.t, hr: h.hr, light: h.light, score: r ? r.score : null, hb: r ? r1(r.hb) : null,
+    swH: h.swH, swT: h.swT, swD: h.swD, sw2H: h.sw2H, sw2T: h.sw2T, sw2D: h.sw2D,
+    wind: h.wind, gust: h.gust, windD: h.windD, windKind: r ? r.wind.kind : null, windRel: r ? r.wind.rel : null,
+    sea: h.sea, tideN: r ? r.tideN : null, tideWord: r ? tideWord(r.tideN) : null, rising: h.rising,
+    conf: confOf(h),
+    factors: r ? { quality: r.quality, size: r.size, wind: r.wind.f, tide: r.tide, calib: r.calib } : null,
+    dominantSwT: top ? top.T : h.swT, dominantSwD: top ? top.D : h.swD,
+  };
+}
+const bestOf = hs => hs.filter(h => h.light && h.r).reduce((a, h) => (!a || h.r.score > a.r.score ? h : a), null);
+
+// Ranked rows for one slot. dayIndex: 0 = today. windowId: 'dawn' | 'morning' | 'midday' | 'late' (default 'dawn').
+// area: an area name (see AREA in travel.js) or 'All'/undefined. Rows with no score sort last.
+export function boardView({ dayIndex = 0, windowId = 'dawn', area } = {}) {
+  const ds = dates(), date = ds[dayIndex];
+  const wi = Math.max(0, WINDOWS.findIndex(w => w.id === windowId));
+  const rows = state.entries
+    .filter(e => !area || area === 'All' || e.spot.area === area)
+    .map(e => {
+      const day = e.m.days.find(d => d.date === date);
+      const w = day?.windows[wi], h = w?.best || null, top = h && topPart(h);
+      const ribbon = Array.from({ length: 7 }, (_, i) => {
+        const dd = e.m.days.find(d => d.date === ds[i]);
+        return WINDOWS.map((_, k) => ({ score: winScore(dd, k) }));
+      });
+      return {
+        spotId: e.spot.id, name: e.spot.name, area: e.spot.area, region: e.spot.region, drive: fresh(e),
+        score: h ? h.r.score : null, hr: h ? h.hr : null, hb: h ? r1(h.r.hb) : null,
+        swT: h ? (top ? top.T : h.swT) : null, swD: h ? (top ? top.D : h.swD) : null,
+        windKn: h ? h.wind : null, windKind: h ? h.r.wind.kind : null,
+        tideWord: h ? tideWord(h.r.tideN) : null, rising: h ? h.rising : null,
+        conf: h ? confOf(h) : null, ribbon,
+      };
+    });
+  return rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+}
+
+// Local extrema of the hourly sea level inside one day; fractional hour from a parabola through 3 points.
+function tideExtrema(all, dayHours) {
+  const highs = [], lows = [];
+  for (const h of dayHours) {
+    const i = all.indexOf(h), a = all[i - 1]?.sea, b = h.sea, c = all[i + 1]?.sea;
+    if (a == null || b == null || c == null) continue;
+    const hi = b > a && b >= c, lo = b < a && b <= c;
+    if (!hi && !lo) continue;
+    const den = a - 2 * b + c, off = den ? 0.5 * (a - c) / den : 0;          // vertex offset in hours, |off| <= 0.5
+    const item = { hr: Math.round((h.hr + off) * 100) / 100, sea: Math.round((b - 0.25 * (a - c) * off) * 1000) / 1000 };
+    (hi ? highs : lows).push(item);
+  }
+  return { highs, lows };
+}
+
+// Everything for one spot screen. dayIndex defaults to the day of the `next` window.
+export function spotView(spotId, dayIndex) {
+  const e = state.entries.find(x => x.spot.id === spotId);
+  if (!e) return null;
+  const { spot, m, cal } = e, ds = dates();
+  const nowHour = localNowIso().slice(0, 13) + ':00';
+  const future = m.hours.filter(h => h.light && h.r && h.t >= nowHour);
+  const pick = future.find(h => h.r.score >= 6) || bestOf(future);
+  const next = pick && { day: pick.day, t: pick.t, hr: pick.hr, score: pick.r.score, good: pick.r.score >= 6, hb: r1(pick.r.hb),
+    swT: topPart(pick)?.T ?? pick.swT, swD: topPart(pick)?.D ?? pick.swD, windKn: pick.wind, windKind: pick.r.wind.kind,
+    tideWord: tideWord(pick.r.tideN), rising: pick.rising, conf: confOf(pick) };
+  let date = dayIndex == null ? (pick ? pick.day : ds[0]) : ds[dayIndex];
+  const day = m.days.find(d => d.date === date);
+  const facts = {
+    id: spot.id, name: spot.name, area: spot.area, region: spot.region, type: spot.type, dir: spot.dir, level: spot.level,
+    lat: spot.lat, lon: spot.lon, facing: spot.facing, offshore: offshoreDir(spot), guideWind: spot.offshore,
+    swell: spot.swell, tide: spot.tide, tideNote: spot.tideNote ?? null, quality: spot.quality ?? 1, size: spot.size,
+    conf: spot.conf || {}, sources: spot.sources || [], notes: spot.notes || '', user: !!spot.user, drive: fresh(e),
+  };
+  return {
+    spot: facts, cal, next,
+    days: ds.slice(0, 7).map(dt => {
+      const d = m.days.find(x => x.date === dt);
+      const ws = d ? d.windows.map(w => ({ id: w.id, label: w.label, from: w.from, to: w.to, score: w.score, hr: w.best ? w.best.hr : null })) : [];
+      return { date: dt, best: ws.reduce((a, w) => (w.score != null && (a == null || w.score > a) ? w.score : a), null), windows: ws };
+    }),
+    date: day ? day.date : null,
+    hours: day ? day.hours.map(hourView) : [],
+    sun: day?.sun || null,
+    tide: day ? (() => {
+      const seas = day.hours.map(h => h.sea).filter(v => v != null);
+      return { min: seas.length ? Math.min(...seas) : null, max: seas.length ? Math.max(...seas) : null, ...tideExtrema(m.hours, day.hours) };
+    })() : null,
+  };
+}
+
+// A session as plain data (the raw one carries its hour objects).
+function plainSession(s, drive, e) {
+  const w = s.why, best = s.hours.reduce((a, h) => (h.r.score > a.r.score ? h : a));
+  return {
+    spotId: s.spotId, name: s.name, region: s.region, area: e ? e.spot.area : s.region, day: s.day, from: s.from, to: s.to, score: s.score,
+    hb: r1(w.hb), swT: w.swT, swD: w.swD, windKn: w.windKn, windKind: w.windKind, tideWord: w.tideWord,
+    win: s.win, risk: s.risk, drive, conf: confOf(best), peakHr: best.hr,   // peakHr: the spot screen opens on the best hour of the session
+  };
+}
+const sessionsFresh = () => {
+  const startIso = localNowIso();
+  return findSessions(state.entries, { startIso }).map(s => {
+    const e = state.entries.find(x => x.spot.id === s.spotId);
+    return plainSession({ ...s, ...explain(s) }, fresh(e), e);
+  });
+};
+export function bestSessions({ reachableOnly = true, limit = 10 } = {}) {
+  const all = sessionsFresh();
+  return (reachableOnly ? all.filter(s => s.drive != null && s.drive <= prefs.maxDrive) : all).slice(0, limit);
+}
+export function todayTomorrow() {
+  const reach = state.entries.filter(e => { const d = fresh(e); return d != null && d <= prefs.maxDrive; });
+  const startIso = localNowIso();
+  const [today, tomorrow] = [0, 1].map(i => {
+    const r = daySentence(reach, i, { startIso });
+    const e = r.session && state.entries.find(x => x.spot.id === r.session.spotId);
+    return { text: r.text, win: r.win, risk: r.risk, session: r.session ? plainSession({ ...r.session, ...explain(r.session) }, fresh(e), e) : null };
+  });
+  return { today, tomorrow };
+}
+export const pulsesView = () => swellPulses(state.entries, { startIso: localNowIso() });
+
+// 'fresh' (<= 3 h) | 'stale' (> 3 h) | 'old' (> 24 h) | 'none'. error: 'offline' when the browser says so, else the last fetch error.
+export function dataStatus() {
+  const a = dataAge();
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  return { kind: a.kind, minutes: a.min, loading: state.loading, error: offline ? 'offline' : state.error };
+}

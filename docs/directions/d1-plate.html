@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F3F0E8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1015">
+<title>Uluwatu · D1 Plate</title>
+<!--
+  D1 · PLATE — a measured polar instrument of the break.
+
+  Type: IBM Plex Sans (grotesque, drawn for engineering UI; true tabular figures via tnum, a light 300 that
+  holds up at 64 px for the one large number) + IBM Plex Mono (same skeleton, so the scale labels and the
+  readouts read as one plotter family instead of two voices).
+
+  Colour: warm chart-paper field, ink hairlines, ONE signal colour = plotter ultramarine (#2C3BC9).
+  Why: it is the colour of a technical pen on paper, it says "sea" without being teal, it keeps contrast on
+  the warm field in light and backlit form, and it sits on the opposite side of the blue/orange axis from the
+  muted rust used for onshore warning, so the go/warn pair survives the common colour-vision deficiencies.
+
+  Demo switches (not on the main view):
+    ?state=loading | stale | offline | empty     designed states
+    #why                                           open the "why" sheet
+    ?theme=dark | light                            force a theme (default follows the OS; header toggle too)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F0E8; --paper2:#E7E2D6; --land:#EAE5D9;
+  --ink:#1A1C21; --ink2:rgba(26,28,33,.56); --ink3:rgba(26,28,33,.26); --ink4:rgba(26,28,33,.12);
+  --go:#2C3BC9; --go-a:rgba(44,59,201,.07); --warn:#A8653F; --cross:rgba(26,28,33,.5);
+  --ramp0:#E4DFD2;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
+  --hair:.75px;
+}
+:root[data-theme="dark"]{
+  --paper:#0D1015; --paper2:#151A22; --land:#121720;
+  --ink:#E7E2D7; --ink2:rgba(231,226,215,.58); --ink3:rgba(231,226,215,.24); --ink4:rgba(231,226,215,.10);
+  --go:#8E9BFF; --go-a:rgba(142,155,255,.12); --warn:#D49A76; --cross:rgba(231,226,215,.5);
+  --ramp0:#1A2029;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D1015; --paper2:#151A22; --land:#121720;
+    --ink:#E7E2D7; --ink2:rgba(231,226,215,.58); --ink3:rgba(231,226,215,.24); --ink4:rgba(231,226,215,.10);
+    --go:#8E9BFF; --go-a:rgba(142,155,255,.12); --warn:#D49A76; --cross:rgba(231,226,215,.5);
+    --ramp0:#1A2029;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;background:var(--paper)}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);min-height:100dvh;
+  font-feature-settings:"tnum" 1,"lnum" 1;-webkit-font-smoothing:antialiased;transition:background-color .4s ease,color .4s ease}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:focus-visible,[tabindex]:focus-visible{outline:1.5px solid var(--go);outline-offset:2px;border-radius:4px}
+svg{user-select:none;-webkit-user-select:none}
+svg text{font-family:var(--mono);fill:var(--ink2);font-size:9.5px;letter-spacing:.02em}
+
+.app{max-width:430px;margin:0 auto;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+
+/* header: name + two icons. nothing else. */
+.top{display:flex;align-items:center;height:52px;padding:0 6px 0 20px}
+.top h1{font-size:15px;font-weight:500;letter-spacing:.005em;flex:1}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;transition:transform 140ms var(--ease-out),background-color 140ms}
+.icon:active{transform:scale(.92);background:var(--ink4)}
+.icon svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+
+/* readout: the one large number, the time it belongs to, the break height on its track */
+.read{display:flex;align-items:flex-end;padding:0 20px 0;height:92px}
+.score{display:flex;align-items:flex-start;gap:10px;padding:0;text-align:left;border-radius:8px;transition:transform 140ms var(--ease-out)}
+.score:active{transform:scale(.97)}
+.score b{font-weight:300;font-size:66px;line-height:.86;letter-spacing:-.035em;transition:color .25s ease}
+.score.go b{color:var(--go)}
+.score i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:3px;letter-spacing:.02em}
+.ht{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-bottom:3px}
+.ht .v{font-size:26px;font-weight:400;letter-spacing:-.02em;line-height:1}
+.ht .v small{font-family:var(--mono);font-size:11px;color:var(--ink2);margin-left:3px;letter-spacing:0}
+.ht svg{display:block;overflow:visible}
+
+.plate{position:relative;display:block;width:100%;height:auto;margin-top:2px;touch-action:pan-y}
+.age{position:absolute;right:16px;top:8px;display:none;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:var(--warn)}
+.age svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+[data-state="stale"] .age,[data-state="offline"] .age{display:flex}
+
+.strip{display:block;margin:20px 16px 0;touch-action:pan-y;cursor:ew-resize;outline:none}
+.week{display:flex;gap:5px;margin:30px 16px 0}
+.day{flex:1;height:60px;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding-top:8px;position:relative;
+  border-radius:6px;transition:transform 140ms var(--ease-out)}
+.day:active{transform:scale(.95)}
+.day .cells{display:flex;gap:1px;height:24px}
+.day .cells span{flex:1;transition:background-color .3s ease}
+.day .cells span:first-child{border-radius:2px 0 0 2px}.day .cells span:last-child{border-radius:0 2px 2px 0}
+.day em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink2);text-align:center;letter-spacing:.04em}
+.day::before{content:"";position:absolute;left:0;right:0;top:2px;height:1.25px;background:var(--ink);opacity:0;transform:scaleX(.6);
+  transition:opacity .2s ease,transform .25s var(--ease-out)}
+.day[aria-pressed="true"]::before{opacity:1;transform:none}
+.day[aria-pressed="true"] em{color:var(--ink)}
+
+/* loading: the instrument breathes once per 1.6 s only while waiting */
+[data-state="loading"] #rim{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,12,16,.28);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:var(--paper);
+  border-top:var(--hair) solid var(--ink3);border-radius:14px 14px 0 0;padding:6px 20px calc(24px + env(safe-area-inset-bottom,0));
+  transform:translateY(105%);visibility:hidden;transition:transform .38s var(--ease-drawer),visibility 0s linear .38s;
+  max-height:86dvh;overflow-y:auto;overscroll-behavior:contain}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:none;visibility:visible;transition:transform .38s var(--ease-drawer);box-shadow:0 -12px 40px rgba(0,0,0,.08)}
+.grab{height:28px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.grab::after{content:"";width:36px;height:4px;border-radius:2px;background:var(--ink3)}
+.sh-head{display:flex;align-items:baseline;gap:10px;margin:4px 0 18px}
+.sh-head b{font-weight:300;font-size:44px;letter-spacing:-.03em;line-height:1}
+.sh-head span{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.sh-head button{margin-left:auto;align-self:center}
+.eq{font-family:var(--mono);font-size:11.5px;color:var(--ink2);margin-bottom:12px;letter-spacing:.01em}
+.f{display:grid;grid-template-columns:64px 1fr 40px;align-items:center;gap:12px;height:30px;font-size:13px}
+.f .tr{height:3px;background:var(--ink4);border-radius:2px;position:relative;overflow:hidden}
+.f .tr i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--ink);border-radius:2px;transform-origin:left}
+.f .tr i.lo{background:var(--warn)}
+.f .n{font-family:var(--mono);font-size:12px;text-align:right}
+.note{font-size:13px;line-height:1.5;color:var(--ink);margin:18px 0 0;padding-top:16px;border-top:var(--hair) solid var(--ink3);max-width:34em}
+.note.m{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.key{display:grid;grid-template-columns:28px 1fr;gap:10px 12px;align-items:center;margin-top:16px;font-size:12.5px;color:var(--ink2)}
+.key svg{width:28px;height:18px;overflow:visible}
+
+@media (prefers-reduced-motion: reduce){
+  .sheet{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0;pointer-events:none}
+  .open .sheet{opacity:1;pointer-events:auto;transition:opacity .2s ease}
+  [data-state="loading"] #rim{animation:none;opacity:.5}
+  .day::before{transition:opacity .15s ease}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-state="live">
+  <header class="top">
+    <h1 id="name">Uluwatu</h1>
+    <button class="icon" id="theme" aria-label="Switch light or night">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" stroke="none" style="fill:var(--ink)"/></svg>
+    </button>
+    <button class="icon" id="info" aria-label="Why this score" aria-haspopup="dialog">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.25"/><path d="M10 9v4.6"/><circle cx="10" cy="6.4" r=".4" fill="currentColor"/></svg>
+    </button>
+  </header>
+
+  <section class="read" aria-live="polite">
+    <button class="score" id="score" aria-label="Score, open why"><b id="sc">–</b><i id="tm">--:--</i></button>
+    <div class="ht" aria-label="Estimated break height">
+      <div class="v"><span id="hb">–</span><small>m</small></div>
+      <svg id="tape" width="76" height="8" viewBox="0 0 76 8" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <div style="position:relative">
+    <svg class="plate" id="plate" viewBox="0 0 375 300" role="img" aria-label="Swell and wind against the break"></svg>
+    <div class="age" id="age">
+      <svg viewBox="0 0 16 16" id="ageIcon"></svg><span id="ageTxt"></span>
+    </div>
+  </div>
+
+  <svg class="strip" id="strip" viewBox="0 0 343 132" width="343" height="132" tabindex="0" role="slider"
+       aria-label="Hour of the day" aria-valuemin="0" aria-valuemax="23"></svg>
+
+  <nav class="week" id="week" aria-label="Day"></nav>
+</div>
+
+<div id="sheetWrap" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Why this score">
+    <div class="grab" id="grab"></div>
+    <div class="sh-head"><b id="sScore"></b><span id="sWhen"></span>
+      <button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></div>
+    <p class="eq">score = 10 × quality × size × wind × tide</p>
+    <div id="factors"></div>
+    <p class="note" id="caveat"></p>
+    <div class="key" id="key"></div>
+    <p class="note m" id="meta"></p>
+  </section>
+</div>
+
+<script src="uluwatu-data.js"></script>
+<script>
+(() => {
+const S = window.SNAP, SP = S.spot;
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const STATE = qs.get("state") || "live";
+const app = $("app"); app.dataset.state = STATE;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+if (qs.get("theme")) document.documentElement.dataset.theme = qs.get("theme");
+
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrap = d => ((d % 360) + 540) % 360 - 180;           // shortest signed difference
+const lerpAng = (a, b, t) => a + wrap(b - a) * t;
+const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1).replace("-", "−");
+const pad = n => String(n).padStart(2, "0");
+
+/* ---------- geometry: spot facing is screen-up, bearings clockwise ---------- */
+const CX = 187.5, CY = 186, R = 156;
+const th = brg => wrap(brg - SP.facing);                    // screen angle, 0 = up, + = clockwise
+const P = (a, r) => { const t = a * Math.PI / 180; return [CX + r * Math.sin(t), CY - r * Math.cos(t)]; };
+const T0 = 4, T1 = 18;                                       // period scale 4..18 s across the radius
+const rT = T => R * 0.93 * clamp((T - T0) / (T1 - T0), 0, 1.05);
+
+/* energy range over the week (H²T), both trains */
+let Emin = Infinity, Emax = 0;
+for (const d of S.days) for (const h of d.hours) for (const E of [h.swH*h.swH*h.swT, h.sw2H*h.sw2H*h.sw2T]) { Emin = Math.min(Emin, E); Emax = Math.max(Emax, E); }
+const eN = E => clamp((E - Emin) / (Emax - Emin || 1), 0, 1);
+let seaMin = Infinity, seaMax = -Infinity;
+for (const d of S.days) for (const h of d.hours) { seaMin = Math.min(seaMin, h.sea); seaMax = Math.max(seaMax, h.sea); }
+
+/* coastline (screen offsets from the break; approximated from the Bukit cliff, ends bend to land) */
+const COAST = [[-200,58],[-160,34],[-120,16],[-80,6],[-40,1],[0,0],[34,2],[72,8],[112,19],[152,34],[200,56]];
+const coastPts = COAST.map(([x,y]) => [CX + x, CY + y]);
+
+/* ---------- plate (static layer) ---------- */
+const plate = $("plate");
+const defs = el("defs", {}, plate);
+const seaClip = el("clipPath", { id: "sea" }, defs);
+el("path", { d: "M0 0H375" + coastPts.slice().reverse().map(p => "L" + p.join(" ")).join("") .replace(/^L/, "L") + "Z" }, seaClip);
+// fix order: build sea polygon top-left → top-right → coast right→left
+seaClip.firstChild.setAttribute("d", `M0 0 L375 0 ${coastPts.slice().reverse().map(p => "L" + p[0] + " " + p[1]).join(" ")} Z`);
+const fadeM = el("linearGradient", { id: "fadeG", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+el("stop", { offset: "0", "stop-color": "#fff" }, fadeM); el("stop", { offset: ".78", "stop-color": "#fff" }, fadeM);
+el("stop", { offset: "1", "stop-color": "#fff", "stop-opacity": "0" }, fadeM);
+const mask = el("mask", { id: "fade", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: 375, height: 300 }, defs);
+el("rect", { x: 0, y: 0, width: 375, height: 300, fill: "url(#fadeG)" }, mask);
+const blurF = el("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+const blurN = el("feGaussianBlur", { stdDeviation: 0 }, blurF);
+
+const gAll = el("g", { mask: "url(#fade)" }, plate);
+// land
+el("path", { d: `M${coastPts.map(p => p.join(" ")).join(" L")} L375 300 L0 300 Z`, fill: "var(--land)" }, gAll);
+// swell window: tinted sector + rim band
+const w0 = th(SP.swell[0]), w1 = th(SP.swell[1]);
+const arc = (a0, a1, r) => { const [x0,y0] = P(a0, r), [x1,y1] = P(a1, r); const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+  return `M${x0} ${y0} A${r} ${r} 0 ${large} ${a1 > a0 ? 1 : 0} ${x1} ${y1}`; };
+const gWin = el("g", {}, gAll);
+{ const ri = rT(6), [a0x, a0y] = P(w0, ri), [a1x, a1y] = P(w1, ri), [b1x, b1y] = P(w1, R), [b0x, b0y] = P(w0, R);
+  el("path", { d: `M${a0x} ${a0y} L${b0x} ${b0y} A${R} ${R} 0 0 1 ${b1x} ${b1y} L${a1x} ${a1y} A${ri} ${ri} 0 0 0 ${a0x} ${a0y} Z`, fill: "var(--ink)", "fill-opacity": .05 }, gWin); }
+el("path", { d: arc(w0, w1, R - 2), fill: "none", stroke: "var(--ink)", "stroke-width": 3 }, gWin);
+for (const a of [w0, w1]) el("line", { x1: P(a, rT(6))[0], y1: P(a, rT(6))[1], x2: P(a, R)[0], y2: P(a, R)[1], stroke: "var(--ink)", "stroke-width": "var(--hair)", "stroke-opacity": .3 }, gWin);
+
+// period rings, sea only
+const gRings = el("g", { "clip-path": "url(#sea)" }, gAll);
+for (const T of [8, 12, 16]) el("circle", { cx: CX, cy: CY, r: rT(T), fill: "none", stroke: "var(--ink3)", "stroke-width": "var(--hair)" }, gRings);
+// ring labels on a quiet radial (right of the window, toward the coast)
+const ringA = 62;
+for (const T of [8, 12, 16]) { const [x, y] = P(ringA, rT(T));
+  const bg = el("rect", { x: x - 9, y: y - 6, width: 18, height: 12, fill: "var(--paper)" }, gAll);
+  const t = el("text", { x, y: y + 3.3, "text-anchor": "middle" }, gAll); t.textContent = T === 16 ? "16s" : T;
+  if (T === 16) { bg.setAttribute("x", x - 12); bg.setAttribute("width", 24); } }
+
+// rim: circle + graduations (10°), labels every 30° on the sea half
+const rim = el("g", { id: "rim" }, gAll);
+el("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: "var(--ink)", "stroke-width": "var(--hair)" }, rim);
+for (let b = 0; b < 360; b += 5) {
+  const a = th(b), major = b % 30 === 0, mid = b % 10 === 0;
+  const len = major ? 7 : mid ? 4 : 2;
+  const [x0, y0] = P(a, R), [x1, y1] = P(a, R + len);
+  el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "var(--ink)", "stroke-width": "var(--hair)", "stroke-opacity": mid ? 1 : .5 }, rim);
+  if (major && Math.abs(a) <= 92) {
+    const [lx, ly] = P(a, R + 15);
+    const t = el("text", { x: lx, y: ly, "text-anchor": "middle", "dominant-baseline": "central",
+      transform: `rotate(${a} ${lx} ${ly})` }, rim); t.textContent = pad(b).padStart(3, "0");
+  }
+}
+// north index: a small filled triangle on the rim (land side here)
+{ const a = th(0); const [x, y] = P(a, R + 9), [xa, ya] = P(a - 1.6, R + 15), [xb, yb] = P(a + 1.6, R + 15);
+  el("path", { d: `M${x} ${y} L${xa} ${ya} L${xb} ${yb} Z`, fill: "var(--ink)" }, rim); }
+
+// coastline
+el("path", { d: "M" + coastPts.map(p => p.join(" ")).join(" L"), fill: "none", stroke: "var(--ink)", "stroke-width": 1, "stroke-linejoin": "round" }, gAll);
+
+/* dynamic layer */
+const gDyn = el("g", {}, plate);
+const leader = el("line", { stroke: "var(--ink2)", "stroke-width": "var(--hair)", "stroke-dasharray": "1.5 3" }, gDyn);
+const band = el("path", { fill: "var(--ink)", "fill-opacity": .09 }, gDyn);          // angular spread = model disagreement
+const gSw = el("g", { filter: "url(#soft)", "stroke-linecap": "round" }, gDyn);
+const m2 = el("line", { stroke: "var(--ink2)" }, gSw);
+const m1 = el("line", { stroke: "var(--ink)" }, gSw);
+const m1x = el("line", { stroke: "var(--paper)", "stroke-width": 1.25 }, gDyn);      // exact period index across the mark
+const gWind = el("g", { "stroke-linecap": "round", "stroke-linejoin": "round" }, gDyn);
+const gust = el("line", { "stroke-width": "var(--hair)", "stroke-dasharray": "1 2.5" }, gWind);
+const needle = el("line", { "stroke-width": 1.25 }, gWind);
+const head = el("path", { fill: "none", "stroke-width": 1.25 }, gWind);
+const tail = el("line", { "stroke-width": 1.25 }, gWind);
+const calm = el("circle", { cx: CX, cy: CY, r: 7, fill: "none", "stroke-width": 1.25 }, gWind);
+el("circle", { cx: CX, cy: CY, r: 2.1, fill: "var(--ink)" }, gDyn);   // the break
+
+/* ---------- tape for break height (Oura trait: dot on a track against the ideal band) ---------- */
+const tape = $("tape"); const TW = 76, HMAX = SP.size.max;
+const hx = v => clamp(v / HMAX, 0, 1) * TW;
+el("line", { x1: 0, y1: 4, x2: TW, y2: 4, stroke: "var(--ink3)", "stroke-width": "var(--hair)" }, tape);
+el("rect", { x: hx(SP.size.ideal[0]), y: 2.5, width: hx(SP.size.ideal[1]) - hx(SP.size.ideal[0]), height: 3, fill: "var(--go)", opacity: .35, rx: 1 }, tape);
+for (const v of [0, SP.size.min, HMAX]) el("line", { x1: hx(v), y1: 1, x2: hx(v), y2: 7, stroke: "var(--ink3)", "stroke-width": "var(--hair)" }, tape);
+const tapeDot = el("circle", { cy: 4, r: 3, fill: "var(--ink)" }, tape);
+
+/* ---------- sampling ---------- */
+const sample = (day, x) => {
+  const H = day.hours, i = clamp(Math.floor(x), 0, 22), f = clamp(x - i, 0, 1), a = H[i], b = H[i + 1];
+  const o = {}; for (const k of ["swH","swT","sw2H","sw2T","wind","gust","sea","hb","score"]) o[k] = lerp(a[k], b[k], f);
+  o.swD = lerpAng(a.swD, b.swD, f); o.sw2D = lerpAng(a.sw2D, b.sw2D, f); o.windD = lerpAng(a.windD, b.windD, f);
+  o.c = lerp(a.conf.c, b.conf.c, f); const n = f < .5 ? a : b; o.kind = n.kind; o.glassy = n.glassy; return o; };
+
+const target = s => {
+  const calmish = s.glassy || s.wind < 2;
+  return {
+    a1: th(s.swD), r1: rT(s.swT), L1: 16 + 36 * eN(s.swH*s.swH*s.swT), W1: 2.5 + 4 * eN(s.swH*s.swH*s.swT),
+    a2: th(s.sw2D), r2: rT(s.sw2T), L2: 10 + 28 * eN(s.sw2H*s.sw2H*s.sw2T), W2: 1 + 1.5 * eN(s.sw2H*s.sw2H*s.sw2T),
+    w: 2.5 + 16 * clamp(.8 - s.c, 0, .6), blur: 2.4 * clamp(.7 - s.c, 0, .45) / .45,
+    aw: th(s.windD) + 180, lw: calmish ? 6 + 3 * s.wind : 14 + 7 * Math.min(s.wind, 10), lg: calmish ? 0 : 14 + 4.4 * Math.min(s.gust, 20),
+    calm: calmish ? 1 : 0
+  }; };
+const ANG = new Set(["a1","a2","aw"]);
+
+/* ---------- motion: interruptible critically-damped follow on every value ---------- */
+let cur = null, tgt = null, raf = 0, last = 0, arr = 0;
+const TAU = { arr: .34 };
+const tick = now => {
+  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now; let busy = false;
+  for (const k in tgt) {
+    const tau = TAU[k] || .12, kf = reduce.matches ? 1 : 1 - Math.exp(-dt / tau);
+    const d = ANG.has(k) ? wrap(tgt[k] - cur[k]) : tgt[k] - cur[k];
+    cur[k] += d * kf; if (Math.abs(d) > .01) busy = true; }
+  draw(cur); raf = busy ? frame(tick) : 0; if (!busy) last = 0; };
+// rAF, with a timer fallback so a throttled background page still settles
+function frame(cb){ let done = false; const f = () => { if (done) return; done = true; cb(performance.now()); };
+  requestAnimationFrame(f); setTimeout(f, 40); return 1; }
+const go = t => { tgt = t; if (!cur) cur = { ...t };
+  if (document.hidden) { cur = { ...t }; draw(cur); return; }           // no rAF in a hidden page: render the final state
+  if (!raf) raf = frame(tick); };
+
+let kindNow = "cross";
+const draw = c => {
+  const k = c.arr || 0;                                            // 0 = settled, 1 = still outside the rim
+  const r1 = lerp(c.r1, R + 30, k), r2 = lerp(c.r2, R + 30, Math.min(1, k * 1.25));
+  const seg = (n, a, r, L, sw) => { const [x0, y0] = P(a, r - L / 2), [x1, y1] = P(a, r + L / 2);
+    n.setAttribute("x1", x0); n.setAttribute("y1", y0); n.setAttribute("x2", x1); n.setAttribute("y2", y1); n.setAttribute("stroke-width", sw); };
+  seg(m1, c.a1, r1, c.L1, c.W1); seg(m2, c.a2, r2, c.L2, c.W2);
+  { const [ax, ay] = P(c.a1 - 2.2, r1), [bx, by] = P(c.a1 + 2.2, r1); m1x.setAttribute("x1", ax); m1x.setAttribute("y1", ay); m1x.setAttribute("x2", bx); m1x.setAttribute("y2", by); m1x.style.opacity = 1 - k; }
+  { const ri = r1 - c.L1 / 2 - 4, ro = r1 + c.L1 / 2 + 4, [a, b] = [c.a1 - c.w, c.a1 + c.w];
+    const p0 = P(a, ri), p1 = P(a, ro), p2 = P(b, ro), p3 = P(b, ri);
+    band.setAttribute("d", `M${p0} L${p1} A${ro} ${ro} 0 0 1 ${p2} L${p3} A${ri} ${ri} 0 0 0 ${p0} Z`); band.style.opacity = 1 - k; }
+  gSw.style.opacity = 1 - k * .85;
+  blurN.setAttribute("stdDeviation", c.blur.toFixed(2));
+  const [tx, ty] = P(c.a1, r1 - c.L1 / 2), [cx2, cy2] = P(c.a1, 9);
+  leader.setAttribute("x1", tx); leader.setAttribute("y1", ty); leader.setAttribute("x2", cx2); leader.setAttribute("y2", cy2);
+  leader.style.opacity = 1 - k;
+  // wind: tail at the upwind side, head points downwind
+  const [hx1, hy1] = P(c.aw, c.lw), [tx1, ty1] = P(c.aw + 180, c.lw);
+  needle.setAttribute("x1", tx1); needle.setAttribute("y1", ty1); needle.setAttribute("x2", hx1); needle.setAttribute("y2", hy1);
+  const hl = 6 * (1 - c.calm) + 2.5 * c.calm, [ha, hay] = P(c.aw - 180 + 24, hl), [hb, hby] = P(c.aw - 180 - 24, hl);
+  head.setAttribute("d", `M${hx1 + ha - CX} ${hy1 + hay - CY} L${hx1} ${hy1} L${hx1 + hb - CX} ${hy1 + hby - CY}`);
+  const [ta, tay] = P(c.aw + 90, 4), [tb, tby] = P(c.aw - 90, 4);
+  tail.setAttribute("x1", tx1 + ta - CX); tail.setAttribute("y1", ty1 + tay - CY); tail.setAttribute("x2", tx1 + tb - CX); tail.setAttribute("y2", ty1 + tby - CY);
+  tail.style.opacity = 1 - c.calm;
+  const [gx, gy] = P(c.aw, Math.max(c.lw, c.lg));
+  gust.setAttribute("x1", hx1); gust.setAttribute("y1", hy1); gust.setAttribute("x2", gx); gust.setAttribute("y2", gy);
+  calm.setAttribute("r", 7 + 3 * c.calm); calm.style.opacity = c.calm;
+};
+const setWindColour = s => {
+  const calmish = s.glassy || s.wind < 2;
+  const col = calmish || s.kind === "offshore" ? "var(--go)" : s.kind === "onshore" ? "var(--warn)" : "var(--cross)";
+  for (const n of [needle, head, tail, gust, calm]) n.setAttribute("stroke", col);
+  gWind.style.transition = "opacity .2s"; };
+
+/* ---------- day strip ---------- */
+const strip = $("strip"); const SW = 343, TY0 = 18, TY1 = 76, CY0 = 94, CH = 16;
+const sx = h => (h + .5) / 24 * SW;
+const ty = v => TY1 - (v - seaMin) / (seaMax - seaMin) * (TY1 - TY0);
+let dayIdx = 0, hour = 6;
+
+const ramp = s => {   // one ramp: paper → ultramarine
+  const a = hex(css("--ramp0")), b = hex(css("--go")), t = Math.pow(clamp((s - 2) / 7.5, 0, 1), 1.15);
+  return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(",")})`; };
+function hex(h){ h = h.replace("#",""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); }
+
+const smooth = pts => { let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]} ${p2[1]}`; }
+  return d; };
+
+let cursorG, cursorLine, cursorDot;
+const buildStrip = () => {
+  strip.textContent = "";
+  const day = S.days[dayIdx], H = day.hours, empty = STATE === "empty", loading = STATE === "loading";
+  // daylight is the field; night is the shade
+  const nx = h => h / 24 * SW;
+  el("rect", { x: 0, y: TY0 - 8, width: nx(day.sun.rise), height: CY0 + CH - TY0 + 8, fill: "var(--paper2)" }, strip);
+  el("rect", { x: nx(day.sun.set), y: TY0 - 8, width: SW - nx(day.sun.set), height: CY0 + CH - TY0 + 8, fill: "var(--paper2)" }, strip);
+  // baseline + hour ticks
+  el("line", { x1: 0, y1: CY0 + CH + .5, x2: SW, y2: CY0 + CH + .5, stroke: "var(--ink3)", "stroke-width": "var(--hair)" }, strip);
+  for (let h = 0; h <= 24; h += 3) { const x = nx(h);
+    el("line", { x1: x, y1: CY0 + CH + .5, x2: x, y2: CY0 + CH + (h % 6 ? 3 : 5), stroke: "var(--ink2)", "stroke-width": "var(--hair)" }, strip);
+    if (h % 6 === 0 && h < 24) { const t = el("text", { x: x + (h === 0 ? 0 : 0), y: CY0 + CH + 15, "text-anchor": h === 0 ? "start" : "middle" }, strip); t.textContent = pad(h); } }
+  if (empty || loading) { el("line", { x1: 0, y1: (TY0 + TY1) / 2, x2: SW, y2: (TY0 + TY1) / 2, stroke: "var(--ink3)", "stroke-width": "var(--hair)", "stroke-dasharray": "2 3" }, strip); return; }
+  // "now" on today: the past is shaded behind it
+  if (dayIdx === 0) { const nh = +S.nowLocal.slice(11, 13) + +S.nowLocal.slice(14, 16) / 60;
+    el("rect", { x: 0, y: CY0, width: nx(nh), height: CH, fill: "var(--paper)", opacity: .55 }, strip);
+    el("path", { d: `M${nx(nh) - 3} ${TY0 - 8} L${nx(nh) + 3} ${TY0 - 8} L${nx(nh)} ${TY0 - 4} Z`, fill: "var(--ink)" }, strip); }
+  // score cells
+  const gc = el("g", {}, strip);
+  H.forEach((h, i) => el("rect", { x: i / 24 * SW + .5, y: CY0, width: SW / 24 - 1, height: CH, fill: ramp(h.score), opacity: h.light ? 1 : .38 }, gc));
+  // tide curve + highs/lows labelled in place
+  const pts = H.map((h, i) => [sx(i), ty(h.sea)]);
+  el("path", { d: smooth(pts), fill: "none", stroke: "var(--ink)", "stroke-width": 1 }, strip);
+  for (let i = 1; i < 23; i++) { const p = H[i - 1].sea, c = H[i].sea, n = H[i + 1].sea;
+    const hi = c >= p && c > n, lo = c <= p && c < n; if (!hi && !lo) continue;
+    // refine with a parabola through the three points
+    const den = p - 2 * c + n, off = den ? clamp(.5 * (p - n) / den, -.5, .5) : 0, v = c - .25 * (p - n) * off;
+    const x = sx(i + off), y = ty(v);
+    el("circle", { cx: x, cy: y, r: 1.6, fill: "var(--ink)" }, strip);
+    const t = el("text", { x: clamp(x, 10, SW - 10), y: hi ? y - 5 : y + 11, "text-anchor": "middle", class: "ext" }, strip); t.textContent = fmt1(v);
+    t.dataset.x = clamp(x, 10, SW - 10); }
+  // cursor
+  cursorG = el("g", { style: "pointer-events:none" }, strip);
+  cursorLine = el("line", { y1: TY0 - 6, y2: CY0 + CH + 2, stroke: "var(--ink)", "stroke-width": 1 }, cursorG);
+  cursorDot = el("circle", { r: 3.5, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 1.25 }, cursorG);
+};
+
+/* ---------- week stripe ---------- */
+const week = $("week"); const DN = ["Su","Mo","Tu","We","Th","Fr","Sa"];
+S.days.forEach((d, i) => {
+  const b = document.createElement("button"); b.className = "day"; b.setAttribute("aria-pressed", i === 0);
+  const [y, m, dd] = d.date.split("-").map(Number); const wd = DN[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
+  b.setAttribute("aria-label", `${wd} ${dd}`);
+  const cells = document.createElement("div"); cells.className = "cells";
+  d.windows.forEach(w => { const s = document.createElement("span"); s.dataset.score = w.score; cells.appendChild(s); });
+  const em = document.createElement("em"); em.textContent = wd;
+  b.append(cells, em); b.addEventListener("click", () => selectDay(i)); week.appendChild(b);
+});
+const paintWeek = () => week.querySelectorAll(".cells span").forEach(s => s.style.background =
+  STATE === "loading" || STATE === "empty" ? "var(--ink4)" : ramp(+s.dataset.score));
+
+/* ---------- readouts ---------- */
+const readout = () => {
+  const day = S.days[dayIdx], h = day.hours[Math.round(hour)];
+  if (STATE === "loading" || STATE === "empty") { $("sc").textContent = "–"; $("hb").textContent = "–"; $("tm").textContent = "--:--"; tapeDot.style.opacity = 0; return; }
+  $("sc").textContent = h.score.toFixed(1); $("score").classList.toggle("go", h.score >= 7 && h.light && STATE === "live");
+  $("tm").textContent = pad(h.hr) + ":00"; $("hb").textContent = h.hb.toFixed(1);
+  tapeDot.setAttribute("cx", hx(h.hb)); tapeDot.style.opacity = 1;
+  strip.setAttribute("aria-valuenow", h.hr); strip.setAttribute("aria-valuetext", `${pad(h.hr)}:00, score ${h.score}`);
+};
+const placeCursor = x => { if (!cursorLine) return; const day = S.days[dayIdx];
+  const X = sx(x), s = sample(day, x); cursorLine.setAttribute("x1", X); cursorLine.setAttribute("x2", X);
+  cursorDot.setAttribute("cx", X); cursorDot.setAttribute("cy", ty(s.sea));
+  // a high/low label under the cursor steps aside instead of disappearing
+  strip.querySelectorAll(".ext").forEach(t => { const x0 = +t.dataset.x, d = x0 - X, near = Math.abs(d) < 16;
+    const right = d >= 0 ? X + 5 < SW - 28 : X - 5 < 28;
+    t.setAttribute("x", near ? (right ? X + 5 : X - 5) : x0); t.setAttribute("text-anchor", near ? (right ? "start" : "end") : "middle"); }); };
+
+const update = (x, opts = {}) => {
+  hour = clamp(x, 0, 23); placeCursor(hour);
+  if (STATE === "loading" || STATE === "empty") { readout(); return; }
+  const s = sample(S.days[dayIdx], hour), t = target(s); t.arr = 0;
+  setWindColour(S.days[dayIdx].hours[Math.round(hour)]);
+  if (opts.arrive) { if (cur) cur.arr = 1; else { cur = { ...t, arr: 1 }; } }
+  go(t); readout(); };
+
+const bestHour = d => { const w = d.windows.reduce((a, b) => b.score > a.score ? b : a); return w.hr; };
+function selectDay(i) {
+  dayIdx = i; week.querySelectorAll(".day").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  buildStrip(); update(i === 0 ? firstHour() : bestHour(S.days[i]), { arrive: true }); }
+// on load: the next daylight hour from "now" (not the 00:31 night value)
+const firstHour = () => { const d = S.days[0], nh = +S.nowLocal.slice(11, 13);
+  const h = d.hours.find(h => h.hr >= nh && h.light); return h ? h.hr : bestHour(d); };
+
+/* ---------- scrubbing: pointer-captured, 1:1, snaps to the hour on release ---------- */
+const toHour = e => { const r = strip.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width * 24 - .5, 0, 23); };
+let drag = null;
+strip.addEventListener("pointerdown", e => { drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: e.pointerType === "mouse" };
+  if (drag.on) { strip.setPointerCapture(e.pointerId); update(toHour(e)); } });
+strip.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on) { const dx = Math.abs(e.clientX - drag.x0), dy = Math.abs(e.clientY - drag.y0);
+    if (dx > 6 && dx > dy) { drag.on = true; strip.setPointerCapture(e.pointerId); } else if (dy > 8) { drag = null; return; } else return; }
+  update(toHour(e)); });
+const endDrag = e => { if (!drag) return; const wasOn = drag.on; drag = null; update(Math.round(wasOn ? hour : toHour(e))); };
+strip.addEventListener("pointerup", endDrag); strip.addEventListener("pointercancel", () => { drag = null; update(Math.round(hour)); });
+strip.addEventListener("keydown", e => { const k = e.key; if (k === "ArrowRight" || k === "ArrowLeft") { e.preventDefault();
+  update(Math.round(hour) + (k === "ArrowRight" ? 1 : -1)); } });
+
+/* ---------- states ---------- */
+const AGE_ICONS = {
+  stale: '<circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/>',
+  offline: '<path d="M4.6 12h6.6a2.6 2.6 0 0 0 .5-5.15A3.8 3.8 0 0 0 4.9 5.6 3.2 3.2 0 0 0 4.6 12z"/><path d="M2.5 2.5l11 11"/>' };
+if (STATE === "stale" || STATE === "offline") {
+  $("ageIcon").innerHTML = AGE_ICONS[STATE]; $("ageTxt").textContent = "9h";
+  // the marks themselves go hollow: the reading is old
+  // old reading: the rim itself breaks, the marks fade, and the score may not say "go"
+  rim.querySelector("circle").setAttribute("stroke-dasharray", "2 3");
+  gDyn.style.opacity = .4;
+}
+if (STATE === "loading" || STATE === "empty") { gDyn.style.display = "none"; }
+if (STATE === "empty") { const t = el("text", { x: CX, y: CY - 46, "text-anchor": "middle", style: "font-size:11px" }, plate); t.textContent = "—"; }
+
+/* ---------- why sheet ---------- */
+const wrapEl = $("sheetWrap");
+const fillSheet = () => {
+  const d = S.days[dayIdx], h = d.hours[Math.round(hour)];
+  const [y, m, dd] = d.date.split("-").map(Number); const wd = DN[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
+  $("sScore").textContent = h.score.toFixed(1); $("sWhen").textContent = `${wd} ${dd} · ${pad(h.hr)}:00`;
+  $("factors").innerHTML = [["quality", h.f.quality], ["size", h.f.size], ["wind", h.f.wind], ["tide", h.f.tide]].map(([n, v]) =>
+    `<div class="f"><span>${n}</span><span class="tr"><i class="${v < .85 ? "lo" : ""}" style="transform:scaleX(${v})"></i></span><span class="n">${v.toFixed(2)}</span></div>`).join("");
+  $("caveat").innerHTML = `Break height ${h.hb.toFixed(1)} m is an estimate from open-ocean swell (${h.swH.toFixed(1)} m · ${h.swT.toFixed(0)} s from ${h.swD}°), not a measurement at the reef. Model agreement: ${h.conf.label}.`;
+  const k = (svg, txt) => `<svg viewBox="0 0 28 18">${svg}</svg><span>${txt}</span>`;
+  $("key").innerHTML = [
+    k('<path d="M2 15 A16 16 0 0 1 26 15" fill="none" stroke="var(--ink3)" stroke-width=".75"/><path d="M8 13 A12 12 0 0 1 20 13" fill="none" stroke="var(--ink3)" stroke-width=".75"/>', "Rings: swell period, 8 / 12 / 16 s from the centre out"),
+    k('<path d="M4 14 L24 4 L24 14 L4 14 Z" fill="var(--ink)" fill-opacity=".09"/><path d="M9 12 L20 6" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>', "Mark: swell train at its direction, sitting on its period; length and weight = energy (H²T); the grey band and blur widen when the models disagree"),
+    k('<path d="M2 9h22" stroke="var(--go)" stroke-width="1.25"/><path d="M20 6l4 3-4 3" fill="none" stroke="var(--go)" stroke-width="1.25"/>', "Needle: wind. Blue offshore or glassy, grey cross, rust onshore"),
+    k('<path d="M14 16 L4 3 A16 16 0 0 1 24 3 Z" fill="var(--ink)" fill-opacity=".05"/><path d="M4 3 A16 16 0 0 1 24 3" fill="none" stroke="var(--ink)" stroke-width="2.5"/>', `Shaded sector: swell window ${SP.swell[0]}–${SP.swell[1]}°`)
+  ].join("");
+  $("meta").textContent = `Data ${S.fetched.slice(0, 16).replace("T", " ")} UTC · ${SP.name}, ${SP.region} · faces ${SP.facing}°`;
+};
+const openSheet = () => { fillSheet(); document.body.classList.add("open"); wrapEl.setAttribute("aria-hidden", "false"); setTimeout(() => $("close").focus({ preventScroll: true }), 50); };
+const closeSheet = () => { const sh = $("sheet"); sh.style.transform = ""; document.body.classList.remove("open"); wrapEl.setAttribute("aria-hidden", "true");
+  if (location.hash === "#why") history.replaceState(null, "", location.pathname + location.search); };
+$("score").addEventListener("click", openSheet); $("info").addEventListener("click", openSheet);
+$("scrim").addEventListener("click", closeSheet); $("close").addEventListener("click", closeSheet);
+addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+addEventListener("hashchange", () => location.hash === "#why" ? openSheet() : closeSheet());
+// drag to dismiss: follows the finger, a flick or 90 px closes it
+{ const g = $("grab"), sh = $("sheet"); let y0 = 0, t0 = 0, dy = 0, on = false;
+  g.addEventListener("pointerdown", e => { on = true; y0 = e.clientY; t0 = performance.now(); dy = 0; g.setPointerCapture(e.pointerId); sh.style.transition = "none"; });
+  g.addEventListener("pointermove", e => { if (!on) return; dy = e.clientY - y0; sh.style.transform = `translateY(${dy > 0 ? dy : dy * .2}px)`; });
+  g.addEventListener("pointerup", () => { if (!on) return; on = false; sh.style.transition = "";
+    const v = dy / (performance.now() - t0); if (dy > 90 || v > .5) closeSheet(); else sh.style.transform = ""; }); }
+
+/* ---------- theme ---------- */
+$("theme").addEventListener("click", () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark"; requestAnimationFrame(() => { buildStrip(); placeCursor(hour); paintWeek(); }); });
+
+/* ---------- boot ---------- */
+const boot = () => { paintWeek(); buildStrip(); update(firstHour(), { arrive: true }); if (location.hash === "#why") openSheet(); };
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot);
+})();
+</script>
+</body>
+</html>

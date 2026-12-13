@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A · Corduroy</title>
+<!-- Direction A. Fonts: Big Shoulders Display (condensed signage face: huge numerals fit a narrow phone, read at arm's length)
+     + Instrument Sans (quiet, tabular figures for data). Prototype loads them from Google Fonts; the app would self-host a subset. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#06182A;--deep:#0B2438;--line:#1A3A52;--foam:#EEF6F3;--mute:#86A2B4;--flare:#FF7A45;--sand:#E8D6AE;
+  --disp:"Big Shoulders Display",Impact,sans-serif;--sans:"Instrument Sans",-apple-system,system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent;background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--foam);font:15px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+.wrap{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 40px}
+.meta{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+h1{font:900 64px/0.86 var(--disp);letter-spacing:.01em;text-transform:uppercase;margin:6px 0 0}
+.verdict{display:flex;align-items:flex-end;justify-content:space-between;margin:18px 0 12px;gap:12px}
+.verdict .go{font:800 30px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.verdict .go em{font-style:normal;color:var(--flare)}
+.verdict .sub{color:var(--mute);font-size:14px;margin-top:6px}
+.score{font:900 76px/.8 var(--disp);color:var(--flare);letter-spacing:-.01em}
+.score small{font:600 13px var(--sans);color:var(--mute);display:block;text-align:right;letter-spacing:.1em;margin-top:6px}
+.scene{position:relative;border-radius:22px;overflow:hidden;height:300px;background:var(--deep);touch-action:pan-y}
+canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;inset:0;pointer-events:none;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.hud .row{display:flex;justify-content:space-between;align-items:flex-start}
+.hud .big{font:800 34px/0.9 var(--disp)}
+.hud .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-top:3px}
+.hud .r{text-align:right}
+.strip{margin:14px -4px 0;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
+.strip svg{display:block;width:100%}
+.strip text{font:600 10px var(--sans);fill:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 0}
+.days button{all:unset;cursor:pointer;text-align:center;padding:8px 0 9px;border-radius:12px;touch-action:manipulation}
+.days button:active{transform:scale(.96)}
+.days .d{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.days .n{display:block;font:800 26px/1.05 var(--disp)}
+.days button[aria-pressed=true]{background:var(--foam);color:var(--ink)}
+.days button[aria-pressed=true] .d{color:var(--ink)}
+.why{margin-top:18px;border-top:1px solid var(--line)}
+.f{display:grid;grid-template-columns:64px 1fr 44px;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.f .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.f .t{font-size:14px}.f .t b{font-weight:700}
+.f .v{font:800 24px var(--disp);text-align:right}
+.bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--foam);transform-origin:left;transition:transform 240ms var(--ease)}
+.note{color:var(--mute);font-size:12px;margin-top:14px}
+.tag{position:fixed;top:8px;right:8px;font:700 11px var(--sans);background:var(--flare);color:var(--ink);padding:4px 8px;border-radius:6px;letter-spacing:.08em}
+</style></head><body>
+<div class="tag">A · CORDUROY</div>
+<div class="wrap">
+  <div class="meta" id="meta"></div>
+  <h1 id="name"></h1>
+  <div class="verdict"><div><div class="go" id="go"></div><div class="sub" id="sub"></div></div><div class="score" id="score"></div></div>
+  <div class="scene" id="scene"><canvas id="cv"></canvas>
+    <div class="hud"><div class="row"><div><div class="big" id="hH"></div><div class="lbl">at the break · est.</div></div><div class="r"><div class="big" id="hT"></div><div class="lbl" id="hD"></div></div></div>
+    <div class="row"><div><div class="big" id="hW"></div><div class="lbl" id="hWk"></div></div><div class="r"><div class="big" id="hTide"></div><div class="lbl" id="hTk"></div></div></div></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="days" id="days"></div>
+  <div class="why" id="why"></div>
+  <p class="note">Top-down view of the break: lines are the swell arriving (spacing = period, brightness = height), streaks are the wind (drifting away from the beach = offshore), the sand edge moves with the tide. Height is an estimate from open-ocean swell.</p>
+</div>
+<script src="uluwatu-data.js"></script>
+<script>
+const D=SNAP,S=D.spot,P=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cp=d=>P[Math.round(((d%360)+360)%360/22.5)%16],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dow=s=>{const[y,m,d]=s.split('-');return DOW[new Date(y,m-1,d).getDay()]};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let di=0,hr=D.days[0].windows[0].hr??7;
+const $=id=>document.getElementById(id);
+$('meta').textContent=[S.region,S.type,S.dir,S.level].join(' · ');$('name').textContent=S.name;
+function scoreCol(s){if(s==null)return'#1A3A52';if(s>=7.5)return'#FF7A45';const t=Math.max(0,Math.min(1,s/7.5));
+  const a=[0x1E,0x3B,0x52],b=[0xEE,0xF6,0xF3];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t*t))})`}
+function best(day){return day.hours.filter(h=>h.light&&h.score!=null).reduce((a,h)=>!a||h.score>a.score?h:a,null)}
+function render(){
+  const day=D.days[di],h=day.hours.find(x=>x.hr===hr)||day.hours[7],b=best(day);
+  $('go').innerHTML=b.score>=6?`Go <em>${di===0?'today':di===1?'tomorrow':dow(day.date)}</em> ${String(b.hr).padStart(2,'0')}:00`:`Marginal ${dow(day.date)}`;
+  $('sub').textContent=`${b.hb.toFixed(1)} m · ${Math.round(b.swT)} s ${cp(b.swD)} · ${b.glassy?'glassy':b.kind+' '+Math.round(b.wind)+' kn'}`;
+  $('score').innerHTML=`${b.score.toFixed(1)}<small>BEST OF DAY</small>`;
+  $('hH').textContent=h.hb.toFixed(1)+' m';$('hT').textContent=Math.round(h.swT)+' s';$('hD').textContent='from '+cp(h.swD)+' '+Math.round(h.swD)+'°';
+  $('hW').textContent=Math.round(h.wind)+' kn';$('hWk').textContent=h.glassy?'glassy':h.kind;
+  $('hTide').textContent=h.sea.toFixed(1)+' m';$('hTk').textContent='tide '+(h.rising?'rising':'falling');
+  strip(day);daysRow();why(h);scene.target(h,day);
+}
+function strip(day){
+  const W=360,H=64,cw=W/24;let g='';
+  day.hours.forEach(x=>{const s=x.score??0,bh=4+s/10*40;g+=`<rect x="${x.hr*cw+1}" y="${48-bh}" width="${cw-2}" height="${bh}" rx="2" fill="${x.light?scoreCol(x.score):'#10293D'}"/>`});
+  for(let i=0;i<24;i+=3)g+=`<text x="${i*cw+cw/2}" y="62" text-anchor="middle">${String(i).padStart(2,'0')}</text>`;
+  g+=`<rect x="${hr*cw-1}" y="0" width="${cw+2}" height="50" rx="4" fill="none" stroke="#EEF6F3" stroke-width="1.5"/>`;
+  $('strip').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function daysRow(){$('days').innerHTML=D.days.map((d,i)=>{const b=best(d);return`<button aria-pressed="${i===di}" data-i="${i}"><span class="d">${i===0?'Tod':dow(d.date)}</span><span class="n" style="color:${i===di?'':scoreCol(b.score)}">${b.score.toFixed(0)}</span></button>`}).join('')}
+function why(h){const f=h.f;$('why').innerHTML=[
+  ['Size',f.size,`<b>${h.hb.toFixed(1)} m</b> est. from ${h.swH} m @ ${Math.round(h.swT)} s ${cp(h.swD)}`],
+  ['Wind',f.wind,`<b>${Math.round(h.wind)} kn</b> from ${cp(h.windD)}, ${h.glassy?'glassy':h.kind}`],
+  ['Tide',f.tide,`<b>${h.sea.toFixed(2)} m</b> ${h.rising?'rising':'falling'} · spot likes ${S.tide}`]]
+  .map(([k,v,t])=>`<div class="f"><span class="k">${k}</span><span class="t">${t}<div class="bar"><i style="transform:scaleX(${v})"></i></div></span><span class="v">${v.toFixed(2)}</span></div>`).join('')}
+// --- the scene: canvas, top-down. Sea at top, beach at bottom. ---
+const scene=(()=>{const cv=$('cv'),ctx=cv.getContext('2d');let w,h,dpr,cur=null,tgt=null,phase=0,streaks=[];
+  function size(){dpr=Math.min(2,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  for(let i=0;i<46;i++)streaks.push({x:Math.random(),y:Math.random(),l:.4+Math.random()*.6});
+  function target(hh,day){const lo=Math.min(...day.hours.map(x=>x.sea)),hi=Math.max(...day.hours.map(x=>x.sea));
+    tgt={H:hh.hb,T:hh.swT,rel:((hh.swD-S.facing+540)%360)-180,wind:hh.wind,wrel:((hh.windD+180-S.facing+540)%360)-180,tide:(hh.sea-lo)/(hi-lo||1),score:hh.score,kind:hh.kind};
+    if(!cur)cur={...tgt};if(reduce){cur={...tgt};draw()}}
+  function ease(){for(const k of['H','T','rel','wind','wrel','tide'])cur[k]+=(tgt[k]-cur[k])*.14;cur.score=tgt.score;cur.kind=tgt.kind}
+  function draw(){ctx.clearRect(0,0,w,h);
+    const shore=h*(0.72+cur.tide*0.14); // low tide = more sand
+    // water gradient
+    const g=ctx.createLinearGradient(0,0,0,shore);g.addColorStop(0,'#071B2D');g.addColorStop(1,'#0F3550');ctx.fillStyle=g;ctx.fillRect(0,0,w,shore);
+    // sand
+    ctx.fillStyle='#E8D6AE';ctx.fillRect(0,shore,w,h-shore);ctx.fillStyle='rgba(6,24,42,.25)';ctx.fillRect(0,shore,w,3);
+    // swell lines: spacing ∝ period, angle from swell direction relative to the beach normal
+    const spacing=8+cur.T*3.2,amp=Math.min(1,cur.H/2.2),ang=Math.max(-50,Math.min(50,cur.rel))*Math.PI/180;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,shore);ctx.clip();ctx.translate(w/2,shore);ctx.rotate(ang*.6);
+    const col=cur.score>=7.5?'255,122,69':'238,246,243';
+    for(let y=-(phase%spacing);y<h*1.6;y+=spacing){const yy=-y;const fade=1-y/(h*1.5);
+      ctx.strokeStyle=`rgba(${col},${(0.18+0.7*amp)*Math.max(0,fade)})`;ctx.lineWidth=1+amp*2.4*Math.max(0.2,fade);
+      ctx.beginPath();for(let x=-w;x<=w;x+=8){const wob=Math.sin(x/60+y/40)*2;x===-w?ctx.moveTo(x,yy+wob):ctx.lineTo(x,yy+wob)}ctx.stroke()}
+    ctx.restore();
+    // foam at the edge
+    ctx.fillStyle=`rgba(238,246,243,${0.25+amp*0.5})`;for(let x=0;x<w;x+=5)ctx.fillRect(x,shore-3-Math.abs(Math.sin(x/17+phase/9))*4*amp,4,2);
+    // wind streaks: drift in wind direction (up = blowing out to sea)
+    const wa=cur.wrel*Math.PI/180,sp=Math.min(1.6,cur.wind/10),vx=Math.sin(wa),vy=-Math.cos(wa);
+    ctx.strokeStyle=cur.kind==='offshore'?'rgba(238,246,243,.55)':cur.kind==='onshore'?'rgba(255,122,69,.6)':'rgba(134,162,180,.5)';ctx.lineWidth=1.2;
+    for(const s of streaks){if(!reduce){s.x+=vx*sp*0.0025;s.y+=vy*sp*0.0025;s.x=(s.x+1)%1;s.y=(s.y+1)%1}
+      const x=s.x*w,y=s.y*shore,L=(4+sp*14)*s.l;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-vx*L,y-vy*L);ctx.stroke()}
+  }
+  function loop(){ease();phase+=0.25+ (cur.T||10)/40;draw();if(!reduce)requestAnimationFrame(loop)}
+  addEventListener('resize',()=>{size();draw()});size();
+  return{target,start(){if(reduce)draw();else requestAnimationFrame(loop)}}})();
+// scrub
+const st=$('strip');function pick(e){const b=st.getBoundingClientRect();const n=Math.max(0,Math.min(23,Math.floor((e.clientX-b.left)/b.width*24)));if(n!==hr){hr=n;render()}}
+st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);pick(e)});st.addEventListener('pointermove',e=>{if(e.buttons)pick(e)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.i;hr=best(D.days[di]).hr;render()});
+hr=best(D.days[0]).hr;render();scene.start();
+</script></body></html>

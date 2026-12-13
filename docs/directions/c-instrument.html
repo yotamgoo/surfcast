@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C · Instrument</title>
+<!-- Direction C. Font: Archivo, one variable file with a width axis: expanded black for readouts (instrument-panel numerals,
+     strong in sunglare), condensed for labels so a phone row holds more. One family = one cached file. Prototype uses Google Fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bone:#F4F3ED;--ink:#0C0D0D;--rule:#D9D7CD;--soft:#6B6C66;--lime:#CDF23E;--red:#FF4A2B;--sea:#E6EEF0;
+  --f:"Archivo",-apple-system,system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}html{-webkit-tap-highlight-color:transparent;background:var(--bone)}
+body{margin:0;background:var(--bone);color:var(--ink);font:15px/1.35 var(--f);font-variant-numeric:tabular-nums}
+.wrap{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0;font:900 40px/0.95 var(--f);font-stretch:118%;letter-spacing:-.02em;text-transform:uppercase}
+.meta{font:600 12px var(--f);font-stretch:70%;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.call{margin:14px 0 0;display:flex;align-items:stretch;gap:8px}
+.call .s{background:var(--ink);color:var(--lime);border-radius:14px;padding:8px 12px;font:900 44px/1 var(--f);font-stretch:125%;display:grid;place-items:center;min-width:112px}
+.call .t{flex:1;border:1.5px solid var(--ink);border-radius:14px;padding:9px 12px}
+.call .t b{display:block;font:850 19px/1.1 var(--f);font-stretch:110%;text-transform:uppercase}
+.call .t span{font:500 13px var(--f);color:var(--soft)}
+.dial{margin:14px auto 0;position:relative;max-width:360px}
+.dial svg{display:block;width:100%;overflow:visible}
+.dial text{font-family:var(--f)}
+.rot{transition:transform 260ms var(--ease)}
+.read{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.read div{border-top:2px solid var(--ink);padding-top:6px}
+.read b{display:block;font:850 24px/1 var(--f);font-stretch:112%}
+.read span{font:600 11px var(--f);font-stretch:70%;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.tape{margin:16px -2px 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.tape svg{display:block;width:100%}
+.tape text{font:600 10px var(--f);font-stretch:75%;fill:var(--soft)}
+.days{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.days button{all:unset;cursor:pointer;flex:1;min-width:46px;text-align:center;border:1.5px solid var(--rule);border-radius:12px;padding:6px 0 7px;touch-action:manipulation}
+.days button:active{transform:scale(.96)}
+.days .d{display:block;font:700 11px var(--f);font-stretch:70%;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.days .n{display:block;font:900 20px var(--f);font-stretch:115%}
+.days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bone)}
+.days button[aria-pressed=true] .d{color:var(--lime)}
+.gauges{margin-top:16px}
+.g{display:grid;grid-template-columns:56px 1fr 40px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}
+.g .k{font:800 12px var(--f);font-stretch:70%;letter-spacing:.1em;text-transform:uppercase}
+.g .m{height:10px;border-radius:5px;background:var(--rule);overflow:hidden}.g .m i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform 260ms var(--ease)}
+.g .v{font:850 16px var(--f);font-stretch:110%;text-align:right}
+.g .d{grid-column:2/4;font-size:12.5px;color:var(--soft);margin-top:-4px}
+.note{font-size:12px;color:var(--soft);margin-top:12px}
+.tag{position:fixed;top:8px;right:8px;font:800 11px var(--f);background:var(--lime);color:var(--ink);padding:4px 8px;border-radius:6px;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.rot,.g .m i{transition:none}}
+</style></head><body>
+<div class="tag">C · INSTRUMENT</div>
+<div class="wrap">
+  <div class="top"><div><h1 id="name"></h1><div class="meta" id="meta"></div></div></div>
+  <div class="call"><div class="s" id="score"></div><div class="t"><b id="when"></b><span id="sub"></span></div></div>
+  <div class="dial" id="dial"></div>
+  <div class="read"><div><b id="rH"></b><span>break · est.</span></div><div><b id="rW"></b><span id="rWk"></span></div><div><b id="rT"></b><span id="rTk"></span></div></div>
+  <div class="tape" id="tape"></div>
+  <div class="days" id="days"></div>
+  <div class="gauges" id="gauges"></div>
+  <p class="note">The dial is the break seen from above, sea at the top, beach at the bottom. Swell arrows come in from where the swell comes from (length = height, weight = period). The wind arrow is lime when it blows offshore, red when onshore. Drag the tape to move through the day.</p>
+</div>
+<script src="uluwatu-data.js"></script>
+<script>
+const D=SNAP,S=D.spot,P=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const cp=d=>P[Math.round(((d%360)+360)%360/22.5)%16],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dow=s=>{const[y,m,d]=s.split('-');return DOW[new Date(y,m-1,d).getDay()]},pad=n=>String(n).padStart(2,'0'),$=id=>document.getElementById(id);
+let di=0,hr=6;$('name').textContent=S.name;$('meta').textContent=[S.region,S.type,S.dir,S.level].join(' / ');
+const best=day=>day.hours.filter(h=>h.light&&h.score!=null).reduce((a,h)=>!a||h.score>a.score?h:a,null);
+const rel=deg=>((deg-S.facing)%360+360)%360; // angle in the dial frame: 0 = straight out to sea (up)
+const C=180,R=150;
+function dialSVG(){ // static parts once; moving parts are <g class="rot"> rotated by CSS so they glide between hours
+  let g=`<defs><pattern id="sand" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#0C0D0D" stroke-width="1.4"/></pattern>
+    <clipPath id="disc"><circle cx="${C}" cy="${C}" r="${R}"/></clipPath><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  g+=`<circle cx="${C}" cy="${C}" r="${R}" fill="#E6EEF0"/>`;
+  g+=`<rect x="0" y="${C+58}" width="${2*C}" height="${R}" fill="url(#sand)" clip-path="url(#disc)"/><line x1="${C-R}" x2="${C+R}" y1="${C+58}" y2="${C+58}" stroke="#0C0D0D" stroke-width="3" clip-path="url(#disc)"/>`;
+  // swell window arc on the rim
+  const a0=(rel(S.swell[0])-90)*Math.PI/180,a1=(rel(S.swell[1])-90)*Math.PI/180,rr=R+9;
+  g+=`<path d="M${C+rr*Math.cos(a0)} ${C+rr*Math.sin(a0)} A${rr} ${rr} 0 0 1 ${C+rr*Math.cos(a1)} ${C+rr*Math.sin(a1)}" fill="none" stroke="#CDF23E" stroke-width="9" stroke-linecap="round"/>`;
+  g+=`<text x="${C+(rr+16)*Math.cos((a0+a1)/2)}" y="${C+(rr+16)*Math.sin((a0+a1)/2)+4}" text-anchor="middle" style="font:700 10px var(--f);font-stretch:70%;letter-spacing:.06em">SWELL WINDOW</text>`;
+  // compass ticks, rotated so the spot faces up
+  for(let d=0;d<360;d+=15){const a=(rel(d)-90)*Math.PI/180,l=d%90?5:11;g+=`<line x1="${C+R*Math.cos(a)}" y1="${C+R*Math.sin(a)}" x2="${C+(R-l)*Math.cos(a)}" y2="${C+(R-l)*Math.sin(a)}" stroke="#0C0D0D" stroke-width="${d%90?1:2}"/>`;
+    if(d%90===0)g+=`<text x="${C+(R-22)*Math.cos(a)}" y="${C+(R-22)*Math.sin(a)+5}" text-anchor="middle" style="font:900 14px var(--f)">${'NESW'[d/90]}</text>`}
+  g+=`<text x="${C}" y="${C+88}" text-anchor="middle" style="font:800 11px var(--f);font-stretch:70%;letter-spacing:.14em;fill:#0C0D0D">BEACH / REEF · FACES ${cp(S.facing)}</text>`;
+  // moving: primary swell, secondary swell, wind
+  g+=`<g id="sw2" class="rot" style="transform-origin:${C}px ${C}px"><line id="sw2l" x1="${C}" y1="${C-R+8}" x2="${C}" y2="${C-40}" stroke="#6B6C66" stroke-width="3" marker-end="url(#ah)" style="color:#6B6C66"/></g>`;
+  g+=`<g id="sw1" class="rot" style="transform-origin:${C}px ${C}px"><line id="sw1l" x1="${C}" y1="${C-R+8}" x2="${C}" y2="${C-20}" stroke="#0C0D0D" stroke-width="8" marker-end="url(#ah)" style="color:#0C0D0D"/></g>`;
+  g+=`<g id="wd" class="rot" style="transform-origin:${C}px ${C}px"><line id="wdl" x1="${C}" y1="${C+40}" x2="${C}" y2="${C-60}" stroke-width="5" stroke-dasharray="2 7" stroke-linecap="round" marker-end="url(#ah)"/></g>`;
+  g+=`<text id="swLbl" style="font:850 14px var(--f);font-stretch:110%"></text><text id="wLbl" style="font:850 14px var(--f);font-stretch:110%"></text>`;
+  $('dial').innerHTML=`<svg viewBox="-10 -10 ${2*C+20} ${2*C+20}" role="img" aria-label="Swell and wind relative to the break">${g}</svg>`;
+}
+const turns={};function setRot(id,deg){ // shortest path so arrows don't spin the long way round
+  const prev=turns[id]??deg;let d=((deg-prev)%360+540)%360-180;turns[id]=prev+d;$(id).style.transform=`rotate(${turns[id]}deg)`}
+function update(h){
+  // swell arrows point from where the swell comes from toward the coast: rotate an arrow drawn "from up, pointing down"
+  setRot('sw1',rel(h.swD));setRot('sw2',rel(h.sw2D??h.swD));
+  const len=Math.min(R-30,40+h.hb*55);$('sw1l').setAttribute('y2',C-R+8+len);$('sw1l').setAttribute('stroke-width',Math.max(3,h.swT*0.7));
+  $('sw2').style.opacity=h.sw2H>0.2?1:0;$('sw2l').setAttribute('y2',C-R+8+Math.min(R-30,30+(h.sw2H||0)*55));
+  // wind arrow drawn pointing up (= blowing out to sea); rotate by where it blows TO
+  setRot('wd',rel(h.windD+180));const col=h.glassy?'#6B6C66':h.kind==='offshore'?'#7FA600':h.kind==='onshore'?'#FF4A2B':'#0C0D0D';
+  $('wdl').setAttribute('stroke',col);$('wdl').style.color=col;$('wdl').setAttribute('stroke-width',3+Math.min(6,h.wind/3));
+  const a=(rel(h.swD)-90)*Math.PI/180;const lb=$('swLbl');lb.setAttribute('x',C+(R-48)*Math.cos(a)+ (Math.cos(a)>0?14:-14));lb.setAttribute('y',C+(R-48)*Math.sin(a));lb.setAttribute('text-anchor',Math.cos(a)>0?'start':'end');lb.textContent=`${h.swH.toFixed(1)}m ${Math.round(h.swT)}s`;
+  $('wLbl').setAttribute('x',C+8);$('wLbl').setAttribute('y',C+50);$('wLbl').textContent=h.glassy?'glassy':`${Math.round(h.wind)} kn`;$('wLbl').style.fill=col;
+  $('rH').textContent=h.hb.toFixed(1)+' m';$('rW').textContent=Math.round(h.wind)+' kn';$('rWk').textContent=h.glassy?'glassy':h.kind;
+  $('rT').textContent=h.sea.toFixed(1)+' m';$('rTk').textContent='tide '+(h.rising?'rising':'falling');
+  $('gauges').innerHTML=[['Size',h.f.size,`${h.hb.toFixed(1)} m est. from ${h.swH} m @ ${Math.round(h.swT)} s ${cp(h.swD)} · works ${S.size.min}–${S.size.max} m`],
+    ['Wind',h.f.wind,`${Math.round(h.wind)} kn from ${cp(h.windD)} (gust ${Math.round(h.gust)}) · ${h.glassy?'glassy':h.kind}`],
+    ['Tide',h.f.tide,`${h.sea.toFixed(2)} m ${h.rising?'rising':'falling'} · spot likes ${S.tide}`]]
+    .map(([k,v,d])=>`<div class="g"><span class="k">${k}</span><span class="m"><i style="transform:scaleX(${v})"></i></span><span class="v">${v.toFixed(2)}</span><span class="d">${d}</span></div>`).join('')+
+    `<div class="g"><span class="k">Score</span><span class="d" style="grid-column:2/4;margin:0">10 × ${h.f.size} × ${h.f.wind} × ${h.f.tide} = <b style="color:var(--ink)">${h.score.toFixed(1)}</b> at ${pad(h.hr)}:00</span></div>`;
+}
+function tape(day){const W=360,cw=W/24;let g='';
+  day.hours.forEach(x=>{const s=x.score??0,bh=3+s/10*34,good=x.light&&s>=6.5;g+=`<rect x="${x.hr*cw+1}" y="${40-bh}" width="${cw-2}" height="${bh}" rx="1.5" fill="${!x.light?'#D9D7CD':good?'#0C0D0D':'#9C9D96'}"/>`;if(good&&s>=best(day).score-0.3)g+=`<rect x="${x.hr*cw+1}" y="${40-bh}" width="${cw-2}" height="4" fill="#CDF23E"/>`});
+  for(let i=0;i<24;i+=3)g+=`<text x="${i*cw+cw/2}" y="54" text-anchor="middle">${pad(i)}</text>`;
+  g+=`<path d="M${hr*cw+cw/2-6} 0 L${hr*cw+cw/2+6} 0 L${hr*cw+cw/2} 7Z" fill="#FF4A2B"/><line x1="${hr*cw+cw/2}" x2="${hr*cw+cw/2}" y1="6" y2="42" stroke="#FF4A2B" stroke-width="1.5"/>`;
+  $('tape').innerHTML=`<svg viewBox="0 0 ${W} 58">${g}</svg>`}
+function render(){const day=D.days[di],b=best(day),h=day.hours.find(x=>x.hr===hr);
+  $('score').textContent=b.score.toFixed(1);$('when').textContent=`${b.score>=6?'Go':'Poor'} · ${di===0?'Today':di===1?'Tomorrow':dow(day.date)} ${pad(b.hr)}:00`;
+  $('sub').textContent=`${b.hb.toFixed(1)} m · ${Math.round(b.swT)} s ${cp(b.swD)} · ${b.glassy?'glassy':b.kind+' '+Math.round(b.wind)+' kn'}`;
+  $('days').innerHTML=D.days.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===di}"><span class="d">${i===0?'Today':dow(x.date)}</span><span class="n">${best(x).score.toFixed(1)}</span></button>`).join('');
+  tape(day);update(h)}
+const tp=$('tape');function pick(e){const bb=tp.getBoundingClientRect(),n=Math.max(0,Math.min(23,Math.floor((e.clientX-bb.left)/bb.width*24)));if(n!==hr){hr=n;tape(D.days[di]);update(D.days[di].hours.find(x=>x.hr===hr))}}
+tp.addEventListener('pointerdown',e=>{tp.setPointerCapture(e.pointerId);pick(e)});tp.addEventListener('pointermove',e=>{if(e.buttons)pick(e)});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;di=+b.dataset.i;hr=best(D.days[di]).hr;render()});
+dialSVG();hr=best(D.days[0]).hr;render();
+</script></body></html>
