@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, rid, body, tier, fmtRange } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dow, dnum, ICON, scoreEl, wglyph, svgWind, windWord, dayStrip, sheet, RATING_HTML, ESTIMATE_HTML, TREND_BIAS, statusBanner, rangeFor, approxTags } from './kit.js';
+import { esc, hh, hhmm, kn, compass, dayName, dow, dnum, ICON, scoreEl, wglyph, svgWind, windWord, dayStrip, sheet, RATING_HTML, ESTIMATE_HTML, TREND_BIAS, statusBanner, rangeFor, approxTags, revealDay } from './kit.js';
 import { windCls } from '../rating.js';
 
 const H0 = 4, H1 = 20, NH = H1 - H0 + 1, W = 358, CW = W / NH;
@@ -16,6 +16,8 @@ let app = null, ctx = null, cache = new Map(), pending = null;
 
 const nowH = () => { const t = S.localNowIso(); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
 const SV = d => { if (!cache.has(d)) cache.set(d, S.spotView(ui.id, d, { span: 16 })); return cache.get(d); };
+// Below Surfable there is no "best window": the pill and the chart band turn neutral grey (DESIGN-V10 Decisions, 2026-12-14).
+const weakBest = (v, s) => rate(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size).id < 2;
 const bestW = d => d.windows.reduce((a, w) => (w.score != null && (!a || w.score > a.score) ? w : a), null);
 const nDays = v => v.days.filter(d => d.windows.length).length || 1;
 
@@ -47,7 +49,7 @@ function render() {
   <div class="foot">Open-Meteo · ${S.dataStatus().minutes ?? '–'} min old<br><button data-est>How height is estimated</button> · <button data-rating>Rating words</button></div>`;
   renderNow(v, isToday, sess);
   bind(v, isToday, sess);
-  const sel = app.querySelector('.strip [aria-selected="true"]'); if (sel && ui.day > 4) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+  revealDay(app, ui.day);
 }
 function failDb() { app.innerHTML = `${nav(null)}<div class="empty" style="padding-top:100px"><b>Couldn't load this spot</b>It needs one connection to fetch its forecast.<br><button class="press" data-again>Try again</button></div>`; bindNav(); app.querySelector('[data-again]').onclick = () => render(); }
 const nav = sp => `<header class="bar"><nav class="nav"><a href="#/${ui.day ? `?day=${ui.day}` : ''}" class="press" data-back>${ICON.back}Board</a><span class="nm">${sp ? esc(sp.name) : ''}</span>
@@ -78,7 +80,7 @@ function renderNow(v, isToday, s) {
   const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, atNow ? nowH() : ui.hr);
   el.innerHTML = `
     <div class="hd"><span>${label}${dark ? ' · dark' : ''}${conf}</span>
-      ${s ? `<button class="go press" data-gohr="${s.peakHr}" aria-label="Jump to best window">Best ${hh(s.from)}–${hh(s.to)}</button>` : ''}</div>
+      ${s ? (weakBest(v, s) ? `<button class="go weak press" data-gohr="${s.peakHr}" aria-label="Jump to best hours">Best hours ${hh(s.from)}–${hh(s.to)}</button>` : `<button class="go press" data-gohr="${s.peakHr}" aria-label="Jump to best window">Best ${hh(s.from)}–${hh(s.to)}</button>`) : ''}</div>
     <div class="main"><div><div class="hv">${rated ? `${rangeFor(h.hb, ui.day)}<span class="u">m</span><button data-est aria-label="Height is an estimate">est.</button>` : `${h.swH?.toFixed(1) ?? '–'}<span class="u">m swell</span>`}</div>
       <div class="hs">${rated ? `${body(h.hb)} high` : 'open-ocean swell · facing unknown, so no break height or rating'}</div></div>
       <div class="rt">${right}</div></div>
@@ -102,8 +104,11 @@ function stackHtml(v, s, isToday) {
   const dayTop = rated ? Math.max(0, ...hs.filter(h => h.light && h.hb != null).map(h => rid(h.score, h.factors?.size)).filter(r => typeof r === 'number')) : 0;
   const cFrom = dayTop >= 3 ? 3 : 2;               // mediocre day (best = Surfable): Surfable hours keep their shade
   const bc = `var(--r${Math.max(2, sr)})`;
-  const best = s && sr >= 2 ? `<rect x="${X(s.from) - CW / 2 + 1}" y="-20" width="${(s.to - s.from) * CW - 2}" height="${BH + 20}" rx="7" fill="${bc}" fill-opacity=".12"/>
-    <text x="${X(s.from) - CW / 2 + 7}" y="-7" font-size="11.5" font-weight="700" fill="${bc}">Best ${hh(s.from)}–${hh(s.to)}</text>` : '';
+  const weak = sr < 2, bx = X(s?.from) - CW / 2 + 1, bwid = s ? (s.to - s.from) * CW - 2 : 0;
+  const best = s ? `<rect x="${bx}" y="-20" width="${bwid}" height="${BH + 20}" rx="7" fill="${weak ? 'var(--ink-a12)' : bc}" fill-opacity="${weak ? 1 : .12}"/>
+    <rect x="${bx + 6}" y="-20" width="${Math.max(0, bwid - 12)}" height="2" rx="1" fill="${weak ? 'var(--ink-a25)' : bc}"/>` : '';
+  const HALO = 'stroke="var(--bg)" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"';
+  const blabel = s ? `<text x="${bx + 6}" y="-7" font-size="11.5" font-weight="700" fill="${weak ? 'var(--t3)' : 'var(--t1)'}" ${HALO}>Best ${weak ? 'hours ' : ''}${hh(s.from)}–${hh(s.to)}</text>` : '';
   const grid = [1, 2, 3].filter(m => m < ymax).map(m => `<line x1="0" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="var(--c-grid)" stroke-dasharray="2 4"/><text x="${W}" y="${y(m) - 3}" text-anchor="end" font-size="10" fill="var(--t3)">${m} m</text>`).join('');
   const bars = hs.map(h => {
     if (val(h) == null) return '';
@@ -111,8 +116,9 @@ function stackHtml(v, s, isToday) {
     const fill = !h.light ? 'var(--rn)' : rr !== 'n' && rr >= cFrom ? `var(--r${rr})` : 'var(--c-mark)';
     return `<path d="${barPath(X(h.hr) - bw / 2, y(val(h)), bw, BH - y(val(h)), 4)}" fill="${fill}"${!h.light ? ' class="night"' : ''}/>`;
   }).join('');
-  const plabel = peak ? `<text x="${Math.min(W - 24, Math.max(24, X(peak.hr)))}" y="${y(val(peak)) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--t1)">${rated ? fmtRange(peak.hb, tier(ui.day) === 'trend') : peak.swH.toFixed(1)}</text>` : '';
-  const surf = `${best}${grid}<line x1="0" x2="${W}" y1="${BH + .5}" y2="${BH + .5}" stroke="var(--c-base)"/>${bars}${plabel}`;
+  const plabel = peak ? `<text x="${Math.min(W - 24, Math.max(24, X(peak.hr)))}" y="${y(val(peak)) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--t1)" ${HALO}>${rated ? fmtRange(peak.hb, tier(ui.day) === 'trend') : peak.swH.toFixed(1)}</text>` : '';
+  const surf = `${best}${grid}<line x1="0" x2="${W}" y1="${BH + .5}" y2="${BH + .5}" stroke="var(--c-base)"/>${bars}`;
+  const over = `${blabel}${plabel}`;   // labels sit in a second svg above the cursor line, with a page-colour halo
   const WH = 34;
   const wind = hs.map(h => { const c = rated ? windCls(h.wind, h.windKind) : 'cross';
     return `<g opacity="${h.light ? 1 : .45}"><g transform="translate(${X(h.hr)},8)" class="wk-${c}">${svgWind(h.windD, c, .72)}</g>
@@ -136,7 +142,8 @@ function stackHtml(v, s, isToday) {
     <div class="line" id="line"></div><div class="pill" id="pill"></div>
     <div class="ticks">${Array.from({ length: NH }, (_, i) => H0 + i).filter(h => h % 3 === 0).map(h => `<span data-t="${h}" style="left:${X(h)}px">${hh(h)}</span>`).join('')}</div>
     <div class="lane"><div class="lh">${rated ? 'Surf <em>m, est.</em>' : 'Swell <em>m, open ocean</em>'}</div>
-      <svg width="${W}" height="${BH + 2}" viewBox="0 0 ${W} ${BH + 2}" style="margin-top:22px">${surf}</svg></div>
+      <div class="sv"><svg width="${W}" height="${BH + 2}" viewBox="0 0 ${W} ${BH + 2}">${surf}</svg>
+      <svg class="ov" width="${W}" height="${BH + 2}" viewBox="0 0 ${W} ${BH + 2}" aria-hidden="true">${over}</svg></div></div>
     <div class="lane"><div class="lh">Wind <em>kn</em></div>
       <svg width="${W}" height="${WH}" viewBox="0 0 ${W} ${WH}" style="margin-top:4px">${wind}</svg></div>
     ${tide}

@@ -132,3 +132,11 @@ export function approxTags(sp) {
   t.push(sp.ratable ? 'approx. rating' : 'facing unknown');
   return t.map(x => `<span class="tag2">${x}</span>`).join('');
 }
+
+// Scroll the day strip so a cell boundary sits on its left edge, the selected cell second (no clipped fragment at the left edge).
+export function revealDay(root, day) {
+  const strip = root.querySelector('.strip'), sel = strip?.querySelector('[aria-selected="true"]');
+  if (!sel || day <= 4) return;
+  const prev = sel.previousElementSibling || sel;
+  strip.scrollLeft += prev.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+}
