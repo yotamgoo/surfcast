@@ -1,4 +1,7 @@
-// Open-Meteo fetch for all spots in two requests (marine + weather), merged per spot per hour, cached in localStorage.
+// Open-Meteo fetch for all spots, 16 days, in three requests, merged per spot per hour, cached in localStorage:
+//   marine best-match (Meteo-France wave, about 10 days of values), marine NCEP GFS-Wave 0.25 (16 days; fills the hours the
+//   best-match leaves empty, never the sea level), and the forecast API for wind (16 days). Days from the seam on are "trend"
+//   (see rating.js tier()). ecmwf_wam025 returned nothing past day 10 when checked, so GFS-Wave is the long-range source.
 import { rate, normaliseTide, WINDOWS } from './score.js';
 
 const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
@@ -7,7 +10,9 @@ const MARINE_VARS = ['wave_height', 'swell_wave_height', 'swell_wave_period', 's
   'secondary_swell_wave_height', 'secondary_swell_wave_period', 'secondary_swell_wave_direction',
   'wind_wave_height', 'sea_level_height_msl'];
 const WEATHER_VARS = ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'weather_code', 'temperature_2m'];
-const CACHE_KEY = 'surfcast.data.v1';
+const CACHE_KEY = 'surfcast.data.v2';   // v2: 16 days (v1 held 8; a v1 cache is ignored, not trusted as fresh)
+export const DAYS = 16;
+export const GFS = 'ncep_gfswave025';
 export const MAX_AGE_MS = 60 * 60 * 1000;
 
 // Open-Meteo sea_level_height_msl runs EARLY versus harmonic tide predictions (tide-forecast.com / surf-forecast.com,
@@ -45,20 +50,39 @@ export function readCache() {
 
 export async function fetchAll(spots) {
   const c = coords(spots);
-  const [marine, weather] = await Promise.all([
-    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.join(','), forecast_days: 8, timezone: 'auto', cell_selection: 'sea' })}`),
-    getJSON(`${WEATHER}?${qs({ ...c, hourly: WEATHER_VARS.join(','), daily: 'sunrise,sunset', forecast_days: 8, timezone: 'auto', wind_speed_unit: 'kn' })}`),
+  const [marine, gfs, weather] = await Promise.all([
+    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea' })}`),
+    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.filter(v => v !== 'sea_level_height_msl').join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea', models: GFS })}`)
+      .catch(() => null),                                     // no GFS: the app still works on the best-match days
+    getJSON(`${WEATHER}?${qs({ ...c, hourly: WEATHER_VARS.join(','), daily: 'sunrise,sunset', forecast_days: DAYS, timezone: 'auto', wind_speed_unit: 'kn' })}`),
   ]);
-  const M = Array.isArray(marine) ? marine : [marine];
-  const W = Array.isArray(weather) ? weather : [weather];
+  const arr = x => (x == null ? [] : Array.isArray(x) ? x : [x]);
+  const M = arr(marine), G = arr(gfs), W = arr(weather);
   const bySpot = {};
-  spots.forEach((s, i) => { bySpot[s.id] = pack(M[i], W[i]); });
+  spots.forEach((s, i) => { const { m, seam } = mergeMarine(M[i], G[i]); bySpot[s.id] = { ...pack(m, W[i]), seam }; });
   const data = { fetched: Date.now(), key: spotKey(spots), bySpot };
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* quota: run without cache */ }
   return data;
 }
 
 export const spotKey = spots => spots.map(s => `${s.id}@${s.lat.toFixed(3)},${s.lon.toFixed(3)}`).join('|');
+
+// Best-match marine + GFS-Wave for one spot. Every marine variable except sea level takes the best-match value where it
+// exists and the GFS value where it is null (GFS keys may come plain or suffixed with the model name). `seam` = the first
+// hour after day 1 where best-match swell is missing (the start of GFS-only data), or null when there is no gap.
+export function mergeMarine(best, gfs) {
+  if (!best) return { m: best, seam: null };
+  const t = best.hourly.time, gh = gfs?.hourly, gi = gh ? new Map(gh.time.map((x, i) => [x, i])) : null;
+  const gv = (k, ti) => { if (!gh) return null; const j = gi.get(t[ti]); if (j == null) return null; const a = gh[k] ?? gh[`${k}_${GFS}`]; return a?.[j] ?? null; };
+  const hourly = { time: t };
+  for (const k of MARINE_VARS) {
+    const b = best.hourly[k] || [];
+    hourly[k] = t.map((_, i) => b[i] ?? (k === 'sea_level_height_msl' ? null : gv(k, i)));
+  }
+  const sw = best.hourly.swell_wave_height || [];
+  const j = t.findIndex((_, i) => i > 24 && sw[i] == null && hourly.swell_wave_height[i] != null);
+  return { m: { ...best, hourly }, seam: j > 0 ? t[j] : null };
+}
 
 // Keep only what the UI needs, as compact arrays.
 export function pack(m, w) {
