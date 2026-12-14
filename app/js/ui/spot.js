@@ -208,22 +208,28 @@ function draw(v, isToday, s) {
     const scr = c.querySelector('.scr'); if (!scr) return;
     const k = c.dataset.k, hr = Math.min(h1, Math.max(h0, ui.sx[k] ?? ui.hr ?? open));
     scr.scrollLeft = (hr - h0) * pxh;
-    c._hx = [...scr.querySelectorAll('.hx')].map(t => [t, (+t.dataset.h - h0) * pxh + mx]);
+    // every chart label with its extent: hour labels hide under the time pill, any label hides in the edge fades
+    c._vw = scr.clientWidth;
+    c._lab = [...scr.querySelectorAll('.hx, .tv')].map(t => { const b = t.getBBox(); return [t, b.x, b.x + b.width, t.classList.contains('hx')]; });
     upd(c, true);
   });
 }
 // one card's pills from its scroll position: text only (and the hour labels under the time pill hidden), no layout work
 function upd(c, now = false) {
   const scr = c.querySelector('.scr'), k = c.dataset.k, { h0, h1, pxh, mx, val, hours, isToday } = GR;
-  const f = Math.min(h1, Math.max(h0, h0 + scr.scrollLeft / pxh)), hr = Math.round(f);
+  const f = Math.min(h1, Math.max(h0, h0 + scr.scrollLeft / pxh)), hr = Math.round(f), sl = scr.scrollLeft;
   ui.sx[k] = f;
+  const t = isToday && hr === Math.round(nowH()) ? 'Now' : `${hh(hr)}:00`;
+  // labels: none in the edge fades (nothing half shown beside the scale), no hour label under the time pill (every frame)
+  const half = textW(t, 12.5, 700) / 2 + 14, FADE = 18;
+  for (const L of c._lab) { const [el, a, b, isH] = L, l = a - sl, r = b - sl;
+    const hide = l < FADE || r > c._vw - FADE || (isH && r > mx - half && l < mx + half);
+    if (el._h !== hide) { el._h = hide; el.style.visibility = hide ? 'hidden' : ''; } }
   if (c._hr === hr && !now) return;
   c._hr = hr;
-  const h = hours.find(x => x.hr === hr), t = isToday && hr === Math.round(nowH()) ? 'Now' : `${hh(hr)}:00`, vt = val(k, h);
+  const h = hours.find(x => x.hr === hr), vt = val(k, h);
   const vp = c.querySelector('.vpill'), tp = c.querySelector('.tpill');
   vp.textContent = vt; vp.hidden = !vt; tp.textContent = t;
-  const half = textW(t, 12.5, 700) / 2 + 12 + 10, xm = scr.scrollLeft + mx;   // time pill half width, its gap, half an hour label
-  for (const [el, x] of c._hx) { const hide = Math.abs(x - xm) < half; if (el._h !== hide) { el._h = hide; el.style.visibility = hide ? 'hidden' : ''; } }
   clearTimeout(c._sum);
   c._sum = setTimeout(() => { const p = c.querySelector('p.vh'), name = c.querySelector('.th span').firstChild.textContent.trim(), s = `${name} at ${t}: ${vt || 'none'}`; if (p.textContent !== s) p.textContent = s; }, now ? 0 : 400);
 }

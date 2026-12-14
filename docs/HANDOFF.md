@@ -87,7 +87,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     night either side, scrolling sideways on its own under a fixed marker 40% across. The value at the marker is a glass pill
     in its own lane above the plot (it never covers a mark or a label); the hour is a glass pill on the card's own hour axis
     (hour labels under it hide). Tap an hour to bring it under the marker. The scale is a gutter beside the scroller, so
-    nothing scrolls under it; marks fade at the scroller's edges. Each card keeps its hour across re-renders (refresh,
+    nothing scrolls under it; marks fade at the scroller's edges and labels hide there (none half shown beside the scale). Each card keeps its hour across re-renders (refresh,
     resize) and starts over on another day: on now today, on the best window's first hour another day, or on ?hr=. Each
     card has its own polite summary, written when scrolling stops. The "now" card no longer follows a cursor: now today, the
     best window's first hour another day (said in its label); the band follows the same hour. The board's day cards are
