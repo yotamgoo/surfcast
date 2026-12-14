@@ -79,6 +79,27 @@ test('published: loadSpotDb reads the file on the public host too; the shipped f
   await loadSpotDb();
   globalThis.fetch = f; delete globalThis.location;
   assert.equal(called, 1); assert.equal(dbSource(), 'db');
-  assert.equal(JSON.parse(body).spots.length, 87);
-  assert.equal(dbList().length, 84, '17 seed spots + 67 database-only; the other 20 records are seed spots');
+  assert.equal(JSON.parse(body).spots.length, 564);
+  assert.equal(dbList().length, 556, '17 seed spots + 539 database-only; the other 25 records are seed spots');
+  assert.ok(dbList().every(r => !/[\u2013\u2014]/.test(r.name)), 'no long dash in any shown name');
+  assert.ok(dbList().some(r => r.group === 'Portugal' && /^Portugal, /.test(r.island)), 'outside Indonesia results group by country');
+});
+
+test('worldwide records: null facing is unrated, a foreign place label is kept, long dashes become a hyphen', () => {
+  const db = buildDb([R({ name: 'Reef Pass One', island: 'Maldives, North Male', lat: 4.3, lon: 73.5, facing: null, facing_confidence: null }),
+    R({ name: 'Coconuts \u2013 Le Ba', island: 'Sri Lanka, Midigama', lat: 5.96, lon: 80.39, facing: 190, facing_confidence: 'medium' })]);
+  const pass = db.find(r => r.name === 'Reef Pass One'), coco = db.find(r => r.name === 'Coconuts - Le Ba');
+  assert.ok(pass && coco);
+  assert.equal(facingOf(pass), 'unknown'); assert.equal(ratable(pass), false); assert.equal(dbSpot(pass).ratable, false);
+  assert.equal(pass.group, 'Maldives'); assert.equal(pass.island, 'Maldives, North Male'); assert.equal(dbSpot(coco).region, 'Sri Lanka, Midigama'); assert.equal(ratable(coco), true);
+  assert.equal(searchSpots('coconuts', { list: db }).groups[0].hits[0].rec, coco, 'the old en-dash name is still found');
+  const sri = searchSpots('sri', { list: db }); assert.equal(sri.total, 1); assert.equal(sri.groups[0].group, 'Sri Lanka', 'a place label matches too');
+  assert.equal(searchSpots('reef', { list: db }).groups[0].hits[0].rec, pass, 'a name match ranks before a place match');
+});
+
+test('search: at equal match and score the spot nearer the home base comes first', () => {
+  const db = buildDb([R({ name: 'Zed Far Point', island: 'Portugal, Ericeira', lat: 38.96, lon: -9.42 }), R({ name: 'Zed Near Reef', lat: -8.9, lon: 116.3 })]);
+  const kuta = { lat: -8.8955, lon: 116.283 }, kmTo = r => Math.hypot(r.lat - kuta.lat, r.lon - kuta.lon);
+  const names = searchSpots('zed', { list: db, near: kmTo }).groups.flatMap(g => g.hits.map(h => h.rec.name));
+  assert.deepEqual(names, ['Zed Near Reef', 'Zed Far Point']);
 });

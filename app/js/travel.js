@@ -27,10 +27,14 @@ export function km(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-// Minutes, or null when the spot is on another island than the base.
+// Further than this from the base is not a drive (another island, country or ocean): no drive time is shown at all.
+export const FAR_KM = 250;
+export const isFar = (base, spot) => km(base, spot) > FAR_KM;
+// Minutes, or null when the spot is on another island than the base or far away.
 export function driveMin(base, spot) {
-  const island = spot.region === 'Bali' || spot.region === 'Lombok' ? spot.region : null;
-  if (island && base.island && island !== base.island) return null;
+  // any other place label (Nusa Lembongan, Sumbawa, Java, "Portugal, Ericeira") is not a drive from the base's island
+  if (spot.region && base.island && spot.region !== base.island) return null;
+  if (isFar(base, spot)) return null;
   return Math.round((km(base, spot) * 1.5 / 35) * 60 + 5);
 }
 export const fmtDrive = m => (m == null ? 'boat crossing' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`);

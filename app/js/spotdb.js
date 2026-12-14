@@ -16,6 +16,8 @@ export const pinOf = r => (r.seed ? 'exact' : r.pin_precision === 'precise' ? 'e
 // A DB-only spot gets a score only when its facing is medium/high confidence; even then it is marked approximate in the UI.
 export const ratable = r => r.seed || facingOf(r) !== 'unknown';
 
+// Names in the data may carry en or em dashes; the app shows a plain hyphen (owner rule: no long dashes anywhere).
+export const plainName = n => String(n || '').replace(/\s*[\u2013\u2014]\s*/g, ' - ');
 const fromSeed = s => ({ id: s.id, seedId: s.id, seed: true, name: s.name, alt_names: s.alt_names || [], lat: s.lat, lon: s.lon,
   type: s.type, dir: s.dir, facing: s.facing, island: s.region, sources: s.sources || [] });
 
@@ -31,6 +33,7 @@ export function matchScore(seed, rec) {
 }
 export const sameSpot = (seed, rec) => matchScore(seed, rec) > 0;
 
+// group: the country or island ("Sri Lanka, Midigama" groups under "Sri Lanka"); rows show the full place label.
 // -> merged list: every seed spot (with DB alt names added) + every DB record that is not a seed spot.
 // Best match wins (score, then distance). An alt name that is another seed spot's name is not copied (DB records sometimes
 // list neighbouring waves as alt names; "Don Don" must not find Gerupuk Inside).
@@ -46,9 +49,9 @@ export function buildDb(recs, seeds = SEED) {
       h.alt_names = [...new Set([...h.alt_names, r.name, ...(r.alt_names || [])].filter(n => norm(n) !== norm(h.name) && !other(norm(n))))];
       h.dbId = h.dbId || r.id; continue;
     }
-    list.push({ ...r, seed: false, seedId: null });
+    list.push({ ...r, name: plainName(r.name), alt_names: (r.alt_names || []).map(plainName), seed: false, seedId: null });
   }
-  return list.map(r => ({ ...r, _keys: [r.name, ...(r.alt_names || [])].map(norm), group: r.island || r.region || 'Other' }));
+  return list.map(r => ({ ...r, _keys: [r.name, ...(r.alt_names || [])].map(norm), group: String(r.island || r.region || 'Other').split(',')[0], _place: norm(r.island || r.region) }));
 }
 
 // The database ships with the app (owner's yes at Gate B): it is read on every host and precached by the service worker for
@@ -75,9 +78,10 @@ export async function loadSpotDb(url = 'data/spot-db.json') {
 
 // -> { groups: [{ group, hits: [{ rec, alt, rank }] }], total, shown }.
 // Order (manager decision, DESIGN-V10 "Decisions"): match quality first (0 = name/alt name starts with the query, 1 = a word
-// starts with it, 2 = substring), then the displayed score (scoreOf(rec), higher first, no score last), then built-in spots,
+// starts with it, 2 = substring, 3 = only its place label matches, e.g. "sri" or "portugal"), then the displayed score (scoreOf(rec), higher first, no score last), then built-in spots,
 // then name. Groups (island) keep that order; groups appear in the order of their first hit.
-export function searchSpots(q, { limit = 60, list = dbList(), scoreOf = () => -1 } = {}) {
+// near(rec) (optional): km from the home base; at equal match quality and score, the nearer spot comes first.
+export function searchSpots(q, { limit = 60, list = dbList(), scoreOf = () => -1, near = () => 0 } = {}) {
   const nq = norm(q);
   if (!nq) return { groups: [], total: 0 };
   const hits = [];
@@ -87,10 +91,11 @@ export function searchSpots(q, { limit = 60, list = dbList(), scoreOf = () => -1
       const rank = k.startsWith(nq) ? 0 : (' ' + k).includes(' ' + nq) ? 1 : k.includes(nq) ? 2 : null;
       if (rank != null && (!best || rank < best.rank)) best = { rank, alt: i ? rec.alt_names[i - 1] : null };
     });
+    if (!best && rec._place && (rec._place.startsWith(nq) || (' ' + rec._place).includes(' ' + nq))) best = { rank: 3, alt: null };
     if (best) hits.push({ rec, ...best });
   }
-  for (const h of hits) h.score = scoreOf(h.rec) ?? -1;
-  hits.sort((a, b) => a.rank - b.rank || b.score - a.score || (b.rec.seed - a.rec.seed) || a.rec.name.localeCompare(b.rec.name));
+  for (const h of hits) { h.score = scoreOf(h.rec) ?? -1; h.km = near(h.rec) ?? 0; }
+  hits.sort((a, b) => a.rank - b.rank || b.score - a.score || (b.rec.seed - a.rec.seed) || a.km - b.km || a.rec.name.localeCompare(b.rec.name));
   const by = new Map();
   for (const h of hits.slice(0, limit)) { if (!by.has(h.rec.group)) by.set(h.rec.group, []); by.get(h.rec.group).push(h); }
   return { groups: [...by].map(([group, hs]) => ({ group, hits: hs })), total: hits.length, shown: Math.min(limit, hits.length) };

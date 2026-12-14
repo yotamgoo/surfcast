@@ -400,3 +400,4 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
   background: var(--bar-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--bar-shadow);
   opacity: 0; transition: opacity 180ms ease; pointer-events: none; }
 [data-route="board"] body.scrolled::before { opacity: 1; }
+.row.db .plc { margin-top: var(--sp-2); font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); white-space: nowrap; }   /* the place label, e.g. "El Salvador, La Libertad" */

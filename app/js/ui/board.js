@@ -9,7 +9,7 @@ import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, hhmm, sgn1 } from './draw.js';
 import { WINDOWS } from '../score.js';
-import { BASES, driveMin } from '../travel.js';
+import { BASES, driveMin, km } from '../travel.js';
 
 // time-of-day tabs: "Best", then each scoring window by its hours (score.js WINDOWS), its word kept for screen readers
 const WINS = [{ id: 'best', label: 'Best' }, ...WINDOWS.map(w => ({ id: w.id, word: w.label, w: [w.from, w.to] }))];
@@ -120,8 +120,8 @@ function dbRowHtml(rec, alt) {
   const f = facingOf(rec), pn = pinOf(rec);
   const tags = [pn === 'town' ? 'pin: nearest town' : pn === 'approx' ? 'approx. pin' : '', f === 'unknown' ? 'facing unknown' : 'approx. rating'].filter(Boolean);
   return `<a class="row db press" href="#/spot/db-${encodeURIComponent(rec.id)}">${dial(null, 26, { compass: true })}<div class="t"><div class="n">${esc(rec.name)}</div>
-    <div class="m"><span>${esc([rec.type, rec.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')}</span></div>${alt ? `<div class="alt">"${esc(alt)}"</div>` : ''}
-    <div class="tg">${tags.join(' · ')}</div></div><div class="sc"><b class="nil">-</b><span>open</span></div></a>`;
+    <div class="m"><span>${esc([rec.type, rec.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')}</span></div>${rec.island || rec.region ? `<div class="plc">${esc(rec.island || rec.region)}</div>` : ''}${alt ? `<div class="alt">"${esc(alt)}"</div>` : ''}
+    <div class="tg">${tags.map(t => `<span class="nw">${t}</span>`).join(' · ')}</div></div><div class="sc"><b class="nil">-</b><span>open</span></div></a>`;
 }
 
 const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">${ICON.search}
@@ -154,10 +154,14 @@ function render() {
 }
 function renderSearch(n) {
   const all = rows(), byId = new Map(all.map(r => [r.id, r]));
-  const res = searchSpots(ui.q, { scoreOf: rec => (rec.seedId && byId.has(rec.seedId) ? rk(byId.get(rec.seedId)) : -1) });
+  const res = searchSpots(ui.q, { scoreOf: rec => (rec.seedId && byId.has(rec.seedId) ? rk(byId.get(rec.seedId)) : -1), near: rec => km(S.base(), rec) });
+  // empty query: the spots within reach of the home base first (by score), then the rest nearest first
+  const near = id => { const e = S.state.entries.find(x => x.spot.id === id), m = e && driveMin(S.base(), e.spot); return m != null && m <= S.prefs.maxDrive; };
+  const dist = id => { const e = S.state.entries.find(x => x.spot.id === id); return e ? km(S.base(), e.spot) : 1e9; };
+  const byNear = [...all].sort((a, b) => near(b.id) - near(a.id) || (near(a.id) ? rk(b) - rk(a) : dist(a.id) - dist(b.id)));
   const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[ui.day], ui.day)} · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}`;
   let body;
-  if (!ui.q) body = `<div class="card rows"><div class="gh"><span>All ${all.length} spots by score</span><span>${esc(when)}</span></div>${all.map(rowHtml).join('')}</div>`;
+  if (!ui.q) body = `<div class="card rows"><div class="gh"><span>Near ${esc(baseShort(S.base()))} first</span><span>${esc(when)}</span></div>${byNear.map(rowHtml).join('')}</div>`;
   else if (res.total) body = `<div class="card rows">${res.groups.map(g => `<div class="gh"><span>${esc(g.group)}</span><span>${g.hits.length}</span></div>${g.hits.map(h => {
       const r = h.rec.seedId && byId.get(h.rec.seedId); return r ? rowHtml(r) : dbRowHtml(h.rec, h.alt);
     }).join('')}`).join('')}${res.total > res.shown ? `<div class="gh"><span>${res.shown} of ${res.total} shown</span><span></span></div>` : ''}</div>`;

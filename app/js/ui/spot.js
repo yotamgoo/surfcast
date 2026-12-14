@@ -8,6 +8,7 @@ import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, dayCol } from './kit.js';
+import { isFar } from '../travel.js';
 import { dial, relOf, boardTracks, arrowSvg, sgn1 } from './draw.js';
 
 const H0 = 4, H1 = 20;
@@ -15,7 +16,7 @@ const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: 
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
 let app = null, ctx = null, cache = new Map(), pending = null, G = null;
 
-const nowH = () => { const t = S.localNowIso(); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
+const nowH = () => { const t = S.spotNowIso(ui.id); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
 const SV = d => { if (!cache.has(d)) cache.set(d, S.spotView(ui.id, d, { span: 16 })); return cache.get(d); };
 const bestW = d => (d.best == null ? null : { score: d.best, size: d.bestSize, hr: d.bestHr });   // the day's best 2-3 h session
 const nDays = v => v.days.filter(d => d.windows.length).length || 1;
@@ -39,7 +40,7 @@ function render() {
   // the day's best 2-3 h: the session for a built-in spot; a database spot has no session list, so its day best (same rule)
   const dB = v.days[ui.day], own = dB && dB.best != null ? { score: dB.best, from: dB.bestFrom, to: dB.bestTo, peakHr: dB.bestHr } : null;
   const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || own : null;
-  const sub = [sp.region, [sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot', sp.drive == null ? 'boat' : `${sp.drive} min drive`].map(esc).join(' · ');
+  const sub = [sp.region, [sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot', sp.drive != null ? `${sp.drive} min drive` : isFar(S.base(), sp) ? '' : 'boat'].filter(Boolean).map(esc).join(' · ');
   app.innerHTML = `
   <div class="minibar" aria-hidden="true"><a href="${backHref()}" class="mb-back press" data-back tabindex="-1">${ICON.back}</a><span class="nm">${esc(sp.name)}</span><button class="mb-info press" data-facts tabindex="-1" aria-label="Spot facts">${ICON.info}</button></div>
   ${band(`${nav(true)}${statusBanner(ctx.state)}<h1>${esc(sp.name)}</h1><div class="sub">${sub}</div>${sp.db ? `<div class="sub tags">${approxTags(sp)}</div>` : ''}${heroHtml(v, sess, rated)}`)}

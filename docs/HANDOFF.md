@@ -39,8 +39,16 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
   Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 78/78.
-  Search reads the spot database app/data/spot-db.json (T9 export shape, 87 records; tracked and precached since the
-  Gate B commit). The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
+  Search reads the spot database app/data/spot-db.json (T9 export shape; tracked and precached since the Gate B commit).
+  Snapshot 2026-12-14: 564 worldwide records (Indonesia plus about 20 countries and Sri Lanka; `island` holds a short place
+  label such as "Portugal, Ericeira"), 171 with a medium/high facing (rated, marked approximate), the rest unrated, 18 with
+  facing null (reef passes). Each new snapshot is one command from the repo root, then a CACHE bump and the counts here and in
+  README: `cp ../Waves/registry/export/surfcast_public.json app/data/spot-db.json` (the public export only; never the "all" one).
+  The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
+  Worldwide rules: a searched spot uses its own time zone (store.js spotNowIso, days and "Today" from its forecast); spots
+  more than 250 km from the home base get no drive time (travel.js FAR_KM) and are never in "Best near"; database rows show
+  the place label; search ranks match quality, score, built-in spots, then distance from the base; long dashes in names are
+  shown as a hyphen (spotdb.js plainName).
 - **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,
   spot hero and the time-of-day tabs use the same rule (store.js `meanOf`). rating.js is unchanged.
 - **Refresh:** data older than 60 min (`MAX_AGE_MS`) is refetched quietly on open, on return to the foreground and on a

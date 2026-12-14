@@ -36,3 +36,11 @@ test('Bali bases: known drives land in a sane band, Lombok spots need a boat', (
   near(driveMin(b('uluwatu'), s('bingin')), 3, 20, 'Bukit to Bingin');
   assert.equal(driveMin(b('canggu'), s('mawi')), null, 'Lombok from Bali = boat');
 });
+
+test('a spot far from the base (another country) has no drive time and is never reachable', () => {
+  const kuta = BASES.find(b => b.id === 'kuta-lombok'), ericeira = { region: 'Portugal, Ericeira', lat: 38.96, lon: -9.42 };
+  const sumbawa = { region: 'Sumbawa', lat: -8.75, lon: 116.83 }, lombok = { region: 'Lombok', lat: -8.92, lon: 116.33 }, pin = { lat: 38.96, lon: -9.42 };
+  assert.equal(driveMin(kuta, ericeira), null); assert.equal(reachable(kuta, ericeira, 100000), false);
+  assert.equal(driveMin(kuta, sumbawa), null, 'another island, 60 km away: a boat, not a drive');
+  assert.ok(driveMin(kuta, lombok) > 0); assert.equal(driveMin(kuta, pin), null, 'no label, 12000 km: far');
+});

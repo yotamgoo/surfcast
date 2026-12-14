@@ -292,3 +292,23 @@ test('day lists: a spot row per day carries the day headline; the reach list is 
   try { check().filter(d => d.s).forEach(d => assert.equal(state.entries.find(e => e.spot.id === d.s.spotId).spot.region, 'Bali')); }
   finally { prefs.base = 'kuta-lombok'; rebuild(); }
 });
+
+test('a searched spot in another time zone keeps its own clock (now, today) while the board keeps WITA', async () => {
+  const { setDb } = await import('../app/js/spotdb.js');
+  setDb([{ id: 'pt_test', name: 'Test Ericeira Reef', island: 'Portugal, Ericeira', lat: 38.96, lon: -9.42, type: 'reef', dir: 'right',
+    facing: 290, facing_confidence: 'medium', pin_precision: 'approx', sources: ['https://example.org'] }]);
+  const f = globalThis.fetch;   // the fixture series read as Lisbon local time (UTC+0)
+  globalThis.fetch = async url => { const r = await f(url); const j = await r.json(); return { ...r, json: async () => j.map(e => ({ ...e, utc_offset_seconds: 0, timezone: 'Europe/Lisbon' })) }; };
+  try { await store.loadDbSpot('pt_test', { force: true }); } finally { globalThis.fetch = f; }
+  assert.equal(store.spotNowIso('db-pt_test'), '2026-12-14T02:00', 'Lisbon at 02:00Z');
+  assert.equal(store.localNowIso(), '2026-12-14T10:00', 'the board still runs on WITA');
+  const v = spotView('db-pt_test', 0, { span: 16 });
+  assert.equal(v.days[0].date, '2026-12-14');
+  assert.equal(driveMin(store.base(), v.spot), null, 'Portugal from Kuta: no drive time');
+  assert.equal(v.spot.drive, null);
+  const rows = store.spotDays('db-pt_test');
+  assert.ok(rows.length && rows[0].date === '2026-12-14');
+  // with its own clock, 06:00-09:00 today are still ahead (WITA would say 10:00 and drop them)
+  assert.ok(!v.next || v.next.t >= '2026-12-14T02:00');
+  setDb(null);
+});

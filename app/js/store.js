@@ -21,10 +21,10 @@ const emit = () => listeners.forEach(fn => fn(state));
 
 export const base = () => BASES.find(b => b.id === prefs.base) || BASES[0];
 
-// Local "now" at the spots (all seed spots share WITA, UTC+8; user spots take their own offset from the data).
-export function localNowIso() {
-  const d = state.data && Object.values(state.data.bySpot)[0];
-  const off = d ? d.utcOffset : 8 * 3600;
+// Local "now" at the spots. The built-in spots share WITA (UTC+8); a searched database spot can be anywhere, so its screen
+// passes its own offset (from its forecast, timezone=auto): spotNowIso(id).
+export function localNowIso(off) {
+  if (off == null) { const d = state.data && Object.values(state.data.bySpot)[0]; off = d ? d.utcOffset : 8 * 3600; }
   return new Date(Date.now() + off * 1000).toISOString().slice(0, 16);
 }
 
@@ -45,7 +45,7 @@ function build() {
         if (i != null) h.conf = confidence(e, i, Math.max(0, (Date.parse(h.t + ':00Z') - nowMs) / 3.6e6));
       }
     }
-    return { spot, m, cal, drive: driveMin(base(), spot) };
+    return { spot, m, cal, drive: driveMin(base(), spot), off: state.data.bySpot[s.id].utcOffset };
   });
   const startIso = localNowIso();
   state.sessions = findSessions(state.entries, { startIso }).map(s => ({ ...s, ...explain(s), drive: state.entries.find(e => e.spot.id === s.spotId).drive }));
@@ -111,9 +111,9 @@ const r1 = n => (n == null ? null : Math.round(n * 10) / 10);
 const fresh = e => driveMin(base(), e.spot);
 
 // Forecast dates from today (spot-local) on; dayIndex 0 = today. If all data is older than today, all dates are used.
-function dates() {
-  const all = [...new Set(state.entries.flatMap(e => e.m.days.map(d => d.date)))].sort();
-  const today = localNowIso().slice(0, 10);
+function dates(own) {   // own: one searched spot's entry (its own days and time zone)
+  const all = [...new Set((own ? [own] : state.entries).flatMap(e => e.m.days.map(d => d.date)))].sort();
+  const today = localNowIso(own?.off).slice(0, 10);
   const from = all.filter(d => d >= today);
   return from.length ? from : all;
 }
@@ -193,8 +193,8 @@ function tideExtrema(all, dayHours) {
 export function spotView(spotId, dayIndex, { span = 7 } = {}) {
   const e = entryOf(spotId);
   if (!e) return null;
-  const { spot, m, cal } = e, ds = dates();
-  const nowHour = localNowIso().slice(0, 13) + ':00', nowIso = localNowIso().slice(0, 16);
+  const { spot, m, cal } = e, own = state.extra[spotId] === e ? e : null, ds = dates(own), now = localNowIso(e.off);
+  const nowHour = now.slice(0, 13) + ':00', nowIso = now.slice(0, 16);
   const future = m.hours.filter(h => h.light && h.r && h.t >= nowHour);
   const pick = future.find(h => h.r.score >= 6) || bestOf(future);
   const next = pick && { day: pick.day, t: pick.t, hr: pick.hr, score: pick.r.score, good: pick.r.score >= 6, hb: r1(pick.r.hb),
@@ -254,7 +254,7 @@ export function bestSessions({ reachableOnly = true, limit = 10, days = 7 } = {}
 // spot (facing unknown) gets the day's top open-ocean swell and the wind then, no score, no break height.
 export function spotDays(spotId) {
   const v0 = spotView(spotId, 0, { span: 16 }); if (!v0) return [];
-  const rated = !!v0.spot.ratable, nowIso = localNowIso().slice(0, 16);
+  const rated = !!v0.spot.ratable, nowIso = spotNowIso(spotId);
   return v0.days.filter(d => d.windows.length).map((d, i) => {
     const hours = (i ? spotView(spotId, i, { span: 16 })?.hours : v0.hours) || [];
     const base = { i, date: d.date, trend: tier(i) === 'trend', rated };
@@ -311,11 +311,14 @@ export function dataStatus() {
 
 // ---------- searched database spots (not one of the built-in spots): one spot, fetched on demand, cached on its own ----------
 const entryOf = id => state.entries.find(x => x.spot.id === id) || state.extra[id] || null;
+// "now" at one spot, in its own time zone (a searched spot may be anywhere in the world)
+export const spotNowIso = id => localNowIso(entryOf(id)?.off);
 export const hasEntry = id => !!entryOf(id);
 const dbKey = id => `surfcast.dbspot.v1.${id}`;
 function makeExtra(spot, data, rid) {
   const s = { ...spot, area: spot.region, calib: 1 };
-  return { spot: s, m: model(s, data.bySpot[spot.id]), cal: { factor: 1, n: 0 }, drive: driveMin(base(), s), fetched: data.fetched, rid };
+  return { spot: s, m: model(s, data.bySpot[spot.id]), cal: { factor: 1, n: 0 }, drive: driveMin(base(), s), fetched: data.fetched, rid,
+    off: data.bySpot[spot.id].utcOffset };
 }
 // rid = the DB record id. -> the entry, or null (unknown id / no data and offline). Emits when done.
 export async function loadDbSpot(rid, { force = false } = {}) {
