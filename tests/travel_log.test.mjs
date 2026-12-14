@@ -26,3 +26,13 @@ test('calibration scales the break height in the score', () => {
   const a = rate(s, h, 0.5), b = rate({ ...s, calib: 1.2 }, h, 0.5);
   assert.ok(Math.abs(b.hb / a.hb - 1.2) < 1e-9);
 });
+
+test('Bali bases: known drives land in a sane band, Lombok spots need a boat', () => {
+  const b = id => BASES.find(x => x.id === id), s = id => SEED.find(x => x.id === id);
+  const near = (m, lo, hi, what) => assert.ok(m >= lo && m <= hi, `${what}: ${m} min`);
+  near(driveMin(b('canggu'), s('uluwatu')), 40, 75, 'Canggu to Uluwatu (about 45-75 min)');
+  near(driveMin(b('canggu'), s('keramas')), 45, 80, 'Canggu to Keramas (about 50-75 min)');
+  near(driveMin(b('canggu'), s('medewi')), 90, 150, 'Canggu to Medewi (about 1.5-2.5 h)');
+  near(driveMin(b('uluwatu'), s('bingin')), 3, 20, 'Bukit to Bingin');
+  assert.equal(driveMin(b('canggu'), s('mawi')), null, 'Lombok from Bali = boat');
+});

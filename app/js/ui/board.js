@@ -6,9 +6,10 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windCls } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, ratingHtml, ageSpan } from './kit.js';
+import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan } from './kit.js';
 import { dial, relOf, dayGraph, dayBar, mini, boardTracks, hhmm } from './draw.js';
 import { WINDOWS } from '../score.js';
+import { BASES, driveMin } from '../travel.js';
 
 // time-of-day tabs: "Best", then each scoring window by its hours (score.js WINDOWS), its word kept for screen readers
 const WINS = [{ id: 'best', label: 'Best' }, ...WINDOWS.map(w => ({ id: w.id, word: w.label, w: [w.from, w.to] }))];
@@ -55,15 +56,27 @@ function heroHtml(H) {
   if (!H) {
     const late = ui.day === 0;
     return `<div class="hero none"><div class="lab">${late ? 'Today' : esc(dayLong(S.dayDates()[ui.day], ui.day))}</div>
-      <div class="msg">${late ? 'No daylight window left' : 'Nothing within reach'}</div><div class="lab">${late ? 'Pick a day below' : `within ${S.prefs.maxDrive} min of ${esc(S.base().name)}`}</div></div>`;
+      <div class="msg">${late ? 'No daylight window left' : 'Nothing within reach'}</div><div class="lab">${late ? 'Pick a day below' : `within ${S.prefs.maxDrive} min of <button class="basebtn press" type="button" data-base aria-haspopup="dialog">${esc(S.base().name)}${ICON.chev}</button>`}</div></div>`;
   }
   const { s, v, ph, p, weak } = H;
-  return `<a class="hero press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}">
-    <div class="lab">${weak ? 'Best hours' : 'Best'} in reach ${esc(dayLong(H.date, ui.day))} · ${s.drive} min drive</div>
+  // the home base is named and tappable: "Best near Kuta" opens the base sheet; the rest of the hero opens the spot
+  return `<div class="hero"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">${weak ? 'Best hours' : 'Best'} near ${esc(baseShort(S.base()))}${ICON.chev}</button> ${esc(dayLong(H.date, ui.day))} · ${s.drive} min drive</div>
+    <a class="herolink press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}">
     <div class="hm"><div class="win${weak ? ' weak' : ''}">${hrs(s.from, s.to)}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
-      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 22, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div></a>`;
+      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 22, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div></a></div>`;
+}
+// ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
+const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');
+function baseSheet() {
+  const cur = S.base(), n = b => S.state.entries.filter(e => { const m = driveMin(b, e.spot); return m != null && m <= S.prefs.maxDrive; }).length;
+  sheet('Home base', `<p>"Best near" ranks the spots within ${S.prefs.maxDrive} min drive of your base. Drive times are an estimate: straight line x 1.5 for the roads at 35 km/h, plus 5 min.</p>
+    <div class="bases" role="radiogroup" aria-label="Home base">${BASES.map(b => `<button class="press" type="button" role="radio" aria-checked="${b.id === cur.id}" data-pick="${b.id}">
+      <span><b>${esc(b.name)}</b><small>${n(b)} spots in reach</small></span>${b.id === cur.id ? ICON.check : ''}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-pick]').forEach(btn => btn.onclick = () => {
+    S.prefs.base = btn.dataset.pick; S.savePrefs(); closeSheet(); ui.dayPicked = true; render(); scrollTo(0, 0);
+  });
 }
 // ---------- the day card ----------
 function dayCard(H) {
@@ -75,8 +88,8 @@ function dayCard(H) {
 // the owner does not pick is removed, with the old one-block dayGraph below.
 function tracksCard(H) {
   const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}`;
-  const T = boardTracks({ w, hours: v.hours, h0: 6, h1: 18, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend' });
-  const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= 6 && e.hr <= 18);
+  const T = boardTracks({ w, hours: v.hours, h0: 6, h1: Math.max(18, s.to), off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend' });
+  const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= 6 && e.hr <= Math.max(18, s.to));
   const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
   const sgn = x => `${x > 0 ? '+' : ''}${x.toFixed(1)}`;
   const rowsT = [
@@ -91,7 +104,7 @@ function tracksCard(H) {
 }
 function dayCardBlock(H) {
   const { s, v, weak } = H, w = cardW();
-  const g = dayGraph({ w, hours: v.hours, h0: 6, h1: 18, mode: 'board', rated: true, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak,
+  const g = dayGraph({ w, hours: v.hours, h0: 6, h1: Math.max(18, s.to), mode: 'board', rated: true, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak,
     tide: v.tide, trend: tier(ui.day) === 'trend', winLabel: weak ? `Best hours ${hrs(s.from, s.to)}` : hrs(s.from, s.to) });
   return `<a class="card daycard press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="${esc(s.name)}, the day hour by hour">${g.svg}</a>`;
 }
@@ -188,6 +201,7 @@ function bind() {
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ctx.setQ({ day: ui.day || null }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
+  app.querySelectorAll('[data-base]').forEach(b => b.onclick = baseSheet);
   app.querySelector('[data-more]')?.addEventListener('click', () => {
     ui.more = !ui.more; const y = scrollY, x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x;
     scrollTo(0, y); app.querySelector('[data-more]')?.focus({ preventScroll: true });

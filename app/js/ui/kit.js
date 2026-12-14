@@ -26,6 +26,7 @@ export const ICON = {
   info: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="5.4" r="1.15" fill="currentColor"/><path d="M9,8 V13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
   search: '<svg width="16" height="16" viewBox="0 0 17 17" aria-hidden="true"><circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11.3,11.3 L15.5,15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   cal: '<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M2.5 8h15M6.5 2v3M13.5 2v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+  check: '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1.5,6.5 L6,10.5 L14.5,1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   chev: '<svg width="7" height="11" viewBox="0 0 7 11" aria-hidden="true"><path d="M1.5,1.5 L5.5,5.5 L1.5,9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   close: '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2,2 L10,10 M10,2 L2,10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };

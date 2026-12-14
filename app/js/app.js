@@ -1,7 +1,7 @@
 // SurfCast app shell (V16): hash router, data load, service worker.
 // Routes: #/ board (?day=&win=&q=&s=1 search open) · #/spot/<id> (?day=&hr=&view=table) · #/long (?spot=). Old routes (#/pulses,
 // #/settings, #/add, #/how) land on the board or 16 days: add-spot is gone (owner decision), settings/how have no screen.
-// Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts,
+// Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts|base, ?base=<id>,
 // ?scroll=N, ?shot=1.
 import * as S from './store.js';
 import { loadSpotDb } from './spotdb.js';
@@ -12,6 +12,7 @@ import { closeSheet, ageText } from './ui/kit.js';
 
 const app = document.getElementById('app');
 const flags = new URLSearchParams(location.search);
+if (flags.get('base')) S.prefs.base = flags.get('base');   // ?base=canggu: screenshots only, not saved
 const html = document.documentElement;
 if (flags.get('shot')) html.dataset.shot = '1';
 let cur = null, internalNav = false;
@@ -66,7 +67,7 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { con
   route();
   if (flags.get('state') !== 'loading') await S.load();
   if (flags.get('scroll')) { html.dataset.scrollshot = '1'; app.scrollTop = +flags.get('scroll'); document.body.classList.add('scrolled'); }
-  const sh = { rating: '[data-rating]', height: '[data-est]', facts: '[data-facts]' }[flags.get('sheet')];
+  const sh = { rating: '[data-rating]', height: '[data-est]', facts: '[data-facts]', base: '[data-base]' }[flags.get('sheet')];
   if (sh) document.querySelector(sh)?.click();
   document.body.dataset.ready = '1';
 })();
