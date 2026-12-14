@@ -60,13 +60,17 @@ export const sessionsReachable = () => state.sessions.filter(s => s.drive != nul
 // The stale / old banners stay for when that refetch fails or the phone is offline.
 export const REFRESH_MS = MAX_AGE_MS;   // 60 min
 export const isDue = (fetched, now = Date.now(), maxAge = REFRESH_MS) => fetched == null || !(now - fetched < maxAge);
-let inflight = null; const dbBusy = new Set();
+// After an automatic attempt, the next automatic one waits RETRY_MS, so a failing Open-Meteo (or a phone that says online
+// with no connection) is not asked every minute. Retry and the browser's online event call load() directly and are not held.
+export const RETRY_MS = 15 * 60 * 1000;
+let inflight = null; const dbBusy = new Set(), tried = new Map();
 export function load(force = false) { return inflight || (inflight = loadNow(force).finally(() => { inflight = null; })); }
+const mayTry = (k, now) => !(now - (tried.get(k) ?? -Infinity) < RETRY_MS) && (tried.set(k, now), true);
 // seed spots (one batched set of requests) and any database spot opened this visit; never the database in bulk
 export function refreshIfDue(now = Date.now()) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  if (isDue(state.data?.fetched, now)) load();
-  for (const x of Object.values(state.extra)) if (x && isDue(x.fetched, now) && !dbBusy.has(x.rid)) { dbBusy.add(x.rid); loadDbSpot(x.rid).finally(() => dbBusy.delete(x.rid)); }
+  if (isDue(state.data?.fetched, now) && !inflight && mayTry('seed', now)) load();
+  for (const x of Object.values(state.extra)) if (x && isDue(x.fetched, now) && !dbBusy.has(x.rid) && mayTry(x.rid, now)) { dbBusy.add(x.rid); loadDbSpot(x.rid).finally(() => dbBusy.delete(x.rid)); }
 }
 // minutes since the forecast a screen shows was fetched (a database spot has its own), or null
 export function minutesOf(spotId) {

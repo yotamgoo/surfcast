@@ -250,3 +250,22 @@ test('banners keep their wording: stale says the age with Refresh, offline and f
   assert.match(statusBanner('failed'), /<b>Couldn't refresh<\/b> · data 3 h old.*Retry/);
   assert.equal(typeof statusBanner(), 'string');
 });
+
+test('a failed automatic refresh is not retried every minute: next automatic try after 15 min; Retry is not held', async () => {
+  const { refreshIfDue, RETRY_MS } = store;
+  const settle = () => new Promise(r => setTimeout(r, 30));   // real timer: Date alone is mocked
+  assert.equal(RETRY_MS, 15 * 60 * 1000);
+  await load(true);
+  const f = state.data.fetched;
+  failFetch = true;
+  mock.timers.setTime(f + 3 * 3600e3);                        // well past due; earlier tests may have tried at other times
+  let n = fetchCalls; refreshIfDue(); await settle(); const first = fetchCalls - n;
+  assert.ok(first === 0 || first >= 3, 'either held by an earlier try or one full attempt');
+  mock.timers.setTime(f + 3 * 3600e3 + 60e3);  n = fetchCalls; refreshIfDue(); await settle(); assert.equal(fetchCalls, n, '1 min later: held');
+  mock.timers.setTime(f + 3 * 3600e3 + 14 * 60e3); n = fetchCalls; refreshIfDue(); await settle(); assert.equal(fetchCalls, n, '14 min later: held');
+  mock.timers.setTime(f + 3 * 3600e3 + 16 * 60e3); n = fetchCalls; refreshIfDue(); await settle(); assert.ok(fetchCalls > n, '16 min later: tried again');
+  assert.equal(state.error, 'fetch-failed', 'the failure is shown (Couldn\'t refresh banner)');
+  n = fetchCalls; await load(true); assert.ok(fetchCalls > n, 'Retry goes straight through');
+  failFetch = false; await load(true); assert.equal(state.error, null);
+  mock.timers.setTime(Date.parse('2026-12-14T02:00:00Z')); await load(true);
+});

@@ -130,7 +130,7 @@ function dbRowHtml(rec, alt) {
   const f = facingOf(rec), pn = pinOf(rec);
   const tags = [pn === 'town' ? 'pin: nearest town' : pn === 'approx' ? 'approx. pin' : '', f === 'unknown' ? 'facing unknown' : 'approx. rating'].filter(Boolean);
   return `<a class="row db press" href="#/spot/db-${encodeURIComponent(rec.id)}">${dial(null, 26, { compass: true })}<div class="t"><div class="n">${esc(rec.name)}</div>
-    <div class="m"><span>${esc([rec.type, rec.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')}${alt ? ` · "${esc(alt)}"` : ''}</span></div>
+    <div class="m"><span>${esc([rec.type, rec.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')}</span></div>${alt ? `<div class="alt">"${esc(alt)}"</div>` : ''}
     <div class="tg">${tags.join(' · ')}</div></div><div class="sc"><b class="nil">-</b><span>open</span></div></a>`;
 }
 

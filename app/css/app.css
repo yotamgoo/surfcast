@@ -351,3 +351,4 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .bases small { font-size: var(--fs-12_5); font-weight: 600; color: var(--ink3); }
 .bases button[aria-checked="true"] b { color: var(--deep); }
 .bases button svg { color: var(--deep); flex: none; }
+.row .alt { margin-top: 1px; font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); overflow-wrap: anywhere; }   /* matched other name, own line */
