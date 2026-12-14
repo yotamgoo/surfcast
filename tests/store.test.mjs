@@ -55,7 +55,9 @@ test('load builds an entry for every seed spot', () => {
 test('boardView: ranked rows, 7 x 4 ribbon, fields', () => {
   const rows = boardView({ dayIndex: 0, windowId: 'morning' });
   assert.equal(rows.length, SEED.length);
-  for (let i = 1; i < rows.length; i++) assert.ok((rows[i - 1].score ?? -1) >= (rows[i].score ?? -1), 'sorted by score desc');
+  // V10: sorted by the DISPLAYED score (a 7.5+ without ideal size shows 7.4 Fun), so number, word and order agree
+  for (let i = 1; i < rows.length; i++) assert.ok((rows[i - 1].display ?? -1) >= (rows[i].display ?? -1), 'sorted by displayed score desc');
+  for (const r of rows) if (r.score != null) assert.ok(r.display <= r.score && typeof r.word === 'string');
   for (const r of rows) {
     assert.equal(r.ribbon.length, 7);
     for (const d of r.ribbon) { assert.equal(d.length, WINDOWS.length); for (const c of d) assert.ok('score' in c); }
@@ -185,4 +187,15 @@ test('calibration applies after 4 logs, not before', () => {
   base.forEach((b, i) => { if (b > 0) assert.ok(Math.abs(after4[i] - 1.2 * b) <= 0.11, `hb x1.2 at ${i}: ${b} -> ${after4[i]}`); });
   assert.deepEqual(size('desert-point'), spotView('desert-point', 1).hours.map(h => h.hb));
   assert.ok(spotView('desert-point', 1).hours.every(h => !h.factors || h.factors.calib === 1), 'other spots untouched');
+});
+
+test('spotView span: 16 asked, capped by the data (fixture has 8 days)', () => {
+  const v = spotView(SEED[0].id, 0, { span: 16 });
+  assert.equal(v.days.length, store.dayDates().length);
+  assert.ok(v.days.length >= 7 && v.days.length <= 16);
+});
+
+test('longPulses: regions with pulses arrays', () => {
+  const p = store.longPulses();
+  assert.ok(Array.isArray(p) && p.every(r => Array.isArray(r.pulses)));
 });

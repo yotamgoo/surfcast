@@ -6,6 +6,7 @@ import { findSessions, daySentence, swellPulses, explain, tideWord } from './ses
 import { readLogs, calibration } from './log.js';
 import { BASES, driveMin, areaOf } from './travel.js';
 import { WINDOWS, offshoreDir } from './score.js';
+import { rate, disp, sortKey } from './rating.js';
 
 const PREF_KEY = 'surfcast.prefs';
 export const prefs = Object.assign({ units: 'm', theme: 'auto', base: 'kuta-lombok', maxDrive: 75 },
@@ -129,14 +130,15 @@ export function boardView({ dayIndex = 0, windowId = 'dawn', area } = {}) {
       });
       return {
         spotId: e.spot.id, name: e.spot.name, area: e.spot.area, region: e.spot.region, drive: fresh(e),
-        score: h ? h.r.score : null, hr: h ? h.hr : null, hb: h ? r1(h.r.hb) : null,
+        score: h ? h.r.score : null, size: h ? h.r.size : null, hr: h ? h.hr : null, hb: h ? r1(h.r.hb) : null,
+        display: h ? disp(h.r.score, h.r.size) : null, word: h ? rate(h.r.score, h.r.size).word : null,
         swT: h ? (top ? top.T : h.swT) : null, swD: h ? (top ? top.D : h.swD) : null,
         windKn: h ? h.wind : null, windKind: h ? h.r.wind.kind : null,
         tideWord: h ? tideWord(h.r.tideN) : null, rising: h ? h.rising : null,
         conf: h ? confOf(h) : null, ribbon,
       };
     });
-  return rows.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+  return rows.sort((a, b) => sortKey(b.score, b.size) - sortKey(a.score, a.size));   // by the displayed (capped) score
 }
 
 // Local extrema of the hourly sea level inside one day; fractional hour from a parabola through 3 points.
@@ -155,7 +157,8 @@ function tideExtrema(all, dayHours) {
 }
 
 // Everything for one spot screen. dayIndex defaults to the day of the `next` window.
-export function spotView(spotId, dayIndex) {
+// opts.span: how many forecast days `days` covers (default 7; the V10 UI asks for 16).
+export function spotView(spotId, dayIndex, { span = 7 } = {}) {
   const e = state.entries.find(x => x.spot.id === spotId);
   if (!e) return null;
   const { spot, m, cal } = e, ds = dates();
@@ -175,7 +178,7 @@ export function spotView(spotId, dayIndex) {
   };
   return {
     spot: facts, cal, next,
-    days: ds.slice(0, 7).map(dt => {
+    days: ds.slice(0, span).map(dt => {
       const d = m.days.find(x => x.date === dt);
       const ws = d ? d.windows.map(w => ({ id: w.id, label: w.label, from: w.from, to: w.to, score: w.score, hr: w.best ? w.best.hr : null })) : [];
       return { date: dt, best: ws.reduce((a, w) => (w.score != null && (a == null || w.score > a) ? w.score : a), null), windows: ws };
@@ -221,6 +224,19 @@ export function todayTomorrow() {
   return { today, tomorrow };
 }
 export const pulsesView = () => swellPulses(state.entries, { startIso: localNowIso() });
+// Forecast dates from today on (0 = today), up to 16.
+export const dayDates = () => dates().slice(0, 16);
+// First hour of GFS-only marine data (earliest over spots), or null.
+export const seamIso = () => Object.values(state.data?.bySpot || {}).map(d => d.seam).filter(Boolean).sort()[0] || null;
+// 16-day swell pulses for the long-range screen. Over 16 days the 7-day defaults (rise 1.2x, peak >= 0.5 m) find a "pulse"
+// in almost any flat series, so: rise >= 1.5x, peak >= 0.9 m, and no pulse counted within 12 h of the model seam, where the
+// period definition jumps (best-match -> GFS-Wave) and fakes an energy rise.
+export function longPulses() {
+  const seam = seamIso(), sm = seam && Date.parse(seam + ':00Z');
+  return swellPulses(state.entries, { startIso: localNowIso(), days: 16, rise: 1.5, minPeakH: 0.9 }).map(r => ({
+    ...r, pulses: r.pulses.filter(p => !sm || Math.abs(Date.parse(p.arrival + ':00Z') - sm) > 12 * 3600e3),
+  }));
+}
 
 // 'fresh' (<= 3 h) | 'stale' (> 3 h) | 'old' (> 24 h) | 'none'. error: 'offline' when the browser says so, else the last fetch error.
 export function dataStatus() {
