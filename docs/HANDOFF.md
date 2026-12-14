@@ -83,6 +83,13 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     (right of it, left near the edge; above the mark when there is room), the same set as the time pill on the axis, and
     the card names carry no number; one polite live summary reads the hour's values. The board's day cards keep their
     best-window numbers in the card names and have no cursor.
+  - Conditions for a travelling surfer (L): water temperature (marine sea_surface_temperature, best-match only, null at some
+    coastal cells), air temperature, rain (chance and mm) and UV per hour; first and last light are civil dawn and dusk computed
+    in data.js twilight() (no request). Spot screen: Water, Air, Rain, UV at the cursor hour in a slim row of the "now" card;
+    first light beside sunrise and last light beside sunset under the graph. Board: the day's water (at the best hour) and
+    highest daylight rain chance with the daylight total, one small line under the band's numbers. A missing value is left
+    out, never shown as 0. Each request keeps 10 variables or fewer, so a refresh still weighs 3 x 16/14 calls per spot
+    (about 58 for the 17 seed spots; a searched spot about 3.4).
   - Safari edges: Safari tints its status-bar and toolbar areas from the body colour and paints it past the page's ends,
     so body is band blue at rest (the band is under the status bar) and the page colour once scrolled (body.scrolled), when
     the title bar or the board's glass strip is at the top. Checked in the iOS simulator: no band blue above the title bar

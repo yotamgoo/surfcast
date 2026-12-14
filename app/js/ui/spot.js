@@ -7,7 +7,7 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol } from './kit.js';
+import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
 import { dial, relOf, boardTracks, trackScale, arrowSvg, sgn1 } from './draw.js';
 
@@ -118,7 +118,12 @@ function nowCard(v, isToday) {
       <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 30, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
       <div class="f"><div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}</div></div>
       <div class="f"><div><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>Tide</span><span>${tideTxt}</span></div></div>
-    </div>`;
+    </div>${wxStrip(h)}`;
+}
+// L: water, air, rain and UV at the cursor hour, one slim row of plain numbers; a value the forecast lacks is left out
+function wxStrip(h) {
+  const it = [['Water', degC(h.sst)], ['Air', degC(h.temp)], ['Rain', rainTxt(h.rainP, h.rain)], ['UV', h.uv == null ? null : String(Math.round(h.uv))]].filter(([, x]) => x);
+  return it.length ? `<div class="wxs">${it.map(([k, x]) => `<div><span>${k}</span><b>${x}</b></div>`).join('')}</div>` : '';
 }
 
 // ---------- 16 days: a day list ----------
@@ -176,7 +181,9 @@ function draw(v, isToday, s) {
     ['Tide', 'm', G.tide, h?.sea == null ? 'not forecast' : pills.tide.replace('↑', 'rising').replace('↓', 'falling')],
   ];
   const rise = v.sun?.rise, set = v.sun?.set;
-  const foot = `<div class="gfoot"><span>Sunrise ${hhmm(rise)}</span><span>Swell ${h?.swH?.toFixed(1) ?? '-'} m · ${h?.swT == null ? '-' : Math.round(h.swT)} s</span><span>Sunset ${hhmm(set)}</span></div>`;
+  // first light (civil dawn) beside sunrise, last light beside sunset (L); the swell is in the "now" card
+  const lt = (k, x) => (x == null ? '' : `<span><i>${k}</i> ${hhmm(x)}</span>`);
+  const foot = `<div class="gfoot"><div>${lt('First light', v.sun?.dawn)}${lt('Sunrise', rise)}</div><div>${lt('Sunset', set)}${lt('Last light', v.sun?.dusk)}</div></div>`;
   gw.innerHTML = cards.map(([n, unit, g], i) => `<div class="card trkc"><div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${g}${i === cards.length - 1 ? G.axis + foot : ''}</div>`).join('');
   // one polite summary for screen readers, not one per card
   const sum = document.getElementById('gsum'), txt = `${label}: ${cards.map(([n, , , val]) => `${n.toLowerCase()} ${val === '-' ? 'none' : val}`).join('; ')}`;

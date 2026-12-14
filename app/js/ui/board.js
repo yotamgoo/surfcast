@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag } from './kit.js';
+import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
@@ -64,7 +64,7 @@ function heroHtml(H) {
     <div class="hm"><div class="win${weak ? ' weak' : ''}">${hrs(s.from, s.to)}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
-      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 22, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div></a></div>`;
+      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 22, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
 }
 // ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
 const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');

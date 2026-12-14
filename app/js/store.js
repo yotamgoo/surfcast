@@ -131,6 +131,7 @@ function hourView(h) {
     swH: h.swH, swT: h.swT, swD: h.swD, sw2H: h.sw2H, sw2T: h.sw2T, sw2D: h.sw2D,
     wind: h.wind, gust: h.gust, windD: h.windD, windKind: r ? r.wind.kind : null, windRel: r ? r.wind.rel : null,
     sea: h.sea, tideN: r ? r.tideN : null, tideWord: r ? tideWord(r.tideN) : null, rising: h.rising,
+    sst: h.sst ?? null, temp: h.temp ?? null, rain: h.rain ?? null, rainP: h.rainP ?? null, uv: h.uv ?? null,
     conf: confOf(h),
     factors: r ? { quality: r.quality, size: r.size, wind: r.wind.f, tide: r.tide, calib: r.calib } : null,
     dominantSwT: top ? top.T : h.swT, dominantSwD: top ? top.D : h.swD,

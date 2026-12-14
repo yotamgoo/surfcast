@@ -8,8 +8,14 @@ const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
 const WEATHER = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_VARS = ['wave_height', 'swell_wave_height', 'swell_wave_period', 'swell_wave_direction',
   'secondary_swell_wave_height', 'secondary_swell_wave_period', 'secondary_swell_wave_direction',
-  'wind_wave_height', 'sea_level_height_msl'];
-const WEATHER_VARS = ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'weather_code', 'temperature_2m'];
+  'wind_wave_height', 'sea_level_height_msl', 'sea_surface_temperature'];
+// best-match only (GFS-Wave has neither): sea level, and the water temperature (null at some coastal cells: the screen then
+// leaves it out)
+const BEST_ONLY = new Set(['sea_level_height_msl', 'sea_surface_temperature']);
+const WEATHER_VARS = ['wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'weather_code', 'temperature_2m',
+  'precipitation', 'precipitation_probability', 'uv_index'];
+// Open-Meteo weighs a request by its variables (10 count as one call) and days (14 count as one): each request keeps 10
+// variables or fewer (weather: 8 hourly + 2 daily; marine: 10), so a refresh costs 3 x 16/14 calls per spot.
 const CACHE_KEY = 'surfcast.data.v2';   // v2: 16 days (v1 held 8; a v1 cache is ignored, not trusted as fresh)
 export const DAYS = 16;
 export const GFS = 'ncep_gfswave025';
@@ -55,7 +61,7 @@ export async function fetchAll(spots, { cacheKey = CACHE_KEY } = {}) {
   const c = coords(spots);
   const [marine, gfs, weather] = await Promise.all([
     getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea' })}`),
-    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.filter(v => v !== 'sea_level_height_msl').join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea', models: GFS })}`)
+    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.filter(v => !BEST_ONLY.has(v)).join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea', models: GFS })}`)
       .catch(() => null),                                     // no GFS: the app still works on the best-match days
     getJSON(`${WEATHER}?${qs({ ...c, hourly: WEATHER_VARS.join(','), daily: 'sunrise,sunset', forecast_days: DAYS, timezone: 'auto', wind_speed_unit: 'kn' })}`),
   ]);
@@ -80,7 +86,7 @@ export function mergeMarine(best, gfs) {
   const hourly = { time: t };
   for (const k of MARINE_VARS) {
     const b = best.hourly[k] || [];
-    hourly[k] = t.map((_, i) => b[i] ?? (k === 'sea_level_height_msl' ? null : gv(k, i)));
+    hourly[k] = t.map((_, i) => b[i] ?? (BEST_ONLY.has(k) ? null : gv(k, i)));
   }
   const sw = best.hourly.swell_wave_height || [];
   const j = t.findIndex((_, i) => i > 24 && sw[i] == null && hourly.swell_wave_height[i] != null);
@@ -96,10 +102,12 @@ export function pack(m, w) {
     time: mh.time,
     waveH: mh.wave_height, swH: mh.swell_wave_height, swT: mh.swell_wave_period, swD: mh.swell_wave_direction,
     sw2H: mh.secondary_swell_wave_height, sw2T: mh.secondary_swell_wave_period, sw2D: mh.secondary_swell_wave_direction,
-    wwH: mh.wind_wave_height, sea: mh.sea_level_height_msl,
+    wwH: mh.wind_wave_height, sea: mh.sea_level_height_msl, sst: mh.sea_surface_temperature || null,
     wind: alignTo(mh.time, wh.time, wh.wind_speed_10m), windD: alignTo(mh.time, wh.time, wh.wind_direction_10m),
     gust: alignTo(mh.time, wh.time, wh.wind_gusts_10m), wx: alignTo(mh.time, wh.time, wh.weather_code),
     temp: alignTo(mh.time, wh.time, wh.temperature_2m),
+    rain: wh.precipitation ? alignTo(mh.time, wh.time, wh.precipitation) : null, rainP: wh.precipitation_probability ? alignTo(mh.time, wh.time, wh.precipitation_probability) : null,
+    uv: wh.uv_index ? alignTo(mh.time, wh.time, wh.uv_index) : null,
     sunrise: w.daily.sunrise, sunset: w.daily.sunset,
   };
 }
@@ -113,13 +121,15 @@ export function model(spot, d) {
   const sea = shiftSeries(d.sea, TIDE_SHIFT_MIN[spot.region] || 0);
   const tideN = normaliseTide(sea);
   const sun = {};
-  d.sunrise.forEach((sr, i) => { sun[sr.slice(0, 10)] = { rise: hourOf(sr), set: hourOf(d.sunset[i]) }; });
+  d.sunrise.forEach((sr, i) => { const day = sr.slice(0, 10), tw = twilight(spot.lat, spot.lon, day, d.utcOffset);
+    sun[day] = { rise: hourOf(sr), set: hourOf(d.sunset[i]), dawn: tw.dawn, dusk: tw.dusk }; });
   const hours = d.time.map((t, i) => {
     const h = {
       t, day: t.slice(0, 10), hr: +t.slice(11, 13),
       waveH: d.waveH[i], swH: d.swH[i], swT: d.swT[i], swD: d.swD[i],
       sw2H: d.sw2H[i], sw2T: d.sw2T[i], sw2D: d.sw2D[i], wwH: d.wwH[i], sea: sea[i],
       wind: d.wind[i], windD: d.windD[i], gust: d.gust[i], wx: d.wx[i], temp: d.temp[i],
+      sst: d.sst?.[i] ?? null, rain: d.rain?.[i] ?? null, rainP: d.rainP?.[i] ?? null, uv: d.uv?.[i] ?? null,   // absent in a cache from before v21
     };
     const s = sun[h.day];
     h.light = s ? h.hr + 0.5 >= s.rise && h.hr + 0.5 <= s.set : h.hr >= 6 && h.hr <= 18;
@@ -143,3 +153,17 @@ export function model(spot, d) {
   return { hours, days };
 }
 const hourOf = iso => +iso.slice(11, 13) + +iso.slice(14, 16) / 60;
+
+// First and last light: civil dawn and dusk (sun 6 degrees below the horizon), NOAA solar equations, in local hours for a date
+// (YYYY-MM-DD) and a UTC offset in seconds. Computed here, so they cost no request. zenith 90.833 gives sunrise and sunset
+// (tests check that against Open-Meteo's). null where the sun never gets that low or high (polar days and nights).
+export function twilight(lat, lon, date, off = 0, zenith = 96) {
+  const rad = Math.PI / 180, d0 = Date.UTC(+date.slice(0, 4), 0, 1), N = Math.round((Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) - d0) / 864e5) + 1;
+  const g = 2 * Math.PI / 365 * (N - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const c = Math.cos(zenith * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec);
+  if (c < -1 || c > 1) return { dawn: null, dusk: null };
+  const ha = Math.acos(c) / rad, loc = m => ((m + off / 60) / 60 + 48) % 24;
+  return { dawn: loc(720 - 4 * (lon + ha) - eq), dusk: loc(720 - 4 * (lon - ha) - eq) };
+}

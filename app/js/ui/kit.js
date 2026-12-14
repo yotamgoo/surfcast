@@ -50,6 +50,15 @@ export const wordHtml = p => `${p.word}${p.cap ? '<i title="Firing needs the ide
 export const dayCol = (date, i) => `<span class="dd"><b>${i === 0 ? 'Today' : dow(date)}</b><span>${dnum(date)}</span></span>`;
 export const ageText = m => (m == null ? '' : m < 60 ? `${m} min old` : `${Math.round(m / 60)} h old`);
 // footer age: re-written in place every minute by app.js, so it stays true without a re-render
+// L: conditions a travelling surfer wants, as plain numbers (Celsius, mm); a missing value is left out, never shown as 0
+export const degC = t => (t == null ? null : `${Math.round(t)}°`);
+export const rainTxt = (p, mm) => (p == null && mm == null ? null : [p == null ? null : `${Math.round(p)}%`, mm != null && mm >= .1 ? `${mm < 1 ? mm.toFixed(1) : Math.round(mm)} mm` : null].filter(Boolean).join(' · '));
+// the day's daylight hours in one line for the board: water at the peak hour, the highest rain chance and the daylight total
+export function dayWx(hours, peakHr) {
+  const lt = hours.filter(h => h.light), pk = hours.find(h => h.hr === peakHr) || lt[0];
+  const ps = lt.map(h => h.rainP).filter(x => x != null), mm = lt.map(h => h.rain).filter(x => x != null);
+  return [pk?.sst != null ? `Water ${degC(pk.sst)}` : null, ps.length || mm.length ? `Rain ${rainTxt(ps.length ? Math.max(...ps) : null, mm.length ? mm.reduce((a, b) => a + b, 0) : null)}` : null].filter(Boolean);
+}
 // the release, quiet grey, next to the data age in the footers: tells which version a screenshot is from
 export const buildTag = () => `<span class="build">${BUILD}</span>`;
 export const ageSpan = id => `<span data-age="${esc(id || '')}">${ageText(S.minutesOf(id)) || 'age unknown'}</span>`;

@@ -154,6 +154,15 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .page > .daycard:first-child { padding-top: var(--sp-16); }
 .gw { touch-action: pan-y; cursor: ew-resize; }
 .gfoot { display: flex; justify-content: space-between; gap: var(--sp-8); margin-top: var(--sp-4); padding-top: 9px; box-shadow: 0 -1px 0 var(--hair); font-size: var(--fs-11_5); font-weight: 600; color: var(--ink2); white-space: nowrap; }
+.gfoot > div { display: flex; flex-direction: column; gap: 3px; }
+.gfoot > div:last-child { align-items: flex-end; }
+.gfoot i { font-style: normal; color: var(--ink3); }
+/* L: water, air, rain, UV at the cursor hour (spot "now" card), and the day's water and rain under the board's numbers */
+.wxs { display: flex; justify-content: space-between; gap: var(--sp-8); margin-top: var(--sp-12); padding-top: var(--sp-10); box-shadow: 0 -1px 0 var(--hair); }
+.wxs > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wxs span { font-size: var(--fs-11_5); font-weight: 600; color: var(--ink3); }
+.wxs b { font-size: var(--fs-14); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bwx { margin-top: var(--sp-6); font-size: var(--fs-12_5); font-weight: 600; color: var(--on-band2); }
 .daycard.empty p { font-size: var(--fs-13_5); color: var(--ink2); padding: var(--sp-4) 0; }
 
 /* table */
