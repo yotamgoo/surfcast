@@ -51,6 +51,12 @@ export function buildDb(recs, seeds = SEED) {
   return list.map(r => ({ ...r, _keys: [r.name, ...(r.alt_names || [])].map(norm), group: r.island || r.region || 'Other' }));
 }
 
+// The database file is not public yet (owner has not approved it). On the public site it is not requested at all, so there is
+// no 404 in the console; on a local dev host it is read when present. Set SPOT_DB_PUBLIC = true when it is approved and shipped.
+export const SPOT_DB_PUBLIC = false;
+const isDevHost = () => typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+export const dbEnabled = () => SPOT_DB_PUBLIC || isDevHost();
+
 let DB = null, SOURCE = 'seed';
 export const dbSource = () => SOURCE;          // 'db' when data/spot-db.json was read, else 'seed'
 export const dbList = () => DB || (DB = buildDb([]));
@@ -58,6 +64,7 @@ export const dbRecord = id => dbList().find(r => r.id === id) || null;
 export function setDb(recs) { DB = buildDb(recs); SOURCE = recs && recs.length ? 'db' : 'seed'; return DB; }
 export async function loadSpotDb(url = 'data/spot-db.json') {
   let recs = null;
+  if (!dbEnabled()) return setDb(null);
   try {
     const r = await fetch(url, { cache: 'no-cache' });
     // offline, the service worker answers a missing file with index.html: anything that is not JSON falls back to the seed spots
@@ -66,8 +73,11 @@ export async function loadSpotDb(url = 'data/spot-db.json') {
   return setDb(Array.isArray(recs) ? recs : null);
 }
 
-// -> { groups: [{ group, hits: [{ rec, alt, rank }] }], total }. Word-prefix hits rank above substring hits.
-export function searchSpots(q, { limit = 60, list = dbList() } = {}) {
+// -> { groups: [{ group, hits: [{ rec, alt, rank }] }], total, shown }.
+// Order (manager decision, DESIGN-V10 "Decisions"): match quality first (0 = name/alt name starts with the query, 1 = a word
+// starts with it, 2 = substring), then the displayed score (scoreOf(rec), higher first, no score last), then built-in spots,
+// then name. Groups (island) keep that order; groups appear in the order of their first hit.
+export function searchSpots(q, { limit = 60, list = dbList(), scoreOf = () => -1 } = {}) {
   const nq = norm(q);
   if (!nq) return { groups: [], total: 0 };
   const hits = [];
@@ -79,10 +89,11 @@ export function searchSpots(q, { limit = 60, list = dbList() } = {}) {
     });
     if (best) hits.push({ rec, ...best });
   }
-  hits.sort((a, b) => a.rank - b.rank || (b.rec.seed - a.rec.seed) || a.rec.name.localeCompare(b.rec.name));
+  for (const h of hits) h.score = scoreOf(h.rec) ?? -1;
+  hits.sort((a, b) => a.rank - b.rank || b.score - a.score || (b.rec.seed - a.rec.seed) || a.rec.name.localeCompare(b.rec.name));
   const by = new Map();
   for (const h of hits.slice(0, limit)) { if (!by.has(h.rec.group)) by.set(h.rec.group, []); by.get(h.rec.group).push(h); }
-  return { groups: [...by].map(([group, hs]) => ({ group, hits: hs })), total: hits.length };
+  return { groups: [...by].map(([group, hs]) => ({ group, hits: hs })), total: hits.length, shown: Math.min(limit, hits.length) };
 }
 
 // A DB-only record as a scoring spot. Swell window, offshore wind and working size are derived from the facing (stated assumptions,

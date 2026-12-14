@@ -56,3 +56,23 @@ test('dbSpot: derived scoring spot, stable id, marked approximate', () => {
   assert.deepEqual(s.swell, [135, 225]);
   assert.equal(s.offshore, 0);
 });
+
+test('search order: match quality first, displayed score breaks ties, caption count = shown', () => {
+  setDb([R({ name: 'Ekas Point', lat: -8.0, lon: 116.0 }), R({ name: 'Old Ekas', lat: -8.1, lon: 116.1 })]);
+  const score = { 'ekas-inside': 5.5, 'ekas-outside': 7.9 };
+  const r = searchSpots('ekas', { scoreOf: rec => score[rec.id] ?? -1 });
+  const flat = r.groups.flatMap(g => g.hits);
+  // prefix hits (rank 0) first: Ekas Outside (7.9) > Ekas Inside (5.5) > Ekas Point (no score); then word hit 'Old Ekas'
+  assert.deepEqual(flat.map(h => h.rec.name), ['Ekas Outside', 'Ekas Inside', 'Ekas Point', 'Old Ekas']);
+  assert.equal(r.shown, 4);
+  assert.equal(searchSpots('ekas', { limit: 2 }).shown, 2);
+});
+
+test('loadSpotDb on a non-dev host does not request the file', async () => {
+  const { loadSpotDb, dbSource } = await import('../app/js/spotdb.js');
+  let called = 0; const f = globalThis.fetch; globalThis.fetch = async () => { called++; throw new Error('x'); };
+  globalThis.location = { hostname: 'example.github.io' };
+  await loadSpotDb();
+  globalThis.fetch = f; delete globalThis.location;
+  assert.equal(called, 0); assert.equal(dbSource(), 'seed');
+});
