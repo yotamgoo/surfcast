@@ -75,10 +75,9 @@
   /* ---- layout: ONE page margin and ONE card padding. Nothing sits flush to a screen or card edge. ---- */
   --page-x: 20px;            /* 16 px below 375 px wide (media query below); draw.js mirrors this rule */
   --card-pad: 16px;
-  --strip-peek: 22px;        /* the day strip shows 7 days and a faded peek of the 8th */
-  --strip-fade: 26px;
-  --strip-mask: linear-gradient(90deg, #000 calc(100% - var(--strip-fade)), transparent);
-  --strip-mask-mid: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x), #000 calc(100% - var(--strip-fade)), transparent);
+  --strip-peek: var(--page-x); /* the day strip fits exactly 7 days (6 under 375) inside the page margins, as the mock; the rest is a swipe away */
+  --strip-mask: linear-gradient(90deg, #000 calc(100% - var(--page-x)), transparent calc(100% - var(--page-x) + 6px));
+  --strip-mask-mid: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x), #000 calc(100% - var(--page-x)), transparent calc(100% - var(--page-x) + 6px));
   --strip-mask-end: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x));
 
   /* ---- spacing ---- */

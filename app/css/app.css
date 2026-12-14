@@ -194,6 +194,7 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .dc.t0 { margin-left: var(--sp-6); box-shadow: inset 1px 0 0 var(--hair2); border-radius: 0; }
 .dc.more { flex-basis: 58px; justify-content: flex-end; color: var(--deep); gap: 1px; }
 .dc.more svg { margin-bottom: var(--sp-6); }
+.dc > :not(svg) { transition: opacity .15s; } .dc.peek > :not(svg) { opacity: 0; }   /* a day cut by the screen edge shows only its bar */
 .dc.more .dn { color: var(--deep); font-weight: 650; }
 .ctl { margin-top: var(--sp-12); }
 .ctl .seg { display: flex; margin-top: 0; }

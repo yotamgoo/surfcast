@@ -110,9 +110,13 @@ export function closeSheet() {
 // ---------- horizontal scroller edges ----------
 // At rest the first item sits on the page margin and only the right edge fades; once scrolled, the left fades too; at the end
 // only the left. The fade is a CSS mask (tokens --strip-mask*), so no glyph is ever hard-clipped.
+let stripRO = null;
 function stripEdge(strip) {
   const max = strip.scrollWidth - strip.clientWidth, x = strip.scrollLeft;
   strip.dataset.edge = max <= 1 ? 'none' : x <= 1 ? 'start' : x >= max - 1 ? 'end' : 'mid';
+  // a day crossing either page margin is a peek: its bar shows under the fade, its words do not (no half word at the edge)
+  const sr = strip.getBoundingClientRect(), px = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
+  for (const c of strip.children) { const r = c.getBoundingClientRect(); c.classList.toggle('peek', r.left < sr.left + px - 8 || r.right > sr.right - px + 8); }   // 8: the trend divider's 6 px shift; words sit inset in their cell
 }
 // scroll the strip so a cell boundary sits on the page margin with the selected day second when it is past the first view
 export function revealDay(root, day) {
@@ -123,4 +127,6 @@ export function revealDay(root, day) {
     strip.scrollLeft += prev.getBoundingClientRect().left - strip.getBoundingClientRect().left - pad;
   }
   stripEdge(strip); strip.addEventListener('scroll', () => stripEdge(strip), { passive: true });
+  if (!stripRO) stripRO = new ResizeObserver(es => es.forEach(e => stripEdge(e.target)));
+  stripRO.observe(strip);
 }
