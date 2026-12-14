@@ -11,7 +11,7 @@ const man = JSON.parse(fs.readFileSync(new URL('../app/data/sat.json', import.me
 
 test('manifest lookup: a database spot by its own id, nothing without an entry', () => {
   const m = { id_bali_medewi: { date: '2024-07-08' } };
-  assert.deepEqual(satFor('db-id_bali_medewi', [], m), { id: 'id_bali_medewi', date: '2024-07-08', src: 'img/sat/id_bali_medewi.jpg' });
+  assert.deepEqual(satFor('db-id_bali_medewi', [], m), { id: 'id_bali_medewi', date: '2024-07-08', src: 'img/sat/id_bali_medewi.jpg?d=2024-07-08' });
   assert.equal(satFor('db-id_bali_nowhere', [], m), null, 'no entry: no card');
   assert.equal(satFor('db-id_bali_medewi', [], {}), null);
   assert.equal(satFor('db-id_bali_medewi', [], { id_bali_medewi: {} }), null, 'an entry without a date is not shown');

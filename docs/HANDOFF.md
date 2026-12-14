@@ -52,7 +52,9 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   built-in spot the database records folded into it within 3 km (spotdb.js buildDb dbIds; alt names fold far records too, such
   as "The Peak" in Haifa into Uluwatu). No entry: no card. The pictures (app/img/sat/<id>.jpg, 780 x 520, 35-65 kB) are not
   precached: the service worker keeps each after its first view in its own cache (surfcast-sat-v1, at most 150, kept across
-  releases); a picture that fails to load removes its card. Each new snapshot is one command from the repo root, then a CACHE
+  releases, one per spot: the address carries the scene date, img/sat/<id>.jpg?d=<date>, so a newer scene replaces the old one);
+  a picture that fails to load removes its card. The producer drops scenes that fail its cloud rules and pins that sit inland
+  (bad_pins.json); a new snapshot follows those rejections. Each new snapshot is one command from the repo root, then a CACHE
   bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`
   (only pictures index.json lists; contact sheets in that folder are skipped).
   Worldwide rules: a searched spot uses its own time zone (store.js spotNowIso, days and "Today" from its forecast); spots

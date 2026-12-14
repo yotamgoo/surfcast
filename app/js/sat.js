@@ -19,7 +19,9 @@ export function satIds(spotId, list = []) {
 // -> { id, date, src } for the spot's picture, or null
 export function satFor(spotId, list = [], man = MAN) {
   const id = satIds(spotId, list).find(x => man[x] && man[x].date);
-  return id ? { id, date: man[id].date, src: `img/sat/${encodeURIComponent(id)}.jpg` } : null;
+  // the scene date in the address: a picture replaced under the same id (a newer scene) is a new address, so a phone that kept the
+  // old one does not show it under the new date (the service worker keeps one picture per id)
+  return id ? { id, date: man[id].date, src: `img/sat/${encodeURIComponent(id)}.jpg?d=${encodeURIComponent(man[id].date)}` } : null;
 }
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const satDate = iso => { const [y, m, d] = String(iso).split('-').map(Number); return y && m && d ? `${d} ${MON[m - 1]} ${y}` : ''; };

@@ -148,7 +148,7 @@ function wxStrip(h) {
 const satAlt = sp => `Satellite picture of the coast at ${esc(sp.name)}`;
 function satCard(sp) {
   const s = satFor(ui.id, dbList()); if (!s) return '';
-  return `<section class="card sat" id="sat"><button class="satb press" type="button" data-sat aria-label="Open the satellite picture larger">
+  return `<section class="card sat" id="sat"><button class="satb press" type="button" data-sat aria-label="${satAlt(sp)}, open larger">
     <img src="${s.src}" width="780" height="520" loading="lazy" decoding="async" alt="${satAlt(sp)}"></button>
     <p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p></section>`;
 }
