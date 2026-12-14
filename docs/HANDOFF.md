@@ -32,7 +32,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     - store.js: selectors boardView / spotView / bestSessions / todayTomorrow / pulsesView / dataStatus.
   - Offline: the service worker was verified in the owner's Chrome. It installs, and the app renders from cache with the server down.
     The in-app browser pane cannot run service workers. Not yet seen in a browser: the age display with the internet itself off.
-- **UI: V10 rebuilt (2026-12-14), local branch `v10-ui`, not pushed.** Board, spot (graph + table), search, rating
+- **UI: V10, live since 2026-12-14 (pushed after the owner's Gate A yes).** Board, spot (graph + table), search, rating
   sheet and 16-day page on store.js. White page; glass on the top bar and hero card only; rating ramp "Shallow to deep"
   (palette 3, teal to blue, owner's pick); colour only in the data. All colours, type, spacing and glass values live in
   app/css/tokens.css so a later design pass can swap them. Add-spot is removed (owner: users must not add spots).
@@ -46,8 +46,9 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
 - **Process:** private files docs/WORKFLOW.md (roles, gates) and docs/STATUS_BUILD.md (task table, validator verdicts).
 
 ## Next
-1. Independent validator on the built app (T3), then Gate A: the owner sees built-app screenshots (via the manager
-   session) before anything is pushed. Push only after his yes, per "Publishing" below.
+1. DONE 2026-12-14: validator passed, owner said yes at Gate A, V10 pushed and checked live (shell cache v7, 23 files,
+   SW controlling, 17 seed spots, no spot-db request). Returning visitors see the old UI once, then V10 on the next load
+   (cache-first shell refreshed in the background).
 2. Gate B: spot database public or not (default no).
 3. Gate C: owner installs on iPhone and tests airplane mode. Not verified on a real phone so far.
 4. A separate design pass (private folder design/) may replace the tokens; swap app/css/tokens.css only.
@@ -64,12 +65,12 @@ Before first push: (1) author emails -> GitHub noreply, keep original history as
 ## Publishing (2026-12-13)
 Live: https://yotamgoo.github.io/surfcast/ . Repo: https://github.com/yotamgoo/surfcast (public). Deployed by `.github/workflows/pages.yml`
 (uploads `app/` on every push to `main`; Pages source = GitHub Actions). Paths in the app are relative, so the `/surfcast/` sub-path works.
-Checked live: data loads, service worker active, all 23 shell files in the cache `surfcast-shell-v5`. Not checked: true offline (network off) reload,
+Checked live (2026-12-14, V10): data loads, service worker active, all 23 shell files in the cache `surfcast-shell-v7`. Not checked: true offline (network off) reload,
 iPhone Add to Home Screen.
 
 Branches and history (local):
 - `public` = the published line. It tracks `origin/main` (single orphan root commit, author and committer `yotamgoo` with the GitHub noreply address).
-  Continue work here and push with `git push` (that updates `origin/main`). Local `main` is an archive of the full private history. Do not push it.
+  Continue work here and push with `git push origin public:main` (plain `git push` refuses because the branch names differ). Local `main` is an archive of the full private history. Do not push it.
 - `main` (local) = original history incl. `docs/references/` (third-party captures) and the old author email. Never push it.
 - `backup/original-history` and `~/SurfCast-backup-2026-12-13.bundle` = backups of the original history. Never delete.
 - Repo-local git identity is the noreply one. On `public`, `docs/references/*` (except BOARD.md) and `docs/directions/board-d1-d2.jpg` exist only as untracked
