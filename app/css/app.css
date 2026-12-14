@@ -5,7 +5,9 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; background: var(--bg); }
 body { color: var(--ink); font: 500 var(--fs-15)/1.3 var(--font); font-variant-numeric: tabular-nums; min-height: 100dvh; max-width: 480px; margin: 0 auto;
-  background: var(--bg); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  background: var(--band-top); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+/* body is band blue so Safari tints its top bar and status-bar area to match the band; the page itself stays white */
+#app { min-height: 100dvh; background: var(--bg); }
 [data-shot] body { overflow-x: hidden; }
 button, a, [role="button"] { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }

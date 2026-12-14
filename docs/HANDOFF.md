@@ -1,6 +1,6 @@
 # SurfCast — handoff (keep current)
 
-Updated: 2026-12-13 evening IST. Repo: SurfCast (git). Live: https://yotamgoo.github.io/surfcast/ (see "Publishing" below).
+Updated: 2026-12-14 (V16 build). Repo: SurfCast (git). Live: https://yotamgoo.github.io/surfcast/ (see "Publishing" below).
 
 ## What it is
 A personal surf-forecast PWA for the owner's December 2026 trip to Lombok (via Bali). Free open data only
@@ -14,7 +14,8 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   1. Cut text to the bone: the screen reads without reading. Explanations live one tap away.
   2. Show, don't tell: shapes, angles, fills and motion carry the info. Few large exact numbers.
   3. Calm but cool: one focal point, one icon family, purposeful motion only.
-  4. No AI slop: no generic dark dashboard, nested cards, gradient blobs, glass, emoji icons, stock tab bars or stat-tile rows. All states designed.
+  4. No AI slop: no generic dark dashboard, nested cards, gradient blobs, emoji icons, stock tab bars or stat-tile rows. All states designed.
+     (V16 supersedes the old "no gradient, no glass" rule: the owner approved one blue sea band and white glass cards, see "V16 design rules".)
 - Target identity: a precise measuring instrument for the sea (see docs/references/BOARD.md).
 - Working mode: the manager session plans and reviews only. New work goes to sub-sessions (start_session, fresh,
   cwd SurfCast): Sonnet for routine work, Opus for design, Haiku for mechanical. One writer per set of files.
@@ -32,17 +33,34 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     - store.js: selectors boardView / spotView / bestSessions / todayTomorrow / pulsesView / dataStatus.
   - Offline: the service worker was verified in the owner's Chrome. It installs, and the app renders from cache with the server down.
     The in-app browser pane cannot run service workers. Not yet seen in a browser: the age display with the internet itself off.
-- **UI: V10, live since 2026-12-14 (pushed after the owner's Gate A yes).** Board, spot (graph + table), search, rating
-  sheet and 16-day page on store.js. White page; glass on the top bar and hero card only; rating ramp "Shallow to deep"
-  (palette 3, teal to blue, owner's pick); colour only in the data. All colours, type, spacing and glass values live in
-  app/css/tokens.css so a later design pass can swap them. Add-spot is removed (owner: users must not add spots).
-  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 64/64.
+- **UI: V16, built on branch `v16-ui`, awaiting the owner's approval (not pushed, not deployed).** The live site still runs V10.
+  Board, spot (graph + table), search, three sheets (height estimate, rating words, spot facts) and the 16-day page on store.js.
+  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 71/71. Shell cache `surfcast-shell-v10`.
   Search reads an optional spot database in the T9 export shape from app/data/spot-db.json (local only, excluded from
-  git; not requested on the public host). Default ships the 17 seed spots.
-- **Design rules:** the private file mockups/DESIGN-V10.md (tokens, rules, owner decisions with dates, rejected options).
-  Root DESIGN.md and the D1/D2 directions below are superseded history.
+  git; not requested on the public host). Default ships the 17 seed spots. Add-spot stays removed.
+- **V16 design rules** (approved mock-ups in the private folder design/v16/; they replace V10's look and the old no-gradient, no-glass rule):
+  - One blue sea band at the top of each screen (gradient `--band-top` to `--band-low`, wave edge in the page colour) holding
+    search or nav, the status banner and the hero. The page under it is white; the first card overlaps the band.
+  - Cards are white glass (`-webkit-backdrop-filter` + `backdrop-filter`, solid white fallback where blur is unsupported or
+    reduced transparency is on). One cool blue family plus ink and grey; no red, no coloured chips or badges, no illustration.
+  - Hero: best window as a large time range, spot, height range, period, wind dial and kn, score with "/10" and its word.
+    Weak or Skip days say "Best hours" in grey with no window fill. Score words: Skip, Weak, Surfable, Fun, Firing; "Fun*" when
+    the score is capped because the height is off the spot's ideal.
+  - Day graph: score track on top, then waves (board) or estimated surf bars (spot), wind arrows drawn against the coast
+    (down = offshore) with a speed line instead of knot labels, and tide relative to mean sea level, all on one time axis with
+    the best window carried through. Charts are drawn at the card's real width; labels are measured and kept inside.
+  - 16-day outlook as bars plus a height line; days 11-16 hatched and marked as a lower-confidence trend.
+  - Ranges use a plain hyphen (`RANGE_SEP`); no em or en dashes in UI text (a test checks `app/`).
+  - Nothing touches a screen or card edge: `--page-x` (20 px, 16 px below 375 px) and `--card-pad` (16 px) in tokens.css.
+  - Type: `ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif`, tabular numerals. Judge it in Safari.
+  - Pale label grey is `--ink3` #646D83 (4.8:1 on the page); `--ink4` is for non-text marks only.
+  - All colours, radii, glass, shadows, type and spacing live in app/css/tokens.css.
+  - Behaviour: the hero follows the selected day; the board and the spot screen open on tomorrow after today's last daylight
+    hour unless a day was picked; the 7-day strip shows each day's best reachable window.
+  - Safari: body is band blue behind a white `#app`, so Safari's top bar matches the band. Safari may still offer
+    "Translate" because it detects the language from the text (Indonesian place names); `translate="no"` is set but Safari ignores it.
 - **Design history (superseded):** first screen, a-corduroy, b-almanac, c-instrument, D1 "Plate", D2 "Backlit", and mock-up
-  rounds V2-V9 were rejected or replaced; V10 with palette 3 is the approved design.
+  rounds V2-V9 were rejected or replaced; V10 (palette 3) is live and V16 replaces it once approved.
 - **Process:** private files docs/WORKFLOW.md (roles, gates) and docs/STATUS_BUILD.md (task table, validator verdicts).
 
 ## Next
@@ -51,7 +69,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
    (cache-first shell refreshed in the background).
 2. Gate B: spot database public or not (default no).
 3. Gate C: owner installs on iPhone and tests airplane mode. Not verified on a real phone so far.
-4. A separate design pass (private folder design/) may replace the tokens; swap app/css/tokens.css only.
+4. V16 on branch `v16-ui`: owner reviews the screenshots in design/v16/app-shots/; on yes, merge into `public` and push.
 
 ## Known caveats
 - Spot "facing" is an estimate for every spot. The wind kind depends on it (Uluwatu SE = cross).
