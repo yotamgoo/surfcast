@@ -124,7 +124,8 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .tracks .bl { font-size: 11px; font-weight: 700; fill: var(--deep); }
 .tracks .kn { font-size: 10px; font-weight: 650; fill: var(--ink3); }
 .tracks .ax { font-size: 11px; font-weight: 600; fill: var(--ink3); }
-.tracks .cp { font-size: 10.5px; font-weight: 700; fill: var(--white); }
+.tracks .cp { font-size: 11px; font-weight: 700; fill: var(--white); font-variant-numeric: tabular-nums; }   /* the time pill and the value pills: one set */
+.tracks .yl { font-size: 11px; font-weight: 600; fill: var(--ink3); font-variant-numeric: tabular-nums; }   /* the scale on the left */
 .tracks .ol { font-size: 10px; font-weight: 650; fill: var(--ink3); }
 .tracks .od { font-size: 10px; font-weight: 600; fill: var(--ink3); }
 .tracks .oe { font-size: 10.5px; font-weight: 650; fill: var(--ink2); }
@@ -328,6 +329,8 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .tracks .tv { font-size: 11px; font-weight: 650; fill: var(--ink2); }
 .trkc .th { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-10); margin-bottom: var(--sp-6); }
 .th > span { font-size: var(--fs-12_5); font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.th > span i { font-style: normal; font-weight: 600; color: var(--ink3); margin-left: 2px; }   /* the unit of the track's scale */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* read aloud, not shown */
 .th > b { font-size: var(--fs-14); font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .trkc svg { display: block; overflow: visible; }
 .trk2 { display: flex; flex-direction: column; gap: var(--sp-10); margin-top: var(--sp-12); }

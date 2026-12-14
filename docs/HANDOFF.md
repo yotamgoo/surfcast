@@ -75,6 +75,14 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     sheets, the search field, the title bar and a status-bar strip on the scrolled board are glass; floating controls (All N
     spots, the title bar's back and info buttons, the sheet's close button) are glass capsules; the first card sits deep in
     the band. Text on glass measured at 4.5:1 or more over the bluest backdrop it can sit on (that is why --ink3 is darker).
+  - Tracks read like ordinary charts (owner): each track card has a vertical scale on the left (light grey ticks, faint grid
+    lines; the unit beside the card name): score 0-5-10, waves (or swell) and wind on round maxima, the tide around the mean
+    (0 on the dashed line). The scales are the spot's, over all its days (draw.js trackScale), so swiping days compares like
+    with like. Waves and wind read off the scale (no values at the ticks); the score keeps its values at 6/9/12/15 and the
+    tide its highs and lows. On the spot screen the value at the cursor hour is a dark pill beside the cursor in each card
+    (right of it, left near the edge; above the mark when there is room), the same set as the time pill on the axis, and
+    the card names carry no number; one polite live summary reads the hour's values. The board's day cards keep their
+    best-window numbers in the card names and have no cursor.
   - Safari edges: Safari tints its status-bar and toolbar areas from the body colour and paints it past the page's ends,
     so body is band blue at rest (the band is under the status bar) and the page colour once scrolled (body.scrolled), when
     the title bar or the board's glass strip is at the top. Checked in the iOS simulator: no band blue above the title bar

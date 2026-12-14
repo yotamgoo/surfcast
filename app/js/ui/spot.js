@@ -9,12 +9,12 @@ import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol } from './kit.js';
 import { isFar } from '../travel.js';
-import { dial, relOf, boardTracks, arrowSvg, sgn1 } from './draw.js';
+import { dial, relOf, boardTracks, trackScale, arrowSvg, sgn1 } from './draw.js';
 
 const H0 = 4, H1 = 20;
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false };
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
-let app = null, ctx = null, cache = new Map(), pending = null, G = null;
+let app = null, ctx = null, cache = new Map(), pending = null, G = null, SCALE = null;
 
 const nowH = () => { const t = S.spotNowIso(ui.id); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
 const SV = d => { if (!cache.has(d)) cache.set(d, S.spotView(ui.id, d, { span: 16 })); return cache.get(d); };
@@ -36,6 +36,8 @@ function render() {
   // opened with no day after today's last daylight hour: show tomorrow, as the board does
   if (!ui.dayPicked && ui.day === 0 && ui.hr == null && nDays(v0) > 1 && !v0.hours.some(h => h.light && h.hr >= Math.floor(nowH()))) ui.day = 1;
   const v = SV(ui.day), sp = v.spot, rated = sp.ratable, isToday = ui.day === 0;
+  // one scale per track for all the spot's days, so swiping days compares like with like
+  SCALE = trackScale(Array.from({ length: nDays(v0) }, (_, d) => ({ hours: SV(d).hours, rated })), TREND_FROM);
   if (ui.hr == null) ui.hr = isToday ? Math.min(H1, Math.max(H0, Math.floor(nowH()))) : (bestW(v.days[ui.day])?.hr ?? 9);
   // the day's best 2-3 h: the session for a built-in spot; a database spot has no session list, so its day best (same rule)
   const dB = v.days[ui.day], own = dB && dB.best != null ? { score: dB.best, from: dB.bestFrom, to: dB.bestTo, peakHr: dB.bestHr } : null;
@@ -45,10 +47,10 @@ function render() {
   <div class="minibar" aria-hidden="true"><a href="${backHref()}" class="mb-back press" data-back tabindex="-1">${ICON.back}</a><span class="nm">${esc(sp.name)}</span><button class="mb-info press" data-facts tabindex="-1" aria-label="Spot facts">${ICON.info}</button></div>
   ${band(`${nav(true)}${statusBanner(ctx.state)}<h1>${esc(sp.name)}</h1><div class="sub">${sub}</div>${sp.db ? `<div class="sub tags">${approxTags(sp)}</div>` : ''}${heroHtml(v, sess, rated)}`)}
   <main class="page">
-    <section class="card hero2" id="now" aria-live="polite"></section>
+    <section class="card hero2" id="now"></section>
     ${daysCard()}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
-    ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw" aria-label="The day hour by hour; drag across to read any hour"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
+    ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw" aria-label="The day hour by hour; drag across to read any hour"></div><p class="vh" id="gsum" aria-live="polite"></p>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')} · ${buildTag()}</div>
       <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
   </main>`;
@@ -157,15 +159,28 @@ function draw(v, isToday, s) {
     win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
     cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label } });
   const dark = !h?.light, p = h && !dark && h.score != null ? scoreParts(h.score, h.factors?.size) : null;
+  // the value at the cursor hour sits in a pill beside the cursor in each track (owner); the card names keep only name and unit
+  const pills = {
+    score: p ? `${p.num} ${p.word}` : 'dark',
+    waves: rated ? (dark || h?.hb == null ? '-' : `${rangeFor(h.hb, ui.day)} m`) : h?.swH == null ? '-' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`,
+    wind: h?.wind == null ? '-' : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`,
+    tide: h?.sea == null ? '-' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`,
+  };
+  G = boardTracks({ w: cardW(), hours: v.hours, h0: H0, h1: H1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
+    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
+    cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label, pills } });
   const cards = [
-    ...(rated ? [['Score', p ? `${p.num} ${p.word}` : 'dark', G.score]] : []),
-    rated ? ['Waves', dark || h?.hb == null ? '-' : `${rangeFor(h.hb, ui.day)} m est.`, G.waves] : ['Swell', h?.swH == null ? '-' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`, G.waves],
-    ['Wind', h?.wind == null ? '-' : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : `from ${compass(h.windD)}`}`, G.wind],
-    ['Tide', h?.sea == null ? 'not forecast' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`, G.tide],
+    ...(rated ? [['Score', '', G.score, pills.score]] : []),
+    rated ? ['Waves', 'm · estimate', G.waves, pills.waves] : ['Swell', 'm', G.waves, pills.waves],
+    ['Wind', 'kn', G.wind, pills.wind],
+    ['Tide', 'm', G.tide, h?.sea == null ? 'not forecast' : pills.tide.replace('↑', 'rising').replace('↓', 'falling')],
   ];
   const rise = v.sun?.rise, set = v.sun?.set;
   const foot = `<div class="gfoot"><span>Sunrise ${hhmm(rise)}</span><span>Swell ${h?.swH?.toFixed(1) ?? '-'} m · ${h?.swT == null ? '-' : Math.round(h.swT)} s</span><span>Sunset ${hhmm(set)}</span></div>`;
-  gw.innerHTML = cards.map(([n, val, g], i) => `<div class="card trkc"><div class="th"><span>${n}</span><b>${esc(val)}</b></div>${g}${i === cards.length - 1 ? G.axis + foot : ''}</div>`).join('');
+  gw.innerHTML = cards.map(([n, unit, g], i) => `<div class="card trkc"><div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${g}${i === cards.length - 1 ? G.axis + foot : ''}</div>`).join('');
+  // one polite summary for screen readers, not one per card
+  const sum = document.getElementById('gsum'), txt = `${label}: ${cards.map(([n, , , val]) => `${n.toLowerCase()} ${val === '-' ? 'none' : val}`).join('; ')}`;
+  if (sum && sum.textContent !== txt) sum.textContent = txt;
 }
 
 // ---------- table ----------

@@ -4,10 +4,10 @@
 // every spot ranked by its DISPLAYED score for that day and window. Search (focus the field) filters the spot database (data/
 // spot-db.json when present), match quality first, then score; with an empty query it lists every spot by score.
 import * as S from '../store.js';
-import { rate, tier, sortKey, range, windText } from '../rating.js';
+import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag } from './kit.js';
-import { dial, relOf, dayBar, mini, boardTracks, hhmm, sgn1 } from './draw.js';
+import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
 
@@ -86,17 +86,27 @@ function dayCard(H) {
 // values at the ticks; the shared hour axis under the last one.
 function tracksCard(H) {
   const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}`;
-  const T = boardTracks({ w, hours: v.hours, h0: 6, h1: Math.max(18, s.to), off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend' });
+  const T = boardTracks({ w, hours: v.hours, h0: 6, h1: Math.max(18, s.to), off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend', scale: scaleOf(s.spotId) });
   const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= 6 && e.hr <= Math.max(18, s.to));
   const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
   const rowsT = [
-    ['Score', `${p.num} · ${hrs(s.from, s.to)}`, T.score],
-    ['Waves', `${rangeFor(s.hb, ui.day)} m`, T.waves],
-    ['Wind', `${kn(s.windKn)} kn ${windText(s.windKn, s.windKind)}`, T.wind],
-    ['Tide', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
+    ['Score', '', `${p.num} · ${hrs(s.from, s.to)}`, T.score],
+    ['Waves', 'm', `${rangeFor(s.hb, ui.day)} m`, T.waves],
+    ['Wind', 'kn', `${kn(s.windKn)} kn ${windText(s.windKn, s.windKind)}`, T.wind],
+    ['Tide', 'm', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
   ];
-  const head = (n, val) => `<div class="th"><span>${n}</span><b>${esc(val)}</b></div>`;
-  return `<div class="trk2">${rowsT.map(([n, val, g], i) => `<a class="card trkc press" href="${href}" aria-label="${esc(s.name)}, ${n.toLowerCase()} through the day">${head(n, val)}${g}${i === 3 ? T.axis : ''}</a>`).join('')}</div>`;
+  const head = (n, unit, val) => `<div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span><b>${esc(val)}</b></div>`;
+  return `<div class="trk2">${rowsT.map(([n, unit, val, g], i) => `<a class="card trkc press" href="${href}" aria-label="${esc(s.name)}, ${n.toLowerCase()} through the day">${head(n, unit, val)}${g}${i === 3 ? T.axis : ''}</a>`).join('')}</div>`;
+}
+// the track scales of one spot over all its days (the same as on its spot screen), kept until the data changes
+let scData = null; const scMemo = new Map();
+function scaleOf(id) {
+  if (scData !== S.state.data) { scData = S.state.data; scMemo.clear(); }
+  if (!scMemo.has(id)) {
+    const v0 = S.spotView(id, 0, { span: 16 }), n = v0.days.filter(d => d.windows.length).length || 1;
+    scMemo.set(id, trackScale(Array.from({ length: n }, (_, d) => ({ hours: d ? S.spotView(id, d, { span: 16 }).hours : v0.hours, rated: v0.spot.ratable })), TREND_FROM));
+  }
+  return scMemo.get(id);
 }
 function strip() {
   return `<div class="strip" role="group" aria-label="Day">${Array.from({ length: nDays() }, (_, i) => {
