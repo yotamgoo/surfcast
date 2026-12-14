@@ -151,9 +151,10 @@ export function dayGraph(o) {
       else {
         // weak day (board): no fill, so the grey label sits centred over the window at the top, where a low curve never reaches
         const wc = Math.max(GUT, Math.min(w - tw, (xw0 + xw1) / 2 - tw / 2));
-        const ly = spotMode || weak ? y + 12 : base - 8, cands = weak && !spotMode ? [wc, xw1 + 5, xw0 - 5 - tw] : [xw1 + 5, xw0 - 5 - tw, Math.max(GUT, xw0)];
+        const ly = spotMode || weak ? y + 12 : base - 8, cands = weak ? [wc, xw1 + 5, xw0 - 5 - tw] : [xw1 + 5, xw0 - 5 - tw, Math.max(GUT, xw0)];
         let lx = cands.find(x => x >= GUT && x + tw <= w && !(xc != null && xc > x - 6 && xc < x + tw + 6) && free(x, x + tw, ly - 10, ly + 1));
-        if (lx == null) lx = Math.max(GUT, Math.min(w - tw, xw1 + 5));
+        const clearOfCursor = x => x >= GUT && x + tw <= w && !(xc != null && xc > x - 6 && xc < x + tw + 6);
+        if (lx == null) lx = cands.find(clearOfCursor) ?? [GUT, w - tw].find(clearOfCursor) ?? Math.max(GUT, Math.min(w - tw, xw1 + 5));
         T.push(`<text x="${lx}" y="${ly}" class="${weak ? 'tn' : 'bl'}">${esc(t)}</text>`); put(lx, lx + tw, ly - 10, ly + 1);
       }
     }
@@ -339,7 +340,9 @@ export function outlook({ w, days, sel, trendFrom = 10, rated = true }) {
     const placed = [];
     [seld, big].filter((d, k, a) => d && a.indexOf(d) === k).forEach(d => {
       const r = rg(d), t = `${d.i >= trendFrom ? '~' : ''}${n1(r[0])}-${n1(r[1])} m`, tw = textW(t, 10.5, 650), x = d.i * cw + cw / 2;
-      const xx = clampX(x, tw / 2, 0, w), ly = ry(r[1]) - 7;
+      // sit above the band's top line over the label's whole width (the line may rise next to the day)
+      const xx = clampX(x, tw / 2, 0, w), under = rs.filter(e => Math.abs(e.i * cw + cw / 2 - xx) <= tw / 2 + cw / 2);
+      const ly = Math.max(12, Math.min(...under.map(e => ry(rg(e)[1])), ry(r[1])) - 8);
       o += `<circle cx="${x}" cy="${ry(r[1]).toFixed(1)}" r="2.4" fill="${d.i >= trendFrom ? C.white : C.deep}" stroke="${C.deep}" stroke-width="1.2"/>`;
       if (placed.some(([a, b, c]) => xx - tw / 2 < b + 4 && xx + tw / 2 > a - 4 && Math.abs(ly - c) < 12)) return;
       o += `<text x="${xx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="tn">${t}</text>`; placed.push([xx - tw / 2, xx + tw / 2, ly]);
