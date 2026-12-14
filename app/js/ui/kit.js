@@ -56,7 +56,8 @@ export function statusBanner(forced) {
   const kind = forced === 'stale' ? 'stale' : st.kind;
   if (err === 'offline') return `<div class="banner" role="status"><span><b>Offline</b>${ageTxt ? ` · forecast ${ageTxt}` : ''}</span></div>`;
   if (err === 'fetch-failed') return `<div class="banner" role="status"><span><b>Couldn't refresh</b>${ageTxt ? ` · data ${ageTxt}` : ''}</span><button class="press" data-retry>Retry</button></div>`;
-  if ((kind === 'stale' || kind === 'old') && (forced || !st.loading)) return   // a quiet refetch is under way: no banner unless it fails `<div class="banner" role="status"><span><b>Data ${ageTxt}</b></span><button class="press" data-retry>Refresh</button></div>`;
+  // while a quiet refetch is under way there is no banner; it shows only if that refetch fails or is not possible
+  if ((kind === 'stale' || kind === 'old') && (forced || !st.loading)) return `<div class="banner" role="status"><span><b>Data ${ageTxt}</b></span><button class="press" data-retry>Refresh</button></div>`;
   return '';
 }
 // database spots: rough pin, unknown facing. Plain words, no colour.

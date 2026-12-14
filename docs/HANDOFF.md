@@ -38,7 +38,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   board list shows the top 5 with "All N spots"; day card as four tracks with numbers (`?tracks=2` trial: four separate cards);
   time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
-  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 75/75.
+  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 76/76.
   Search reads an optional spot database in the T9 export shape from app/data/spot-db.json (local only, excluded from
   git; not requested on the public host). Default ships the 17 seed spots. Add-spot stays removed.
 - **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,

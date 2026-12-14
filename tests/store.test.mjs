@@ -242,3 +242,11 @@ test('hourly refresh: due at 60 min (not before), never twice at once, and not w
   mock.timers.setTime(Date.parse('2026-12-14T02:00:00Z'));
   await load(true);
 });
+
+test('banners keep their wording: stale says the age with Refresh, offline and failed say so; never "undefined"', async () => {
+  const { statusBanner } = await import('../app/js/ui/kit.js');
+  assert.match(statusBanner('stale'), /<b>Data 3 h old<\/b>.*Refresh/);
+  assert.match(statusBanner('offline'), /<b>Offline<\/b> · forecast 3 h old/);
+  assert.match(statusBanner('failed'), /<b>Couldn't refresh<\/b> · data 3 h old.*Retry/);
+  assert.equal(typeof statusBanner(), 'string');
+});
