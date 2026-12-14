@@ -50,8 +50,8 @@ export function statusBanner(forced) {
   const age = forced ? 190 : st.minutes;
   const ageTxt = age == null ? '' : age < 60 ? `${age} min old` : `${Math.round(age / 60)} h old`;
   const kind = forced === 'stale' ? 'stale' : st.kind;
-  if (err === 'offline') return `<div class="banner" role="status"><span><b>Offline</b> · forecast ${ageTxt}</span></div>`;
-  if (err === 'fetch-failed') return `<div class="banner" role="status"><span><b>Couldn't refresh</b> · data ${ageTxt}</span><button class="press" data-retry>Retry</button></div>`;
+  if (err === 'offline') return `<div class="banner" role="status"><span><b>Offline</b>${ageTxt ? ` · forecast ${ageTxt}` : ''}</span></div>`;
+  if (err === 'fetch-failed') return `<div class="banner" role="status"><span><b>Couldn't refresh</b>${ageTxt ? ` · data ${ageTxt}` : ''}</span><button class="press" data-retry>Retry</button></div>`;
   if (kind === 'stale' || kind === 'old') return `<div class="banner" role="status"><span><b>Data ${ageTxt}</b></span><button class="press" data-retry>Refresh</button></div>`;
   return '';
 }

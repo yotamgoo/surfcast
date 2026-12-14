@@ -36,7 +36,7 @@ u { text-decoration: none; }
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .search svg { flex: none; }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--on-band); font: 500 var(--fs-16) var(--font); }
-.search input::placeholder { color: var(--on-band2); opacity: 1; }
+.search input::placeholder { color: var(--on-band); opacity: 1; }
 input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .search .clear { display: none; flex: none; width: 30px; height: 30px; border-radius: 15px; place-items: center; color: var(--on-band); background: var(--band-glass); }
 .search.has .clear { display: grid; }

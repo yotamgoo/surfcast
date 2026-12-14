@@ -10,7 +10,7 @@ import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, sc
 import { dial, relOf, dayGraph, outlook, arrowSvg } from './draw.js';
 
 const H0 = 4, H1 = 20;
-const ui = { id: null, day: 0, view: 'graph', hr: null };
+const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false };
 let app = null, ctx = null, cache = new Map(), pending = null, G = null;
 
 const nowH = () => { const t = S.localNowIso(); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
@@ -30,6 +30,8 @@ function render() {
     bindNav(); return;
   }
   const v0 = SV(0); ui.day = Math.min(ui.day, nDays(v0) - 1);
+  // opened with no day after today's last daylight hour: show tomorrow, as the board does
+  if (!ui.dayPicked && ui.day === 0 && ui.hr == null && nDays(v0) > 1 && !v0.hours.some(h => h.light && h.hr >= Math.floor(nowH()))) ui.day = 1;
   const v = SV(ui.day), sp = v.spot, rated = sp.ratable, isToday = ui.day === 0;
   if (ui.hr == null) ui.hr = isToday ? Math.min(H1, Math.max(H0, Math.floor(nowH()))) : (bestW(v.days[ui.day])?.hr ?? 9);
   const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || null : null;
@@ -189,9 +191,9 @@ function factsSheet(v) {
 function bind(v, isToday, s) {
   bindNav();
   const rerender = () => { render(); scrollToTableDay(); };
-  app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.hr = null; ctx.setQ({ day: ui.day || null, hr: null }); rerender(); });
+  app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; ctx.setQ({ day: ui.day || null, hr: null }); rerender(); });
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
-  app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.hr = +b.dataset.gohr; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
+  app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
   app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.hr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
@@ -221,7 +223,7 @@ const onScroll = y => document.body.classList.toggle('scrolled', y > 110);
 addEventListener('scroll', () => { if (document.documentElement.dataset.route === 'spot') onScroll(scrollY); }, { passive: true });
 export const spot = {
   mount(el, p, c, id) {
-    app = el; ctx = c; if (ui.id !== id) pending = null; ui.id = id; ui.day = +(p.get('day') || 0); ui.view = p.get('view') === 'table' ? 'table' : 'graph';
+    app = el; ctx = c; if (ui.id !== id) pending = null; ui.id = id; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph';
     ui.hr = p.get('hr') != null ? +p.get('hr') : null; render(); scrollToTableDay();
     app.onscroll = () => onScroll(app.scrollTop);   // ?shot=1 screenshots scroll #app, not the window
   },

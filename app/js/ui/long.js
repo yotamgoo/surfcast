@@ -35,11 +35,12 @@ const infoHtml = seam => `
   <p>Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP GFS-Wave only; wind from the 16-day forecast.
   Past day 10 we show a daily trend: wider height range (-40% / +40%), arrival day not hour, tide not scored. <b>${TREND_BIAS}</b></p>`;
 
+const clampX = (x, half, lo, hi) => Math.max(lo + half, Math.min(hi - half, x));
 function regionHtml(r, dates, daySum) {
   const ents = S.state.entries.filter(e => e.spot.region === r.region), ref = ents[0];
   const daily = dates.map(d => ref.m.hours.filter(h => h.day === d && h.light && h.swH != null).reduce((a, h) => (!a || h.swH > a.swH ? h : a), null));
   const W = cardW(), N = dates.length, CW = W / N, CH = 90, mx = Math.max(1.5, ...daily.map(h => h?.swH || 0));
-  const y = m => CH - (m / mx) * (CH - 30);   // headroom: the period labels sit under the "trend" label
+  const y = m => CH - (m / mx) * (CH - 32);   // headroom: the period labels sit under the "trend" label
   const di = iso => dates.indexOf(iso.slice(0, 10));
   const lsz = l => daySum(l.spotId, di(l.at))?.windows.find(w => w.hr === +l.at.slice(11, 13))?.size;
   const pid = `lp${++uid}`;
@@ -57,11 +58,15 @@ function regionHtml(r, dates, daySum) {
     return `<g transform="translate(0,${CH + 10 + (k % 2) * 12})"><rect x="${a * CW + 2}" y="0" width="${Math.max(6, (f - a + 1) * CW - 4)}" height="7" rx="3.5" ${trend ? `fill="none" stroke="${tone(rr)}" stroke-width="1.5"` : `fill="${tone(rr)}"`}/>
       <circle cx="${pk * CW + CW / 2}" cy="3.5" r="4.5" fill="var(--white)" stroke="var(--ink)" stroke-width="2"/></g>`;
   }).join('');
-  const ticks = dates.map((d, i) => (i % 2 ? '' : `<text x="${i * CW + CW / 2}" y="${CH + 46}" text-anchor="middle" class="od">${dow(d)[0]}${dnum(d)}</text>`)).join('');
+  const ticks = dates.map((d, i) => {
+    if (i % 2) return '';
+    const t = `${dow(d)[0]}${dnum(d)}`, half = textW(t, 10, 600) / 2;
+    return `<text x="${clampX(i * CW + CW / 2, half, 1, W - 1)}" y="${CH + 46}" text-anchor="middle" class="od">${t}</text>`;
+  }).join('');
   const tLab = 'trend', TX = TREND_FROM * CW;
   const chart = `<svg class="tracks" width="${W}" height="${CH + 52}" viewBox="0 0 ${W} ${CH + 52}" aria-hidden="true">
     <defs><pattern id="${pid}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="var(--c-mid)" stroke-opacity=".55" stroke-width="1.3"/></pattern></defs>
-    ${N > TREND_FROM ? `<line x1="${TX}" x2="${TX}" y1="0" y2="${CH + 34}" stroke="var(--c-grid2)" stroke-dasharray="2 3"/><text x="${Math.min(TX + 5, W - textW(tLab, 10, 650))}" y="9" class="ol">${tLab}</text>` : ''}
+    ${N > TREND_FROM ? `<line x1="${TX}" x2="${TX}" y1="0" y2="${CH + 34}" stroke="var(--c-grid2)" stroke-dasharray="2 3"/><text x="${Math.min(TX + 5, W - 1 - textW(tLab, 10, 650))}" y="11" class="ol">${tLab}</text>` : ''}
     <line x1="0" x2="${W}" y1="${CH}" y2="${CH}" stroke="var(--c-grid2)"/>${bars}${bands}${ticks}</svg>`;
   const grid = `<div class="mx" style="--n:${N}"><div class="mxh"><span>Best per day</span><span class="cells">${dates.map((d, i) => `<span class="${i === TREND_FROM ? 't0' : ''}">${dow(d)[0]}<br>${i % 2 === 0 ? dnum(d) : '&nbsp;'}</span>`).join('')}</span></div>
     ${ents.map(e => `<a class="mxr press${e.spot.id === me ? ' me' : ''}" href="#/spot/${e.spot.id}"><span class="nm">${esc(short(e.spot.name))}</span><span class="cells">${dates.map((d, i) => {

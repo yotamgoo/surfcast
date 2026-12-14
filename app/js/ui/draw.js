@@ -25,15 +25,24 @@ export const hhmm = h => { const m = Math.round(h * 60); return `${String(Math.f
 const hh = h => String(h).padStart(2, '0');
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// text width in px (canvas when there is a DOM, else an estimate); used to keep labels inside their charts and apart
-let ctx2d = null;
+// text width in px, measured in the DOM with the charts' own font and tabular figures (an estimate without a DOM);
+// used to keep labels inside their charts and apart
+let meas = null; const wCache = new Map();
 export function textW(t, size = 11, weight = 650) {
-  if (typeof document !== 'undefined') {
-    ctx2d ||= document.createElement('canvas').getContext('2d');
-    ctx2d.font = `${weight} ${size}px ${FONT}`;
-    return ctx2d.measureText(String(t)).width * 1.06 + 1;   // charts use tabular figures, a little wider than the canvas measure
+  t = String(t);
+  if (typeof document === 'undefined' || !document.body) return t.length * size * 0.6;
+  const k = `${weight}|${size}|${t}`;
+  if (wCache.has(k)) return wCache.get(k);
+  if (!meas) {
+    meas = document.createElement('span');
+    meas.setAttribute('aria-hidden', 'true');
+    meas.style.cssText = `position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font-family:${FONT};font-variant-numeric:tabular-nums`;
+    document.body.appendChild(meas);
   }
-  return String(t).length * size * 0.6;
+  meas.style.fontSize = size + 'px'; meas.style.fontWeight = weight; meas.textContent = t;
+  const w = meas.getBoundingClientRect().width + 1;
+  wCache.set(k, w);
+  return w;
 }
 const clampX = (x, half, lo, hi) => Math.max(lo + half, Math.min(hi - half, x));
 
@@ -281,7 +290,8 @@ export function dayGraph(o) {
 // days: [{ i, dow, date, wins:[score x4], sizes:[x4], best, bestSize, hb }] (hb: best window's estimate), sel, trendFrom, rated
 export function outlook({ w, days, sel, trendFrom = 10, rated = true }) {
   const N = days.length, cw = w / Math.max(N, 1), TB = Math.min(N, trendFrom) * cw;
-  const BT = 18, BH = 44, BB = BT + BH, RT = BB + 24, RB = RT + 24, AX = RB + 16;
+  const BT = 18, BH = rated ? 44 : 0, BB = BT + BH,   // unrated: no score bars, so no empty score area
+    RT = BB + 24, RB = RT + 24, AX = RB + 16;
   const rg = d => (d.hb == null ? null : hRange(d.hb, d.i >= trendFrom));
   const maxR = Math.max(.5, ...days.map(d => rg(d)?.[1] || 0)) * 1.05, ry = m => RB - m / maxR * (RB - RT);
   const p = id('tr'), cs = id('su'), ct = id('tn');
@@ -310,7 +320,7 @@ export function outlook({ w, days, sel, trendFrom = 10, rated = true }) {
     o += `<text x="${x0 + cw / 2}" y="${AX}" text-anchor="middle" class="od${on ? ' on' : ''}">${d.dow[0]}</text>
       <text x="${x0 + cw / 2}" y="${AX + 13}" text-anchor="middle" class="oe${on ? ' on' : ''}">${d.date}</text>`;
   });
-  o += `<line x1="0" x2="${w}" y1="${BB + .5}" y2="${BB + .5}" stroke="${C.ink}" stroke-opacity=".1"/>`;
+  if (rated) o += `<line x1="0" x2="${w}" y1="${BB + .5}" y2="${BB + .5}" stroke="${C.ink}" stroke-opacity=".1"/>`;
   const rs = days.filter(rg);
   if (rs.length > 1) {
     const top = rs.map(d => [d.i * cw + cw / 2, ry(rg(d)[1])]), bot = rs.map(d => [d.i * cw + cw / 2, ry(rg(d)[0])]).reverse();
