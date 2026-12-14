@@ -1,4 +1,4 @@
-// Board (V16): the sea band holds search and the selected day's best window (time range, spot, height, period, wind dial, score
+// Board (V16): the sea band holds search and the selected day's best window within reach (prefs.maxDrive of the home base) (time range, spot, height, period, wind dial, score
 // out of 10). Under it the hero spot's day as one glass card of tracks on a shared time axis (score, waves, wind, tide) with the
 // best window carried through; the 16-day strip (bars by best score, score and top height; 7 in view); the time-of-day switch;
 // every spot ranked by its DISPLAYED score for that day and window. Search (focus the field) filters the spot database (data/
@@ -15,13 +15,14 @@ let app = null, ctx = null, cache = new Map(), sess = null;
 
 const sv = (id, d) => { const k = id + '|' + d; if (!cache.has(k)) cache.set(k, S.spotView(id, d, { span: 16 })); return cache.get(k); };
 const nDays = () => Math.max(1, Math.min(16, S.dayDates().length));
-const pickWin = (ws, win) => (win === 'best' ? ws.reduce((a, x) => (x.score != null && (!a || x.score > a.score) ? x : a), null) : ws.find(x => x.id === win));
+// 'best': the day's best 2-3 h session, the number the hero, strip and spot hero show; otherwise that window, as the spot table
+const pickWin = (day, win) => (win === 'best' ? { score: day.best, size: day.bestSize, hr: day.bestHr, from: day.bestFrom, to: day.bestTo } : day.windows.find(x => x.id === win));
 const sessions = () => (sess ||= S.bestSessions({ limit: 100000, days: 16 }));   // reachable spots, best first
 
 // One spot on one day in one window: score, the hour, that hour's view, the day's hours for the mini curve.
 function slot(id, d, win) {
   const v = sv(id, d); if (!v || !v.days[d]) return null;
-  const w = pickWin(v.days[d].windows, win);
+  const w = pickWin(v.days[d], win);
   if (!w || w.score == null) return { score: null, hours: v.hours, off: v.spot.offshore };
   const h = v.hours.find(x => x.hr === w.hr);
   return { score: w.score, size: w.size, hr: w.hr, w, h, hours: v.hours, off: v.spot.offshore };
@@ -53,7 +54,7 @@ function heroHtml(H) {
   }
   const { s, v, ph, p, weak } = H;
   return `<a class="hero press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}">
-    <div class="lab">${weak ? 'Best hours' : 'Best'} ${esc(dayLong(H.date, ui.day))} · ${s.drive} min drive</div>
+    <div class="lab">${weak ? 'Best hours' : 'Best'} in reach ${esc(dayLong(H.date, ui.day))} · ${s.drive} min drive</div>
     <div class="hm"><div class="win${weak ? ' weak' : ''}">${hrs(s.from, s.to)}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
@@ -96,7 +97,7 @@ function dbRowHtml(rec, alt) {
 const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">${ICON.search}
   <input id="q" type="search" placeholder="Search ${n} spots" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search spots">
   <button class="clear" type="button" aria-label="Clear search">${ICON.close}</button></label>${active ? '<button class="cancel press" type="button">Cancel</button>' : `<a class="ib press" href="#/long" aria-label="16-day long range">${ICON.cal}</a>`}`;
-const foot = () => `<footer class="foot"><div class="src">Open-Meteo · ${S.dataStatus().minutes ?? '-'} min old · height is our estimate at the break${dbSource() === 'db' ? ' · search: spot database' : ''}</div></footer>`;
+const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${S.dataStatus().minutes ?? '-'} min old ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
 
 function render() {
   cache = new Map(); sess = null;
@@ -114,7 +115,7 @@ function render() {
     ${dayCard(H)}
     ${strip()}
     <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}">${w.label}</button>`).join('')}</div></div>
-    <div class="cap"><span>${all.length} spots · ${W.w ? hrs(W.w[0], W.w[1]) : 'best hour'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
+    <div class="cap"><span>${all.length} spots · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
       <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
     <div class="card rows">${all.map(rowHtml).join('')}</div>
     ${foot()}
@@ -124,7 +125,7 @@ function render() {
 function renderSearch(n) {
   const all = rows(), byId = new Map(all.map(r => [r.id, r]));
   const res = searchSpots(ui.q, { scoreOf: rec => (rec.seedId && byId.has(rec.seedId) ? rk(byId.get(rec.seedId)) : -1) });
-  const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[ui.day], ui.day)} · ${W.w ? hrs(W.w[0], W.w[1]) : 'best hour'}`;
+  const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[ui.day], ui.day)} · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}`;
   let body;
   if (!ui.q) body = `<div class="card rows"><div class="gh"><span>All ${all.length} spots by score</span><span>${esc(when)}</span></div>${all.map(rowHtml).join('')}</div>`;
   else if (res.total) body = `<div class="card rows">${res.groups.map(g => `<div class="gh"><span>${esc(g.group)}</span><span>${g.hits.length}</span></div>${g.hits.map(h => {

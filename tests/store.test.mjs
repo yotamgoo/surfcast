@@ -199,3 +199,24 @@ test('longPulses: regions with pulses arrays', () => {
   const p = store.longPulses();
   assert.ok(Array.isArray(p) && p.every(r => Array.isArray(r.pulses)));
 });
+
+test('one headline score per spot and day: spotView day best = that spot-day session; windows use the same 2-3 h mean rule', () => {
+  const sess = bestSessions({ reachableOnly: false, limit: 1e6, days: 16 });
+  let n = 0;
+  for (const s of SEED) {
+    const v = spotView(s.id, 0, { span: 16 });
+    v.days.forEach((d, i) => {
+      const se = sess.find(x => x.spotId === s.id && x.day === d.date);
+      if (!se) return;
+      assert.equal(d.best, se.score, `${s.id} ${d.date}: day best = session score`);
+      assert.deepEqual([d.bestFrom, d.bestTo, d.bestHr], [se.from, se.to, se.peakHr], `${s.id} ${d.date}: same hours`);
+      for (const w of d.windows) if (w.score != null) {
+        assert.ok(w.hr >= w.from && w.hr < w.to, 'window hour inside the window');
+        assert.ok([6, 9, 12, 15].includes(w.from) && w.to === w.from + 3, 'windows keep their fixed hours');
+        if (i > 0) assert.ok(w.score <= d.best + 1e-9, `${s.id} ${d.date} ${w.id}: a window never beats the day's best stretch`);
+      }
+      n++;
+    });
+  }
+  assert.ok(n > 50, `checked ${n} spot-days`);
+});

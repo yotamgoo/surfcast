@@ -3,7 +3,7 @@ import { allSpots } from './spots.js';
 import { fetchAll, readCache, model, spotKey, MAX_AGE_MS } from './data.js';
 import { dbRecord, dbSpot } from './spotdb.js';
 import { fetchEnsemble, readEnsemble, cacheEnsemble, confidence } from './ensemble.js';
-import { findSessions, daySentence, swellPulses, explain, tideWord } from './sessions.js';
+import { findSessions, daySentence, swellPulses, explain, tideWord, bestWindow } from './sessions.js';
 import { readLogs, calibration } from './log.js';
 import { BASES, driveMin, areaOf } from './travel.js';
 import { WINDOWS, offshoreDir } from './score.js';
@@ -113,6 +113,14 @@ function hourView(h) {
     dominantSwT: top ? top.T : h.swT, dominantSwD: top ? top.D : h.swD,
   };
 }
+// One score per stretch of hours, the same rule as a session: the best 2-3 contiguous daylight hours by mean (one usable hour
+// alone: that hour). hr / size / hb come from the best hour inside it, so the cursor and the rating word match the session's.
+function meanOf(hours) {
+  const hs = hours.filter(h => h.light && h.r), b = bestWindow(hs) || (hs.length ? { score: Math.max(...hs.map(h => h.r.score)), hours: [hs.reduce((a, h) => (h.r.score > a.r.score ? h : a))] } : null);
+  if (!b) return { score: null, hr: null, size: null, hb: null, from: null, to: null };
+  const top = b.hours.reduce((a, h) => (h.r.score > a.r.score ? h : a));
+  return { score: Math.round(b.score * 10) / 10, hr: top.hr, size: top.r.size, hb: r1(top.r.hb), from: b.hours[0].hr, to: b.hours[b.hours.length - 1].hr + 1 };
+}
 const bestOf = hs => hs.filter(h => h.light && h.r).reduce((a, h) => (!a || h.r.score > a.r.score ? h : a), null);
 
 // Ranked rows for one slot. dayIndex: 0 = today. windowId: 'dawn' | 'morning' | 'midday' | 'late' (default 'dawn').
@@ -163,7 +171,7 @@ export function spotView(spotId, dayIndex, { span = 7 } = {}) {
   const e = entryOf(spotId);
   if (!e) return null;
   const { spot, m, cal } = e, ds = dates();
-  const nowHour = localNowIso().slice(0, 13) + ':00';
+  const nowHour = localNowIso().slice(0, 13) + ':00', nowIso = localNowIso().slice(0, 16);
   const future = m.hours.filter(h => h.light && h.r && h.t >= nowHour);
   const pick = future.find(h => h.r.score >= 6) || bestOf(future);
   const next = pick && { day: pick.day, t: pick.t, hr: pick.hr, score: pick.r.score, good: pick.r.score >= 6, hb: r1(pick.r.hb),
@@ -182,9 +190,10 @@ export function spotView(spotId, dayIndex, { span = 7 } = {}) {
     spot: facts, cal, next,
     days: ds.slice(0, span).map(dt => {
       const d = m.days.find(x => x.date === dt);
-      const ws = d ? d.windows.map(w => ({ id: w.id, label: w.label, from: w.from, to: w.to, score: w.score, hr: w.best ? w.best.hr : null, size: w.best ? w.best.r.size : null, hb: w.best ? r1(w.best.r.hb) : null })) : [];
-      const bw = ws.reduce((a, w) => (w.score != null && (!a || w.score > a.score) ? w : a), null);
-      return { date: dt, best: bw ? bw.score : null, bestSize: bw ? bw.size : null, bestHr: bw ? bw.hr : null, bestHb: bw ? bw.hb : null, windows: ws };
+      const ws = d ? d.windows.map(w => { const b = meanOf(d.hours.filter(h => h.hr >= w.from && h.hr < w.to)); return { id: w.id, label: w.label, from: w.from, to: w.to, score: b.score, hr: b.hr, size: b.size, hb: b.hb }; }) : [];
+      // the day's headline: its best 2-3 h session (today: from now on), the number the board hero, strip and spot hero show
+      const b = d ? meanOf(d.hours.filter(h => h.t >= nowIso)) : {};
+      return { date: dt, best: b.score ?? null, bestSize: b.size ?? null, bestHr: b.hr ?? null, bestHb: b.hb ?? null, bestFrom: b.from ?? null, bestTo: b.to ?? null, windows: ws };
     }),
     date: day ? day.date : null,
     hours: day ? day.hours.map(hourView) : [],

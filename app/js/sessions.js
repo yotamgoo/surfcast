@@ -28,7 +28,7 @@ function whyOf(spot, h) {
 }
 
 // Best 2-3 h window of contiguous usable hours in one day (highest mean; ties: longer, then earlier).
-function bestWindow(hours) {
+export function bestWindow(hours) {
   let best = null;
   for (let i = 0; i < hours.length; i++) {
     for (const len of [2, 3]) {

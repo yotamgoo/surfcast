@@ -15,7 +15,7 @@ let app = null, ctx = null, cache = new Map(), pending = null, G = null;
 
 const nowH = () => { const t = S.localNowIso(); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
 const SV = d => { if (!cache.has(d)) cache.set(d, S.spotView(ui.id, d, { span: 16 })); return cache.get(d); };
-const bestW = d => d.windows.reduce((a, w) => (w.score != null && (!a || w.score > a.score) ? w : a), null);
+const bestW = d => (d.best == null ? null : { score: d.best, size: d.bestSize, hr: d.bestHr });   // the day's best 2-3 h session
 const nDays = v => v.days.filter(d => d.windows.length).length || 1;
 const W4 = { dawn: 'Dawn', morning: 'Morn', midday: 'Mid', late: 'Late' };
 
