@@ -8,8 +8,12 @@ import { rate, tier, sortKey, range, windCls } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, ratingHtml } from './kit.js';
 import { dial, relOf, dayGraph, dayBar, mini, boardTracks, hhmm } from './draw.js';
+import { WINDOWS } from '../score.js';
 
-const WINS = [{ id: 'best', label: 'Best' }, { id: 'dawn', label: 'Dawn', w: [6, 9] }, { id: 'morning', label: 'Morning', w: [9, 12] }, { id: 'midday', label: 'Midday', w: [12, 15] }, { id: 'late', label: 'Late', w: [15, 18] }];
+// time-of-day tabs: "Best", then each scoring window by its hours (score.js WINDOWS), its word kept for screen readers
+const WINS = [{ id: 'best', label: 'Best' }, ...WINDOWS.map(w => ({ id: w.id, word: w.label, w: [w.from, w.to] }))];
+const tabText = W => (W.w ? hrs(W.w[0], W.w[1]) : W.label);
+const tabAria = W => (W.w ? `${W.word}, ${hh(W.w[0])} to ${hh(W.w[1])}` : W.label);
 const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false, tracks: 1 };   // tracks: day-card variant (temporary ?tracks=1|2)   // more: list expanded, kept for the visit
 const TOP = 5;   // spots shown before "All N spots"
 let app = null, ctx = null, cache = new Map(), sess = null;
@@ -137,7 +141,7 @@ function render() {
   <main class="page">
     ${dayCard(H)}
     ${strip()}
-    <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}">${w.label}</button>`).join('')}</div></div>
+    <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}" aria-label="${tabAria(w)}">${tabText(w)}</button>`).join('')}</div></div>
     <div class="cap"><span>${all.length} spots · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
       <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
     <div class="card rows" id="spotrows">${(ui.more ? all : all.slice(0, TOP)).map(rowHtml).join('')}${all.length > TOP ? `<button class="morebtn press" type="button" aria-expanded="${ui.more}" aria-controls="spotrows" data-more>${ui.more ? 'Show less' : `All ${all.length} spots`}${ICON.chev}</button>` : ''}</div>
