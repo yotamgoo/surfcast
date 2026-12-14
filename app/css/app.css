@@ -315,3 +315,24 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .page[aria-busy="true"] > .card + .card { margin-top: var(--sp-16); }   /* loading skeleton cards never touch */
 @media (max-width: 374px) { .dc { flex-basis: calc((100% - var(--page-x) - var(--strip-peek)) / 6); } }   /* 6 days in view: day names keep their gap */
 .tracks .halo { paint-order: stroke; stroke: var(--white); stroke-width: 3.5px; stroke-linejoin: round; }   /* grid, sun and night lines never cut the window label */
+/* board list: top 5, then one quiet full-width control that expands in place */
+.morebtn { display: flex; align-items: center; justify-content: center; gap: var(--sp-8); width: 100%; min-height: 48px; padding: var(--sp-4) 0;
+  font: inherit; font-size: var(--fs-13_5); font-weight: 600; color: var(--deep); background: none; border: 0; box-shadow: 0 -1px 0 var(--hair); cursor: pointer; }
+.morebtn svg { transform: rotate(90deg); transition: transform .2s; }
+.morebtn[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.morebtn:focus-visible { outline: 2px solid var(--deep); outline-offset: -2px; border-radius: 10px; }
+/* board day card, separated tracks (temporary variants ?tracks=1 one card, ?tracks=2 four cards) */
+.tracks .tv { font-size: 11px; font-weight: 650; fill: var(--ink2); }
+.trk .th, .trkc .th { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-10); margin-bottom: var(--sp-6); }
+.th > span { font-size: var(--fs-12_5); font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.th > b { font-size: var(--fs-14); font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trk1 { padding-top: var(--sp-6); padding-bottom: var(--sp-6); }
+.trk { padding: var(--sp-12) 0; }
+.trk + .trk { box-shadow: 0 -1px 0 var(--hair); }
+.trk.ax { padding: var(--sp-2) 0 var(--sp-4); box-shadow: none; }
+.trk svg, .trkc svg { display: block; overflow: visible; }
+.trk2 { display: flex; flex-direction: column; gap: var(--sp-10); margin-top: var(--sp-12); }
+.page > .trk2:first-child { margin-top: 0; }
+.trkc { display: block; padding: var(--sp-12) var(--card-pad); }
+.trkc .tracks + .tracks { margin-top: var(--sp-2); }
+.trk-none { font-size: var(--fs-12_5); color: var(--ink3); padding: var(--sp-4) 0; }

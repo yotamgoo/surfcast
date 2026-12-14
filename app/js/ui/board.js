@@ -4,13 +4,14 @@
 // every spot ranked by its DISPLAYED score for that day and window. Search (focus the field) filters the spot database (data/
 // spot-db.json when present), match quality first, then score; with an empty query it lists every spot by score.
 import * as S from '../store.js';
-import { rate, tier, sortKey, range } from '../rating.js';
+import { rate, tier, sortKey, range, windCls } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, ratingHtml } from './kit.js';
-import { dial, relOf, dayGraph, dayBar, mini } from './draw.js';
+import { dial, relOf, dayGraph, dayBar, mini, boardTracks, hhmm } from './draw.js';
 
 const WINS = [{ id: 'best', label: 'Best' }, { id: 'dawn', label: 'Dawn', w: [6, 9] }, { id: 'morning', label: 'Morning', w: [9, 12] }, { id: 'midday', label: 'Midday', w: [12, 15] }, { id: 'late', label: 'Late', w: [15, 18] }];
-const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false };
+const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false, tracks: 1 };   // tracks: day-card variant (temporary ?tracks=1|2)   // more: list expanded, kept for the visit
+const TOP = 5;   // spots shown before "All N spots"
 let app = null, ctx = null, cache = new Map(), sess = null;
 
 const sv = (id, d) => { const k = id + '|' + d; if (!cache.has(k)) cache.set(k, S.spotView(id, d, { span: 16 })); return cache.get(k); };
@@ -63,6 +64,28 @@ function heroHtml(H) {
 // ---------- the day card ----------
 function dayCard(H) {
   if (!H) return `<div class="card daycard empty"><p>The strip below has the other days.</p></div>`;
+  return tracksCard(H);
+}
+// Separated tracks (owner feedback): each track a name and its headline number, then its marks with values at the ticks.
+// ?tracks=1 (default): one glass card, four rows split by hairlines. ?tracks=2: four small glass cards. TEMPORARY: the variant
+// the owner does not pick is removed, with the old one-block dayGraph below.
+function tracksCard(H) {
+  const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}`;
+  const T = boardTracks({ w, hours: v.hours, h0: 6, h1: 18, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend' });
+  const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= 6 && e.hr <= 18);
+  const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
+  const sgn = x => `${x > 0 ? '+' : ''}${x.toFixed(1)}`;
+  const rowsT = [
+    ['Score', `${p.num} · ${hrs(s.from, s.to)}`, T.score],
+    ['Waves', `${rangeFor(s.hb, ui.day)} m`, T.waves],
+    ['Wind', `${kn(s.windKn)} kn ${windCls(s.windKn, s.windKind)}`, T.wind],
+    ['Tide', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn(hi.sea)} m` : 'not forecast', T.tide],
+  ];
+  const head = (n, val) => `<div class="th"><span>${n}</span><b>${esc(val)}</b></div>`;
+  if (ui.tracks === 2) return `<div class="trk2">${rowsT.map(([n, val, g], i) => `<a class="card trkc press" href="${href}" aria-label="${esc(s.name)}, ${n.toLowerCase()} through the day">${head(n, val)}${g}${i === 3 ? T.axis : ''}</a>`).join('')}</div>`;
+  return `<a class="card daycard trk1 press" href="${href}" aria-label="${esc(s.name)}, the day hour by hour">${rowsT.map(([n, val, g]) => `<div class="trk">${head(n, val)}${g}</div>`).join('')}<div class="trk ax">${T.axis}</div></a>`;
+}
+function dayCardBlock(H) {
   const { s, v, weak } = H, w = cardW();
   const g = dayGraph({ w, hours: v.hours, h0: 6, h1: 18, mode: 'board', rated: true, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak,
     tide: v.tide, trend: tier(ui.day) === 'trend', winLabel: weak ? `Best hours ${hrs(s.from, s.to)}` : hrs(s.from, s.to) });
@@ -117,7 +140,7 @@ function render() {
     <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}">${w.label}</button>`).join('')}</div></div>
     <div class="cap"><span>${all.length} spots · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
       <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
-    <div class="card rows">${all.map(rowHtml).join('')}</div>
+    <div class="card rows" id="spotrows">${(ui.more ? all : all.slice(0, TOP)).map(rowHtml).join('')}${all.length > TOP ? `<button class="morebtn press" type="button" aria-expanded="${ui.more}" aria-controls="spotrows" data-more>${ui.more ? 'Show less' : `All ${all.length} spots`}${ICON.chev}</button>` : ''}</div>
     ${foot()}
   </main>`;
   bind();
@@ -161,13 +184,17 @@ function bind() {
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ctx.setQ({ day: ui.day || null }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
+  app.querySelector('[data-more]')?.addEventListener('click', () => {
+    ui.more = !ui.more; const y = scrollY, x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x;
+    scrollTo(0, y); app.querySelector('[data-more]')?.focus({ preventScroll: true });
+  });
   bindRetry();
   revealDay(app, ui.day);
 }
 
 export const board = {
   mount(el, p, c) {
-    app = el; ctx = c; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.win = WINS.some(w => w.id === p.get('win')) ? p.get('win') : 'best';
+    app = el; ctx = c; const tk = p.get('tracks') || new URLSearchParams(location.search).get('tracks'); if (tk) ui.tracks = tk === '2' ? 2 : 1; if (p.get('list') === 'all') ui.more = true;   /* list=all: screenshots and checks only */ ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.win = WINS.some(w => w.id === p.get('win')) ? p.get('win') : 'best';
     ui.q = p.get('q') || ''; ui.search = !!(p.get('s') || ui.q); render();
   },
   update() { if (document.activeElement?.id === 'q') return; render(); },   // never re-render under the user's typing

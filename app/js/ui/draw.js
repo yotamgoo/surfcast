@@ -395,3 +395,93 @@ export function scale(stops, labels, mark, w) {
   return s + '</svg>';
 }
 export { f1, hh };
+
+// ---------- board day card, separated tracks (V16 owner feedback): one svg per track on one shared X, values at the ticks ----------
+// o: { w, hours, h0, h1, off, win: {from,to} | null, weak, tide: {highs, lows}, trend }. Returns { score, waves, wind, tide, axis } svg
+// strings (same width, same X, so the best-window column lines up whether they sit in one card or four). Track names and
+// headline numbers are HTML above each svg (board.js); here only the marks and the tick values, each value with its unit.
+export function boardTracks(o) {
+  const { w, h0, h1, off = null, win = null, weak = false, trend = false } = o;
+  const P = 18, X = hr => P + (hr - h0) / (h1 - h0) * (w - 2 * P), st = (X(h1) - X(h0)) / (h1 - h0);
+  const hours = o.hours.filter(h => h.hr >= h0 && h.hr <= h1), light = hours.filter(h => h.light);
+  const at = hr => hours.find(h => h.hr === hr);
+  const xw0 = win ? X(win.from) : 0, xw1 = win ? X(win.to) : 0;
+  const all = []; for (let h = Math.ceil(h0 / 3) * 3; h <= h1; h += 3) all.push(h);
+  // tick values need about 40 px each (e.g. "1.4 m", "12 kn" at 11 px): on a narrow card keep every other tick
+  const ticks = (X(all[1]) - X(all[0])) >= 44 ? all : all.filter((_, i) => i % 2 === 0);
+  const colW = win && !weak ? `<rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="100%" fill="${C.mid}" fill-opacity=".07"/>` : '';
+  const grid = H => all.map(h => `<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="${C.grid}"/>`).join('');
+  const svg = (H, body, label) => `<svg class="tracks" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true"${label ? ` data-track="${label}"` : ''}>${colW}${grid(H)}${body}</svg>`;
+  const tv = (x, y, t, used) => {   // a tick value, centred on its tick, kept inside the svg and off earlier marks
+    const tw = textW(t, 11, 650), cx = clampX(x, tw / 2, 0, w);
+    if (used && used.some(([a, b, c, d]) => cx - tw / 2 < b + 3 && cx + tw / 2 > a - 3 && y - 10 < d && y + 1 > c)) return '';
+    used?.push([cx - tw / 2, cx + tw / 2, y - 10, y + 1]);
+    return `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="tv">${t}</text>`;
+  };
+
+  // score: the curve (window filled), the score to one decimal above it at each tick
+  let score = '';
+  {
+    const H = 78, top = 18, sy = s => top + (1 - s / 10) * (H - top - 4), base = H - 2, used = [];
+    const sc = light.filter(h => h.score != null), pts = sc.map(h => [X(h.hr), sy(h.score)]);
+    if (pts.length) { const xe = X(sc[sc.length - 1].hr + 1); if (xe <= X(h1) + .5 && xe > pts[pts.length - 1][0]) pts.push([xe, pts[pts.length - 1][1]]); }
+    const g = id('sg'), cl = id('sc'), line = mono(pts);
+    const area = pts.length > 1 ? `${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base}Z` : '';
+    let b = `<defs><linearGradient id="${g}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c-mid);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c-mid);stop-opacity:.02"/></linearGradient>
+      <clipPath id="${cl}"><rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="${H}"/></clipPath></defs>
+      ${area ? `<path d="${area}" fill="url(#${g})"/>` : ''}${win && !weak && area ? `<path d="${area}" fill="${C.mid}" fill-opacity=".5" clip-path="url(#${cl})"/>` : ''}
+      ${line ? `<path d="${line}" fill="none" stroke="${C.deep}" stroke-width="2.2" stroke-linecap="round"/>` : ''}`;
+    ticks.forEach(hr => { const h = at(hr); if (!h || !h.light || h.score == null) return;
+      const y = sy(h.score);
+      b += `<circle cx="${X(hr)}" cy="${y.toFixed(1)}" r="2.6" fill="${C.white}" stroke="${C.deep}" stroke-width="1.5"/>` + tv(X(hr), Math.max(11, y - 7), n1(h.score), used); });
+    score = svg(H, b, 'score');
+  }
+
+  // waves: break height per daylight hour as a range bar, the top of the range in m under the bars at each tick
+  let waves = '';
+  {
+    const H = 58, BH = 36, rg = h => (h.hb == null ? null : hRange(h.hb, trend)), used = [];
+    const ymax = Math.max(1.2, Math.ceil(Math.max(1, ...light.map(h => rg(h)?.[1] ?? 0)) * 1.15 * 4) / 4), hy = m => 4 + BH - m / ymax * (BH - 4);
+    const bw = Math.min(8, st * .55);
+    let b = '';
+    light.forEach(h => { const r = rg(h); if (!r) return;
+      const x = X(h.hr), inWin = win && h.hr >= win.from && h.hr < win.to;
+      b += `<rect x="${(x - bw / 2).toFixed(1)}" y="${hy(r[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(hy(0) - hy(r[1])).toFixed(1)}" rx="2.5" fill="${C.mid}" fill-opacity="${inWin && !weak ? .2 : .1}"/>
+        <rect x="${(x - bw / 2).toFixed(1)}" y="${hy(r[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(3, hy(r[0]) - hy(r[1])).toFixed(1)}" rx="2.5" fill="${C.mid}" fill-opacity="${inWin && !weak ? .9 : .4}"/>`; });
+    // the same range the header shows (e.g. "1.0-1.4 m"); fewer ticks if two ranges would not fit side by side
+    const lab = r => `${trend ? '~' : ''}${n1(r[0])}-${n1(r[1])} m`, need = textW(lab([8.8, 8.8]), 11, 650) + 24;   // + room for the end ranges, which are pulled in from the card edge
+    const wt = (X(ticks[1] ?? ticks[0]) - X(ticks[0])) >= need ? ticks : all.filter((_, i) => i % 2 === 0);
+    wt.forEach(hr => { const h = at(hr), r = h && h.light && rg(h); if (r) b += tv(X(hr), H - 4, lab(r), used); });
+    waves = svg(H, b, 'waves');
+  }
+
+  // wind: one arrow per hour (night faded), the speed in kn under the arrow at each tick
+  let wind = '';
+  {
+    const H = 46, used = [], sc = Math.min(1, st / 20);
+    let b = '';
+    hours.filter(h => h.wind != null).forEach(h => { b += arrow(X(h.hr), 10, relOf(h.windD, off) ?? 0, kindOf(h.wind, h.windKind), h.light ? 1 : .45, sc); });
+    ticks.forEach(hr => { const h = at(hr); if (h && h.wind != null) b += tv(X(hr), H - 6, `${Math.round(h.wind)} kn`, used); });
+    wind = svg(H, b, 'wind');
+  }
+
+  // tide: sea level vs mean, dashed mean line, extremes with time and height
+  let tide = '';
+  {
+    const th = hours.filter(h => h.sea != null), H = 52;
+    if (th.length > 3) {
+      const amp = Math.max(.5, ...th.map(h => Math.abs(h.sea))) * 1.08, ty = s => 20 + (1 - (s + amp) / (2 * amp)) * (H - 36), used = [];   // 20: room for a high's label above the line
+      let b = `<line x1="${X(h0)}" x2="${X(h1)}" y1="${ty(0).toFixed(1)}" y2="${ty(0).toFixed(1)}" stroke="${C.ink}" stroke-opacity=".18" stroke-dasharray="2 3"/>`;
+      runs(hours, h => (h.sea == null ? null : [X(h.hr), ty(h.sea)])).forEach(r => { b += `<path d="${mono(r)}" fill="none" stroke="${C.aqua}" stroke-width="1.8" stroke-linecap="round"/>`; });
+      [...(o.tide?.highs || []), ...(o.tide?.lows || [])].filter(e => e.hr >= h0 + .3 && e.hr <= h1 - .3).sort((a, b) => a.hr - b.hr).forEach(e => {
+        const x = X(e.hr), yy = ty(e.sea), up = e.sea > 0;
+        b += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3" fill="${C.white}" stroke="${C.aqua}" stroke-width="1.8"/>` + tv(x, up ? Math.max(12, yy - 7) : yy + 15, `${hhmm(e.hr)} ${up ? '+' : ''}${n1(e.sea)} m`, used);
+      });
+      tide = svg(H, b, 'tide');
+    } else tide = `<p class="trk-none">${trend ? 'Not forecast this far out' : 'Not forecast'}</p>`;
+  }
+
+  // the shared time axis: hours at the ticks
+  const axis = `<svg class="tracks" width="${w}" height="16" viewBox="0 0 ${w} 16" aria-hidden="true">${all.map(h => `<text x="${X(h)}" y="12" text-anchor="middle" class="ax">${h}</text>`).join('')}</svg>`;
+  return { score, waves, wind, tide, axis, X };
+}

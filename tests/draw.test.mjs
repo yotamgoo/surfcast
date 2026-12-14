@@ -2,7 +2,7 @@
 // so the rotation is checked against score.js's own wind kind for every seed spot and every wind direction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { relOf, dial, mono, kindOf, innerW, pageX, dayGraph, outlook } from '../app/js/ui/draw.js';
+import { relOf, dial, mono, kindOf, innerW, pageX, dayGraph, outlook, boardTracks } from '../app/js/ui/draw.js';
 import { windRel, offshoreDir } from '../app/js/score.js';
 import { allSpots } from '../app/js/spots.js';
 
@@ -38,4 +38,21 @@ test('charts draw without NaN on nulls (dark hours, no tide, no wind)', () => {
   assert.ok(!/NaN|undefined/.test(g.svg)); assert.match(g.svg, /not forecast/);
   const o = outlook({ w: 318, days: [{ i: 0, dow: 'Mon', date: 14, wins: [5, null, 7, 8], sizes: [1, 1, 1, 1], best: 8, hb: 1.2 }, { i: 1, dow: 'Tue', date: 15, wins: [], best: null, hb: null }], sel: 0 });
   assert.ok(!/NaN|undefined/.test(o));
+});
+
+test('board tracks: four svgs on one width and X, every tick value carries its unit, narrow cards keep fewer wave ticks', () => {
+  const hours = Array.from({ length: 24 }, (_, hr) => ({ hr, light: hr >= 6 && hr <= 17, score: hr >= 6 && hr <= 17 ? 3 + hr / 4 : null, hb: 1.2,
+    wind: 4 + (hr % 5), windD: 180, windKind: 'offshore', sea: Math.sin(hr / 2) }));
+  const tide = { highs: [{ hr: 9.4, sea: 1 }], lows: [{ hr: 12.6, sea: -1 }] };
+  for (const w of [288, 318, 358]) {
+    const T = boardTracks({ w, hours, h0: 6, h1: 18, off: 0, win: { from: 16, to: 18 }, tide });
+    for (const k of ['score', 'waves', 'wind', 'tide', 'axis']) { assert.match(T[k], new RegExp(`width="${w}"`), `${k} ${w}`); assert.ok(!/NaN|undefined/.test(T[k]), k); }
+    const vals = k => [...T[k].matchAll(/class="tv">([^<]+)</g)].map(m => m[1]);
+    assert.ok(vals('score').length >= 3 && vals('score').every(v => /^\d+\.\d$/.test(v)), 'score to one decimal');
+    assert.ok(vals('waves').length >= 2 && vals('waves').every(v => /^\d\.\d-\d\.\d m$/.test(v)), 'wave range with m');
+    assert.ok(vals('wind').length >= 3 && vals('wind').every(v => / kn$/.test(v)), 'wind in kn');
+    assert.ok(vals('tide').every(v => / m$/.test(v)), 'tide in m');
+    assert.equal(T.X(16), boardTracks({ w, hours, h0: 6, h1: 18, win: { from: 16, to: 18 } }).X(16), 'same X for every track');
+  }
+  assert.match(boardTracks({ w: 318, hours: hours.map(h => ({ ...h, sea: null })), h0: 6, h1: 18 }).tide, /Not forecast/);
 });
