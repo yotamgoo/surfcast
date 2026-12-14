@@ -9,7 +9,7 @@ import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
-import { dial, relOf, boardTracks, trackScale, arrowSvg, sgn1 } from './draw.js';
+import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1 } from './draw.js';
 
 const H0 = 4, H1 = 20;
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false };
@@ -116,9 +116,19 @@ function nowCard(v, isToday) {
       <div class="hs">${right}</div></div>
     <div class="facts">
       <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 30, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
-      <div class="f"><div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}</div></div>
-      <div class="f"><div><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>Tide</span><span>${tideTxt}</span></div></div>
-    </div>${wxStrip(h)}`;
+      <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
+    </div>
+    <div class="tline"><span>Tide</span><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
+}
+// M: the swell drawn as the wind is: from its direction against the coast, the spot's window as a pale arc, deep blue
+// inside it and grey outside (blocked); a secondary swell as a thinner arrow; facing unknown: a compass only
+const SEC_MIN = .3;   // a secondary swell under 0.3 m is left out
+const sec = h => (h.sw2H != null && h.sw2H >= SEC_MIN && h.sw2D != null ? `${h.sw2H.toFixed(1)} m ${h.sw2T == null ? '' : Math.round(h.sw2T) + ' s '}${compass(h.sw2D)}` : '');
+function swDial(v, h) {
+  const sp = v.spot, rated = sp.ratable, two = sec(h) ? h.sw2D : null;
+  if (!rated) return swellDial(h.swD, 30, { compass: true, rel2: two });
+  return swellDial(relOf(h.swD, sp.offshore), 30, { win: [relOf(sp.swell[0], sp.offshore), relOf(sp.swell[1], sp.offshore)],
+    in: (h.dominantSwD ?? h.swD) != null && outsideWindow(h.dominantSwD ?? h.swD, sp.swell) === 0, rel2: two == null ? null : relOf(two, sp.offshore), in2: two != null && outsideWindow(two, sp.swell) === 0 });
 }
 // L: water, air, rain and UV at the cursor hour, one slim row of plain numbers; a value the forecast lacks is left out
 function wxStrip(h) {

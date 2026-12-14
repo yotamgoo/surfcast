@@ -94,3 +94,18 @@ test('value pills: beside the cursor, flipped left at the right edge, clear of t
   // a dash means no value: no pill
   assert.equal(box(boardTracks({ w: 318, hours, h0: 4, h1: 20, cursor: { hr: 12, label: '12:00', pills: { ...pills, waves: '-' } } }).waves), null);
 });
+
+test('swell dial (M): from its direction against the coast, window arc, blue inside and grey outside, compass when unrated', async () => {
+  const { swellDial } = await import('../app/js/ui/draw.js');
+  const rated = swellDial(180, 30, { win: [190 - 180, 235 - 180].map(x => x + 180), in: true, rel2: 150, in2: false });
+  assert.match(rated, /rotate\(180\.0\)/, 'a swell straight from the sea: tail at the bottom, head up into the land');
+  assert.match(rated, /<pattern/, 'coast hatched');
+  assert.match(rated, /A[\d.]+,[\d.]+ 0 0 1 /, 'the window as a short clockwise arc');
+  assert.ok(rated.includes('var(--c-deep)') && rated.includes('var(--ink4)'), 'primary inside (deep), secondary outside (grey)');
+  assert.equal((rated.match(/stroke-width="1.3"/g) || []).length, 1, 'the secondary arrow is the thin one');
+  const open = swellDial(213, 30, { compass: true });
+  assert.ok(!/<pattern|A[\d.]+,/.test(open), 'facing unknown: no coast, no window');
+  assert.match(open, /rotate\(213\.0\)/);
+  assert.ok(!/NaN|undefined/.test(rated + open));
+  assert.equal((swellDial(null, 30, { compass: true }).match(/<line/g) || []).length, 0, 'no swell: no arrow');
+});

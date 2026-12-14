@@ -90,6 +90,11 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     highest daylight rain chance with the daylight total, one small line under the band's numbers. A missing value is left
     out, never shown as 0. Each request keeps 10 variables or fewer, so a refresh still weighs 3 x 16/14 calls per spot
     (about 58 for the 17 seed spots; a searched spot about 3.4).
+  - Swell dial (M, draw.js swellDial): the wind dial's language. Land hatched at the top, so a swell coming straight in
+    points up; the spot's swell window is a pale arc on the rim; the arrow is deep blue inside the window and grey outside
+    (the same test as the word "blocked"); a secondary swell of 0.3 m or more is a thinner arrow and a "+ 0.4 m 14 s S" line.
+    Facing unknown: a compass only (north up, no coast, no window). It follows the cursor hour. To fit two dials at 360 the
+    "now" card's facts are wind | swell side by side, then the tide on one line, then water, air, rain, UV.
   - Safari edges: Safari tints its status-bar and toolbar areas from the body colour and paints it past the page's ends,
     so body is band blue at rest (the band is under the status bar) and the page colour once scrolled (body.scrolled), when
     the title bar or the board's glass strip is at the top. Checked in the iOS simulator: no band blue above the title bar

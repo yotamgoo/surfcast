@@ -95,6 +95,31 @@ export function dial(rel, s, o = {}) {
   return `<svg class="dial" width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true">${body}
     <circle r="${r - .5}" fill="none" stroke="${ink}" stroke-opacity="${o.band ? .5 : .22}" stroke-width="1"/>${arr}</svg>`;
 }
+// The swell dial (M), the wind dial's language: land hatched at the top, so a swell coming straight in points UP. rel / rel2:
+// the primary / secondary swell's from-bearing minus the spot's offshore bearing (relOf), or the bearing itself with o.compass
+// (facing unknown: north up, no coast, no window). o.win [relA, relB]: the spot's swell window as a pale arc on the rim, drawn
+// clockwise from relA to relB. o.in / o.in2: inside the window (deep blue) or not (grey). The secondary arrow is thinner.
+export function swellDial(rel, s, o = {}) {
+  const r = s / 2 - 1, d = id('w'), L = r - 4, head = 4.6;
+  const rim = a => [(r - 2.2) * Math.sin(a * Math.PI / 180), -(r - 2.2) * Math.cos(a * Math.PI / 180)];
+  const body = o.compass
+    ? `<circle r="${r}" fill="var(--fill)"/><path d="M0,${-r + 1.5} l-2.2,3.4 h4.4Z" fill="${C.ink}" fill-opacity=".6"/>`
+    : `<defs><clipPath id="${d}c"><circle r="${r}"/></clipPath>
+      <pattern id="${d}h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="${C.ink}" stroke-opacity=".38" stroke-width="1"/></pattern></defs>
+      <g clip-path="url(#${d}c)"><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="${C.land}"/><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="url(#${d}h)"/>
+        <rect x="${-s}" y="0" width="${2 * s}" height="${s}" fill="${C.sea}"/></g>
+      <line x1="${-r}" x2="${r}" y1="0" y2="0" stroke="${C.ink}" stroke-opacity=".55" stroke-width="1.1"/>`;
+  let arc = '';
+  if (!o.compass && o.win) {
+    const [a0, a1] = o.win, span = ((a1 - a0) % 360 + 360) % 360, [x0, y0] = rim(a0), [x1, y1] = rim(a0 + span);
+    arc = `<path d="M${x0.toFixed(2)},${y0.toFixed(2)} A${(r - 2.2).toFixed(2)},${(r - 2.2).toFixed(2)} 0 ${span > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}" fill="none" stroke="${C.mid}" stroke-opacity=".6" stroke-width="3.6" stroke-linecap="butt"/>`;
+  }
+  // an arrow FROM the bearing: rotate(rel) puts the tail on the rim at the from-side (as on the wind dial), the head across
+  const one = (a, inside, thin) => (a == null ? '' : `<g transform="rotate(${a.toFixed(1)})" opacity="${thin ? .8 : 1}"><line x1="0" y1="${-L}" x2="0" y2="${L - head}" stroke="${inside ? C.deep : C.ink4}" stroke-width="${thin ? 1.3 : 2.2}" stroke-linecap="round"/>
+        <path d="M0,${L + .5} l${-head * (thin ? .6 : .8)},${-head * (thin ? 1.05 : 1.3)} l${head * (thin ? 1.2 : 1.6)},0Z" fill="${inside ? C.deep : C.ink4}"/></g>`);
+  return `<svg class="dial sdial" width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true">${body}${arc}
+    <circle r="${r - .5}" fill="none" stroke="${C.ink}" stroke-opacity=".22" stroke-width="1"/>${one(o.rel2, o.in2 ?? o.compass, true)}${one(rel, o.in ?? o.compass, false)}</svg>`;
+}
 // one small arrow in a track (down = offshore); onshore gets an open head so the three kinds differ in shape too
 export function arrow(x, y, rel, k, op = 1, sc = 1) {
   const col = k === 'off' ? C.deep : k === 'cross' ? C.cross : C.on;

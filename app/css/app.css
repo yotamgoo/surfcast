@@ -158,6 +158,13 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .gfoot > div:last-child { align-items: flex-end; }
 .gfoot i { font-style: normal; color: var(--ink3); }
 /* L: water, air, rain, UV at the cursor hour (spot "now" card), and the day's water and rain under the board's numbers */
+/* the "now" card: wind and swell side by side with their dials (M), then the tide on one line, then the conditions */
+.hero2 .facts .f { flex: 1 1 0; }
+.tline { display: flex; align-items: baseline; gap: var(--sp-8); margin-top: var(--sp-12); padding-top: var(--sp-10); box-shadow: 0 -1px 0 var(--hair); white-space: nowrap; }
+.tline > span:first-child { font-size: var(--fs-11_5); font-weight: 600; color: var(--ink3); min-width: 44px; }
+.tline b { font-size: var(--fs-16); font-weight: 700; }
+.tline b i { font-style: normal; color: var(--deep); }
+.tline > span:last-child { margin-left: auto; font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); }
 .wxs { display: flex; justify-content: space-between; gap: var(--sp-8); margin-top: var(--sp-12); padding-top: var(--sp-10); box-shadow: 0 -1px 0 var(--hair); }
 .wxs > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wxs span { font-size: var(--fs-11_5); font-weight: 600; color: var(--ink3); }
