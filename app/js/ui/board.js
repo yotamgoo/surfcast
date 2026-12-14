@@ -4,6 +4,7 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
+import { RANGE_SEP } from '../rating.js';
 import { esc, hh, kn, dayName, dnum, ICON, infoSmall, scoreEl, wglyph, windWord, spark10, heroCurve, dayStrip, sheet, RATING_HTML, statusBanner, rangeFor, revealDay } from './kit.js';
 
 const WINS = [{ id: 'best', label: 'Best' }, { id: 'dawn', label: 'Dawn', w: [6, 9] }, { id: 'morning', label: 'Morning', w: [9, 12] }, { id: 'midday', label: 'Midday', w: [12, 15] }, { id: 'late', label: 'Late', w: [15, 18] }];
@@ -41,7 +42,7 @@ function hero() {
   const di = S.dayDates().indexOf(s.day), v = sv(s.spotId, di), ph = v.hours.find(x => x.hr === s.peakHr), sz = ph?.factors?.size;
   return `<a class="hero card press" href="#/spot/${s.spotId}?day=${di}&hr=${s.peakHr}">
     <div class="hd"><span class="tag">Best window · next 7 days</span><span>${dayName(s.day, di)} ${dnum(s.day)} · ${s.drive} min</span></div>
-    <div class="mid"><div class="tm">${hh(s.from)}–${hh(s.to)}</div><div class="rt">${scoreEl(s.score, sz, { word: true })}</div></div>
+    <div class="mid"><div class="tm">${hh(s.from)}${RANGE_SEP}${hh(s.to)}</div><div class="rt">${scoreEl(s.score, sz, { word: true })}</div></div>
     <div class="nm">${esc(s.name)}</div>
     <div class="ln"><b>${rangeFor(s.hb, di)} m</b><span style="width:6px"></span>${wglyph(ph?.windD, s.windKn, s.windKind, 13)}${kn(s.windKn)} kn ${windWord(s.windKn, s.windKind)}</div>
     <div class="hsp">${heroCurve(v.hours, [s.from, s.to])}<div class="axis"><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span></div></div></a>`;
@@ -84,7 +85,7 @@ function render() {
     ${dayStrip(Array.from({ length: nDays() }, (_, i) => dayInfo(i)), ui.day, '#/long')}
     <div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}">${w.label}</button>`).join('')}</div>
   </div>
-  <div class="cap2"><span>${ui.q && !res.shown ? 'No spots match' : `${ui.q ? `${res.shown} spot${res.shown === 1 ? '' : 's'}${res.total > res.shown ? ` of ${res.total}` : ''}` : `${all.length} spots`} · ${W.w ? `${hh(W.w[0])}–${hh(W.w[1])}` : 'best hour'}${tier(ui.day) === 'trend' ? ' · trend' : ''}`}</span>
+  <div class="cap2"><span>${ui.q && !res.shown ? 'No spots match' : `${ui.q ? `${res.shown} spot${res.shown === 1 ? '' : 's'}${res.total > res.shown ? ` of ${res.total}` : ''}` : `${all.length} spots`} · ${W.w ? `${hh(W.w[0])}${RANGE_SEP}${hh(W.w[1])}` : 'best hour'}${tier(ui.day) === 'trend' ? ' · trend' : ''}`}</span>
     <button data-rating aria-label="Rating words">Rating ${infoSmall()}</button></div>
   ${!ui.q ? `<ul class="list">${all.map(rowHtml).join('')}</ul>`
     : res.total ? res.groups.map(g => `<div class="grp">${esc(g.group)}<span>${g.hits.length}</span></div><ul class="list">${g.hits.map(h => {

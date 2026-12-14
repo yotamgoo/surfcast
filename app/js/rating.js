@@ -28,7 +28,10 @@ export const capped = (score, size) => score != null && disp(score, size) !== sc
 // sort key: higher first, no score last
 export const sortKey = (score, size) => (score == null ? -1 : disp(score, size));
 // human range text per word, e.g. "2.5–4", "≥ 7.5", "< 2.5"
-export const bandText = i => (i === 0 ? `< ${RATING[1].min}` : RATING[i + 1] ? `${RATING[i].min}–${RATING[i + 1].min}` : `≥ ${RATING[i].min}`);
+// The ONE range separator for every UI range (hours "06–08", heights "1.0–1.4 m", bands "2.5–4"). Owner's choice: change this line only.
+// Options: '–' (en dash), '-' (hyphen), '\u2009–\u2009' (thin-spaced en dash). Never an em dash (DESIGN-V10 Decisions, 2026-12-14).
+export const RANGE_SEP = '–';
+export const bandText = i => (i === 0 ? `< ${RATING[1].min}` : RATING[i + 1] ? `${RATING[i].min}${RANGE_SEP}${RATING[i + 1].min}` : `≥ ${RATING[i].min}`);
 
 // Forecast horizon tiers by day index (0 = today): 0-2 firm, 3-9 fading confidence, 10-15 trend (GFS-Wave only: daily
 // trend, wider height range, tide not scored). TREND_FROM is the first trend day index.
@@ -39,7 +42,7 @@ export const fadeOp = i => (i < 3 ? 1 : i < TREND_FROM ? +(1 - (i - 2) * 0.06).t
 export const range = (hb, trend = false) => (hb == null ? null
   : trend ? [Math.max(0.1, Math.round(hb * 0.6 * 10) / 10), Math.round(hb * 1.4 * 10) / 10]
     : [Math.max(0.1, Math.round(hb * 0.8 * 10) / 10), Math.round(hb * 1.15 * 10) / 10]);
-export const fmtRange = (hb, trend = false) => { const r = range(hb, trend); return r ? `${trend ? '~' : ''}${r[0].toFixed(1)}–${r[1].toFixed(1)}` : '–'; };
+export const fmtRange = (hb, trend = false) => { const r = range(hb, trend); return r ? `${trend ? '~' : ''}${r[0].toFixed(1)}${RANGE_SEP}${r[1].toFixed(1)}` : '–'; };
 // Body-scale words on hb (m): knee < 0.5 · waist < 0.8 · chest < 1.2 · head < 1.8 · overhead < 2.5 · double+.
 export const BODY = [[0.5, 'knee'], [0.8, 'waist'], [1.2, 'chest'], [1.8, 'head'], [2.5, 'overhead'], [Infinity, 'double+']];
 export const body = hb => (hb == null ? '' : BODY.find(([t]) => hb < t)[1]);

@@ -3,8 +3,8 @@
 // Confidence is never shown by fading a ramp colour (lightness IS the rating): days 1-3 full cells, 4-10 shorter cells,
 // 11-16 outlined cells.
 import * as S from '../store.js';
-import { rate, rid, tier, TREND_FROM } from '../rating.js';
-import { esc, dow, dnum, compass, TREND_BIAS, statusBanner } from './kit.js';
+import { RANGE_SEP, rate, rid, tier, TREND_FROM } from '../rating.js';
+import { esc, dow, dnum, compass, ICON, sheet, TREND_BIAS, statusBanner } from './kit.js';
 
 let app = null, ctx = null, me = null;
 const C = n => `var(--r${n})`;
@@ -20,13 +20,19 @@ function render() {
   app.innerHTML = `
   ${statusBanner(ctx.state)}
   ${navHtml()}
-  <div class="hd"><h1>16 days</h1><div class="sub">Swell pulses and the spots they light</div></div>
-  <div class="legend"><span><i class="lg firm"></i>days 1–3 firm</span><span><i class="lg fade"></i>4–10 lower confidence</span><span><i class="lg trend"></i>11–16 trend, rates high</span></div>
-  ${regions.map(r => regionHtml(r, dates, daySum)).join('')}
-  <div class="note">Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP GFS-Wave only; wind from the 16-day forecast.
-    Past day 10 we show a daily trend: wider height range (−40%/+40%), arrival day not hour, tide not scored. <b>${TREND_BIAS}</b> Pulses: rise ≥ 1.5× and peak ≥ 0.9 m; none counted at the model seam.</div>`;
+  <div class="hd"><h1>16 days</h1></div>
+  <div class="legend"><span class="k">Days</span><span><i class="lg firm"></i>1${RANGE_SEP}3</span><span><i class="lg fade"></i>4${RANGE_SEP}10</span><span><i class="lg trend"></i>11${RANGE_SEP}16 trend</span></div>
+  ${regions.map(r => regionHtml(r, dates, daySum)).join('')}`;
+  app.querySelector('[data-info]').onclick = () => sheet('How to read 16 days', infoHtml(seam));
 }
-const navHtml = () => `<header class="bar"><div class="nav"><a class="press" href="${me ? `#/spot/${me}` : '#/'}" aria-label="Back"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${me ? 'Spot' : 'Board'}</a></div></header>`;
+// Everything the page used to explain in running text lives here, behind the info button.
+const infoHtml = seam => `
+  <p><b>Bars</b>: the open-ocean swell as the day's maximum, with its period in seconds. Dashed bars are the trend days.</p>
+  <p><b>Pulse bars</b> run from arrival to fade; the colour is the best spot the pulse lights. The ringed dot is the peak. Pulses: rise ≥ 1.5× and peak ≥ 0.9 m; none are counted at the model seam.</p>
+  <p><b>Grid</b>: each spot's best rating per day. Days 1${RANGE_SEP}3 are full cells, days 4${RANGE_SEP}10 are shorter (lower confidence), days 11${RANGE_SEP}16 are outlined (trend, rates high).</p>
+  <p>Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP GFS-Wave only; wind from the 16-day forecast.
+  Past day 10 we show a daily trend: wider height range (−40%/+40%), arrival day not hour, tide not scored. <b>${TREND_BIAS}</b></p>`;
+const navHtml = () => `<header class="bar"><div class="nav"><a class="press" href="${me ? `#/spot/${me}` : '#/'}" aria-label="Back"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${me ? 'Spot' : 'Board'}</a><button class="ib press" data-info aria-label="How to read this page">${ICON.info}</button></div></header>`;
 
 function regionHtml(r, dates, daySum) {
   const ents = S.state.entries.filter(e => e.spot.region === r.region), ref = ents[0];
@@ -57,7 +63,7 @@ function regionHtml(r, dates, daySum) {
     <line x1="0" x2="${W}" y1="${CH}" y2="${CH}" stroke="var(--line2)"/>${bars}${bands}${ticks}</svg>`;
   return `<section>
     <h2>${esc(r.region)}<span>open-ocean swell, daily max · ${r.pulses.length} pulse${r.pulses.length === 1 ? '' : 's'}</span></h2>
-    <div class="chart"><div class="k" style="margin-bottom:6px">Swell m · period. Pulse bars: arrival → fade, colour = best spot it lights</div>${chart}</div>
+    <div class="chart"><div class="k" style="margin-bottom:6px">Swell m · period</div>${chart}</div>
     <div class="mx"><div class="mxh"><span>Spot · best/day</span>${dates.map((d, i) => `<span class="${i === TREND_FROM ? 't0' : ''}">${dow(d)[0]}<br>${dnum(d)}</span>`).join('')}</div>
       ${ents.map(e => `<a class="mxr press ${e.spot.id === me ? 'me' : ''}" href="#/spot/${e.spot.id}"><span class="nm">${esc(short(e.spot.name))}</span>${dates.map((d, i) => {
         const ds = daySum(e.spot.id, i), s = ds?.best, rr = rid(s, ds?.bestSize), t = tier(i);

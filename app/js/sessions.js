@@ -1,6 +1,7 @@
 // Sessions: turn per-hour scores into "go here, then" answers. Pure functions, no DOM, rules only.
 // Input everywhere: entries = [{ spot, m }] with m = model(spot, data) from data.js. Tested in tests/sessions.test.mjs.
 
+import { RANGE_SEP } from './rating.js';
 const pad = n => String(n).padStart(2, '0');
 const HH = n => pad(n);
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
@@ -118,7 +119,7 @@ function warnings(s) {
 // ---------- day sentence ----------
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dayLabel = (i, iso) => i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : `${WD[new Date(iso + 'T00:00:00Z').getUTCDay()]} ${+iso.slice(8)}`;
-const when = s => `${HH(s.from)}–${HH(s.to)}`;
+const when = s => `${HH(s.from)}${RANGE_SEP}${HH(s.to)}`;
 export const POOR = 4;
 
 // dayIndex 0 = today (the day of opts.startIso, else the first day in the data), 1 = tomorrow, ...

@@ -1,7 +1,7 @@
 // Shared V10 view helpers: formatting, icons, score / wind / sparkline / hero-curve marks, day strip, bottom sheet, status banner.
 // String templates (no framework). Display rules live in ../rating.js; this file only draws them.
 import * as S from '../store.js';
-import { RATING, rate, rid, disp, capped, bandText, tier, fmtRange, BODY, windCls } from '../rating.js';
+import { RANGE_SEP, RATING, rate, rid, disp, capped, bandText, tier, fmtRange, BODY, windCls } from '../rating.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const hh = h => String(h).padStart(2, '0');
@@ -104,13 +104,13 @@ export function closeSheet() {
 
 export const CAP_NOTE = '<p>* A score of 7.5 or more whose height is outside the spot\'s ideal range shows as Fun and is capped at 7.4, so number, word and list order always agree.</p>';
 export const RATING_HTML = `
-  <p>Our score 0–10 = spot class × size × wind × tide. Five words, cut where the real scores split. “Firing” also needs the height near the spot's ideal range (about 2% of daylight hours).</p>
+  <p>Our score 0${RANGE_SEP}10 = spot class × size × wind × tide. Five words, cut where the real scores split. “Firing” also needs the height near the spot's ideal range (about 2% of daylight hours).</p>
   <table>${RATING.map((r, i) => `<tr><td><span class="chip" data-r="${r.id}">${r.word}</span></td><td>${bandText(i)}</td></tr>`).join('')}</table>${CAP_NOTE}
-  <p>Days 11–16 are a trend from one wave model (GFS-Wave): tide is not scored and they rate high. Read them as “swell or no swell”.</p>`;
+  <p>Days 11${RANGE_SEP}16 are a trend from one wave model (GFS-Wave): tide is not scored and they rate high. Read them as “swell or no swell”.</p>`;
 export const ESTIMATE_HTML = `
   <p>Height is <b>our estimate at the break</b>, not a measured spot forecast: open-ocean swell (Open-Meteo) × how much of it the
-  spot's swell window lets in × a period factor. Shown as a range: estimate −20% to +15% (days 11–16: −40% to +40%, marked “~”).</p>
-  <table>${BODY.map(([t, w], i) => `<tr><td>${w}</td><td>${i ? `${BODY[i - 1][0]}–` : '< '}${t === Infinity ? '+' : t} m</td></tr>`).join('')}</table>`;
+  spot's swell window lets in × a period factor. Shown as a range: estimate −20% to +15% (days 11${RANGE_SEP}16: −40% to +40%, marked “~”).</p>
+  <table>${BODY.map(([t, w], i) => `<tr><td>${w}</td><td>${i ? `${BODY[i - 1][0]}${RANGE_SEP}` : '< '}${t === Infinity ? '+' : t} m</td></tr>`).join('')}</table>`;
 export const TREND_BIAS = 'Trend days rate high: tide is not scored and GFS-Wave periods run long. Read them as “swell or no swell”.';
 
 // Data status banner (real dataStatus, or forced by ?state=offline|failed for screenshots).
@@ -133,10 +133,19 @@ export function approxTags(sp) {
   return t.map(x => `<span class="tag2">${x}</span>`).join('');
 }
 
-// Scroll the day strip so a cell boundary sits on its left edge, the selected cell second (no clipped fragment at the left edge).
+// Horizontal scroller edges: at rest the first item sits on the page margin and only the right edge fades; once scrolled, the left
+// edge fades too; at the end only the left. The fade is a CSS mask (tokens --strip-mask*), so no glyph is ever hard-clipped.
+function stripEdge(strip) {
+  const max = strip.scrollWidth - strip.clientWidth, x = strip.scrollLeft;
+  strip.dataset.edge = max <= 1 ? 'none' : x <= 1 ? 'start' : x >= max - 1 ? 'end' : 'mid';
+}
+// Scroll the day strip so a cell boundary sits on the page margin, the selected cell second (no clipped fragment at the left edge).
 export function revealDay(root, day) {
-  const strip = root.querySelector('.strip'), sel = strip?.querySelector('[aria-selected="true"]');
-  if (!sel || day <= 4) return;
-  const prev = sel.previousElementSibling || sel;
-  strip.scrollLeft += prev.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+  const strip = root.querySelector('.strip'); if (!strip) return;
+  const sel = strip.querySelector('[aria-selected="true"]');
+  if (sel && day > 4) {
+    const prev = sel.previousElementSibling || sel, pad = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
+    strip.scrollLeft += prev.getBoundingClientRect().left - strip.getBoundingClientRect().left - pad;
+  }
+  stripEdge(strip); strip.addEventListener('scroll', () => stripEdge(strip), { passive: true });
 }
