@@ -95,6 +95,9 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     (the same test as the word "blocked"); a secondary swell of 0.3 m or more is a thinner arrow and a "+ 0.4 m 14 s S" line.
     Facing unknown: a compass only (north up, no coast, no window). It follows the cursor hour. To fit two dials at 360 the
     "now" card's facts are wind | swell side by side, then the tide on one line, then water, air, rain, UV.
+  - Dial sizes (owner: "enlarge the dials"): the "now" card's wind and swell dials 62 px (54 below 375 px wide), the board
+    band's 36, list rows 28, 16-day rows 20. Above 30 px every stroke, the hatch pitch, the arrow head, the north tick and the
+    swell window arc scale with the size (draw.js dk); the text beside the big dials may wrap to short lines.
   - Time-of-day band (N, js/sky.js): the band's three colours (and the body and theme-color behind Safari's status bar) follow
     the hour at the spot: on the board the best window's hour for the picked day (now, on a day with no window), on the spot
     screen the cursor hour; the long range keeps the day band. Stops on the day's own sun times: night navy, dawn and dusk

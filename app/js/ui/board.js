@@ -65,7 +65,7 @@ function heroHtml(H) {
     <div class="hm"><div class="win${weak ? ' weak' : ''}">${hrs(s.from, s.to)}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
-      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 22, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
+      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 36, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
 }
 // ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
 const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');
@@ -120,9 +120,9 @@ function strip() {
 
 function rowHtml(r) {
   const href = `#/spot/${r.id}?day=${ui.day}${r.hr != null ? '&hr=' + r.hr : ''}`;
-  if (r.score == null) return `<a class="row press" href="${href}">${dial(null, 26)}<div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>no daylight score</span></div></div><div class="sc"><b class="nil">-</b><span>dark</span></div></a>`;
+  if (r.score == null) return `<a class="row press" href="${href}">${dial(null, 28)}<div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>no daylight score</span></div></div><div class="sc"><b class="nil">-</b><span>dark</span></div></a>`;
   const h = r.h, W = WINS.find(w => w.id === ui.win), win = W.w || (r.w ? [r.w.from, r.w.to] : null), p = scoreParts(r.score, r.size);
-  return `<a class="row press" href="${href}">${dial(relOf(h.windD, r.off), 26)}
+  return `<a class="row press" href="${href}">${dial(relOf(h.windD, r.off), 28)}
     <div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>${rangeFor(h.hb, ui.day)} m<i></i>${kn(h.wind)} kn</span>${mini(r.hours, win)}</div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></a>`;
 }
@@ -130,7 +130,7 @@ function rowHtml(r) {
 function dbRowHtml(rec, alt) {
   const f = facingOf(rec), pn = pinOf(rec);
   const tags = [pn === 'town' ? 'pin: nearest town' : pn === 'approx' ? 'approx. pin' : '', f === 'unknown' ? 'facing unknown' : 'approx. rating'].filter(Boolean);
-  return `<a class="row db press" href="#/spot/db-${encodeURIComponent(rec.id)}">${dial(null, 26, { compass: true })}<div class="t"><div class="n">${esc(rec.name)}</div>
+  return `<a class="row db press" href="#/spot/db-${encodeURIComponent(rec.id)}">${dial(null, 28, { compass: true })}<div class="t"><div class="n">${esc(rec.name)}</div>
     <div class="m"><span>${esc([rec.type, rec.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')}</span></div>${rec.island || rec.region ? `<div class="plc">${esc(rec.island || rec.region)}</div>` : ''}${alt ? `<div class="alt">"${esc(alt)}"</div>` : ''}
     <div class="tg">${tags.map(t => `<span class="nw">${t}</span>`).join(' · ')}</div></div><div class="sc"><b class="nil">-</b><span>open</span></div></a>`;
 }

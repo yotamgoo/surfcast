@@ -109,3 +109,14 @@ test('swell dial (M): from its direction against the coast, window arc, blue ins
   assert.ok(!/NaN|undefined/.test(rated + open));
   assert.equal((swellDial(null, 30, { compass: true }).match(/<line/g) || []).length, 0, 'no swell: no arrow');
 });
+
+test('big dials scale their strokes, hatch, arrow and window arc with size (owner: "enlarge the dials")', async () => {
+  const { dial, swellDial } = await import('../app/js/ui/draw.js');
+  const w = (svg, re) => +(svg.match(re) || [])[1];
+  const small = swellDial(10, 30, { win: [0, 40], in: true }), big = swellDial(10, 62, { win: [0, 40], in: true });
+  assert.ok(w(big, /stroke-opacity="\.75" stroke-width="([\d.]+)"/) > w(small, /stroke-opacity="\.75" stroke-width="([\d.]+)"/) * 1.5, 'window arc thicker');
+  assert.ok(w(big, /stroke="var\(--c-deep\)" stroke-width="([\d.]+)"/) >= 3.5, 'arrow stroke scaled');
+  assert.match(dial(0, 62), /width="62"/); assert.match(dial(0, 62), /patternUnits="userSpaceOnUse"/);
+  assert.match(dial(0, 26), /stroke-width="1.70"/, 'small dials keep their weights');
+  assert.ok(!/NaN/.test(big + dial(null, 62, { compass: true }) + dial(30, 36, { band: true })));
+});

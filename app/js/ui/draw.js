@@ -79,46 +79,49 @@ export const kindOf = (kn, kind) => { const c = windCls(kn, kind); return c === 
 export const relOf = (windFrom, offshore) => (windFrom == null || offshore == null ? null : norm(windFrom - offshore));
 // The wind dial. rel: as relOf, or null (no arrow). o.compass: no coast known, so north is up and there is no land half
 // (rel is then the wind-from bearing itself). o.band: white version for the sea band.
+// shared by both dials: everything scales with the size k = s/30 above 30 px (strokes, hatch pitch, arrow head, north tick), so a
+// 62 px dial is as crisp as a 30 px one; below 30 px the small-dial weights stay as they were
+const dk = s => Math.max(1, s / 30);
+function coast(s, r, d, ink, land, sea, hatchOp) {
+  const k = dk(s), pitch = (3 * Math.min(k, 1.6)).toFixed(2);
+  return `<defs><clipPath id="${d}c"><circle r="${r}"/></clipPath>
+      <pattern id="${d}h" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="${pitch}" stroke="${ink}" stroke-opacity="${hatchOp}" stroke-width="${(1 * Math.min(k, 1.5)).toFixed(2)}"/></pattern></defs>
+      <g clip-path="url(#${d}c)"><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="${land}"/><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="url(#${d}h)"/>
+        <rect x="${-s}" y="0" width="${2 * s}" height="${s}" fill="${sea}"/></g>
+      <line x1="${-r}" x2="${r}" y1="0" y2="0" stroke="${ink}" stroke-opacity=".55" stroke-width="${(1.1 * Math.min(k, 1.6)).toFixed(2)}"/>`;
+}
+const north = (r, k, fill, op) => `<path d="M0,${(-r + 1.5 * k).toFixed(2)} l${(-2.2 * k).toFixed(2)},${(3.4 * k).toFixed(2)} h${(4.4 * k).toFixed(2)}Z" fill="${fill}" fill-opacity="${op}"/>`;
 export function dial(rel, s, o = {}) {
-  const r = s / 2 - 1, d = id('d'), big = s >= 30, L = r - (big ? 4 : 3), head = big ? 5 : 3.6;
+  const k = dk(s), r = s / 2 - 1, d = id('d'), big = s >= 30, L = r - (big ? 4 * k : 3), head = big ? 5 * k : 3.6;
   const ink = o.band ? C.white : C.ink, arrow = o.band ? C.white : C.ink;
   const land = o.band ? 'rgba(255,255,255,.14)' : C.land, sea = o.band ? 'rgba(170,236,255,.5)' : C.sea;
   const body = o.compass
-    ? `<circle r="${r}" fill="${o.band ? 'rgba(255,255,255,.14)' : 'var(--fill)'}"/><path d="M0,${-r + 1.5} l-2.2,3.4 h4.4Z" fill="${ink}" fill-opacity=".6"/>`
-    : `<defs><clipPath id="${d}c"><circle r="${r}"/></clipPath>
-      <pattern id="${d}h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="${ink}" stroke-opacity="${o.band ? .55 : .38}" stroke-width="1"/></pattern></defs>
-      <g clip-path="url(#${d}c)"><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="${land}"/><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="url(#${d}h)"/>
-        <rect x="${-s}" y="0" width="${2 * s}" height="${s}" fill="${sea}"/></g>
-      <line x1="${-r}" x2="${r}" y1="0" y2="0" stroke="${ink}" stroke-opacity=".55" stroke-width="1.1"/>`;
-  const arr = rel == null ? '' : `<g transform="rotate(${rel.toFixed(1)})"><line x1="0" y1="${-L}" x2="0" y2="${L - head}" stroke="${arrow}" stroke-width="${big ? 2.2 : 1.7}" stroke-linecap="round"/>
-        <path d="M0,${L + .5} l${-head * .8},${-head * 1.3} l${head * 1.6},0Z" fill="${arrow}"/></g>`;
+    ? `<circle r="${r}" fill="${o.band ? 'rgba(255,255,255,.14)' : 'var(--fill)'}"/>${north(r, k, ink, o.band ? .8 : .7)}`
+    : coast(s, r, d, ink, land, sea, o.band ? .55 : .38);
+  const arr = rel == null ? '' : `<g transform="rotate(${rel.toFixed(1)})"><line x1="0" y1="${(-L).toFixed(2)}" x2="0" y2="${(L - head).toFixed(2)}" stroke="${arrow}" stroke-width="${(big ? 2.2 * Math.min(k, 1.7) : 1.7).toFixed(2)}" stroke-linecap="round"/>
+        <path d="M0,${(L + .5).toFixed(2)} l${(-head * .8).toFixed(2)},${(-head * 1.3).toFixed(2)} l${(head * 1.6).toFixed(2)},0Z" fill="${arrow}"/></g>`;
   return `<svg class="dial" width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true">${body}
-    <circle r="${r - .5}" fill="none" stroke="${ink}" stroke-opacity="${o.band ? .5 : .22}" stroke-width="1"/>${arr}</svg>`;
+    <circle r="${r - .5}" fill="none" stroke="${ink}" stroke-opacity="${o.band ? .5 : .22}" stroke-width="${Math.min(k, 1.4).toFixed(2)}"/>${arr}</svg>`;
 }
 // The swell dial (M), the wind dial's language: land hatched at the top, so a swell coming straight in points UP. rel / rel2:
 // the primary / secondary swell's from-bearing minus the spot's offshore bearing (relOf), or the bearing itself with o.compass
 // (facing unknown: north up, no coast, no window). o.win [relA, relB]: the spot's swell window as a pale arc on the rim, drawn
 // clockwise from relA to relB. o.in / o.in2: inside the window (deep blue) or not (grey). The secondary arrow is thinner.
 export function swellDial(rel, s, o = {}) {
-  const r = s / 2 - 1, d = id('w'), L = r - 4, head = 4.6;
-  const rim = a => [(r - 2.2) * Math.sin(a * Math.PI / 180), -(r - 2.2) * Math.cos(a * Math.PI / 180)];
-  const body = o.compass
-    ? `<circle r="${r}" fill="var(--fill)"/><path d="M0,${-r + 1.5} l-2.2,3.4 h4.4Z" fill="${C.ink}" fill-opacity=".6"/>`
-    : `<defs><clipPath id="${d}c"><circle r="${r}"/></clipPath>
-      <pattern id="${d}h" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="${C.ink}" stroke-opacity=".38" stroke-width="1"/></pattern></defs>
-      <g clip-path="url(#${d}c)"><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="${C.land}"/><rect x="${-s}" y="${-s}" width="${2 * s}" height="${s}" fill="url(#${d}h)"/>
-        <rect x="${-s}" y="0" width="${2 * s}" height="${s}" fill="${C.sea}"/></g>
-      <line x1="${-r}" x2="${r}" y1="0" y2="0" stroke="${C.ink}" stroke-opacity=".55" stroke-width="1.1"/>`;
+  const k = dk(s), r = s / 2 - 1, d = id('w'), L = r - 4 * k, head = 4.6 * k, aw = 3.6 * Math.min(k, 1.7), ar = r - aw / 2 - .6;
+  const rim = a => [ar * Math.sin(a * Math.PI / 180), -ar * Math.cos(a * Math.PI / 180)];
+  const body = o.compass ? `<circle r="${r}" fill="var(--fill)"/>${north(r, k, C.ink, .7)}` : coast(s, r, d, C.ink, C.land, C.sea, .38);
   let arc = '';
   if (!o.compass && o.win) {
     const [a0, a1] = o.win, span = ((a1 - a0) % 360 + 360) % 360, [x0, y0] = rim(a0), [x1, y1] = rim(a0 + span);
-    arc = `<path d="M${x0.toFixed(2)},${y0.toFixed(2)} A${(r - 2.2).toFixed(2)},${(r - 2.2).toFixed(2)} 0 ${span > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}" fill="none" stroke="${C.mid}" stroke-opacity=".6" stroke-width="3.6" stroke-linecap="butt"/>`;
+    arc = `<path d="M${x0.toFixed(2)},${y0.toFixed(2)} A${ar.toFixed(2)},${ar.toFixed(2)} 0 ${span > 180 ? 1 : 0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}" fill="none" stroke="${C.mid}" stroke-opacity=".75" stroke-width="${aw.toFixed(2)}" stroke-linecap="butt"/>`;
   }
   // an arrow FROM the bearing: rotate(rel) puts the tail on the rim at the from-side (as on the wind dial), the head across
-  const one = (a, inside, thin) => (a == null ? '' : `<g transform="rotate(${a.toFixed(1)})" opacity="${thin ? .8 : 1}"><line x1="0" y1="${-L}" x2="0" y2="${L - head}" stroke="${inside ? C.deep : C.ink4}" stroke-width="${thin ? 1.3 : 2.2}" stroke-linecap="round"/>
-        <path d="M0,${L + .5} l${-head * (thin ? .6 : .8)},${-head * (thin ? 1.05 : 1.3)} l${head * (thin ? 1.2 : 1.6)},0Z" fill="${inside ? C.deep : C.ink4}"/></g>`);
+  const sw = thin => +((thin ? 1.3 : 2.2) * Math.min(k, 1.7)).toFixed(2);
+  const one = (a, inside, thin) => (a == null ? '' : `<g transform="rotate(${a.toFixed(1)})" opacity="${thin ? .8 : 1}"><line x1="0" y1="${(-L).toFixed(2)}" x2="0" y2="${(L - head).toFixed(2)}" stroke="${inside ? C.deep : C.ink4}" stroke-width="${sw(thin)}" stroke-linecap="round"/>
+        <path d="M0,${(L + .5).toFixed(2)} l${(-head * (thin ? .6 : .8)).toFixed(2)},${(-head * (thin ? 1.05 : 1.3)).toFixed(2)} l${(head * (thin ? 1.2 : 1.6)).toFixed(2)},0Z" fill="${inside ? C.deep : C.ink4}"/></g>`);
   return `<svg class="dial sdial" width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true">${body}${arc}
-    <circle r="${r - .5}" fill="none" stroke="${C.ink}" stroke-opacity=".22" stroke-width="1"/>${one(o.rel2, o.in2 ?? o.compass, true)}${one(rel, o.in ?? o.compass, false)}</svg>`;
+    <circle r="${r - .5}" fill="none" stroke="${C.ink}" stroke-opacity=".22" stroke-width="${Math.min(k, 1.4).toFixed(2)}"/>${one(o.rel2, o.in2 ?? o.compass, true)}${one(rel, o.in ?? o.compass, false)}</svg>`;
 }
 // one small arrow in a track (down = offshore); onshore gets an open head so the three kinds differ in shape too
 export function arrow(x, y, rel, k, op = 1, sc = 1) {

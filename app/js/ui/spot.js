@@ -116,7 +116,7 @@ function nowCard(v, isToday) {
       <div class="hc">${rated ? `${bodyHigh(h.hb)}${conf}` : 'open ocean · facing unknown, so no break height or rating'}</div></div>
       <div class="hs">${right}</div></div>
     <div class="facts">
-      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 30, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
+      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
       <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
     </div>
     <div class="tline"><span>Tide</span><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
@@ -127,8 +127,8 @@ const SEC_MIN = .3;   // a secondary swell under 0.3 m is left out
 const sec = h => (h.sw2H != null && h.sw2H >= SEC_MIN && h.sw2D != null ? `${h.sw2H.toFixed(1)} m ${h.sw2T == null ? '' : Math.round(h.sw2T) + ' s '}${compass(h.sw2D)}` : '');
 function swDial(v, h) {
   const sp = v.spot, rated = sp.ratable, two = sec(h) ? h.sw2D : null;
-  if (!rated) return swellDial(h.swD, 30, { compass: true, rel2: two });
-  return swellDial(relOf(h.swD, sp.offshore), 30, { win: [relOf(sp.swell[0], sp.offshore), relOf(sp.swell[1], sp.offshore)],
+  if (!rated) return swellDial(h.swD, 62, { compass: true, rel2: two });
+  return swellDial(relOf(h.swD, sp.offshore), 62, { win: [relOf(sp.swell[0], sp.offshore), relOf(sp.swell[1], sp.offshore)],
     in: (h.dominantSwD ?? h.swD) != null && outsideWindow(h.dominantSwD ?? h.swD, sp.swell) === 0, rel2: two == null ? null : relOf(two, sp.offshore), in2: two != null && outsideWindow(two, sp.swell) === 0 });
 }
 // L: water, air, rain and UV at the cursor hour, one slim row of plain numbers; a value the forecast lacks is left out
@@ -140,7 +140,7 @@ function wxStrip(h) {
 // ---------- 16 days: a day list ----------
 function dayRow(r) {
   const on = r.i === ui.day, cls = `row drow press${on ? ' on' : ''}${r.trend ? ' tr' : ''}`, when = `${dayLong(r.date, r.i)}`;
-  const windHtml = (rel, compassMode) => r.wind == null ? '' : `<i></i>${dial(rel, 16, compassMode ? { compass: true } : {})}<span class="kn">${kn(r.wind)} kn</span>`;
+  const windHtml = (rel, compassMode) => r.wind == null ? '' : `<i></i>${dial(rel, 20, compassMode ? { compass: true } : {})}<span class="kn">${kn(r.wind)} kn</span>`;
   if (!r.rated) {   // facing unknown: open-ocean swell and wind only, no score, no break height
     const sw = r.swH == null ? '-' : `${r.trend ? '~' : ''}${r.swH.toFixed(1)} m`;
     return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, swell ${sw}">${dayCol(r.date, r.i)}
@@ -216,7 +216,7 @@ function tableHtml(v0) {
           <div class="c1"><b>${W4[w.id] ?? w.label.slice(0, 4)}</b><span>${hrs(w.from, w.to)}</span></div>
           <div class="c2"><b>${rated ? `${rangeFor(h.hb, i)} m` : '-'}</b><span>${rated ? bodyHigh(h.hb) : 'no estimate'}</span></div>
           <div class="c3${out ? ' dim' : ''}"><b>${h.swH.toFixed(1)} ${Math.round(h.swT)}s</b><span>${compass(h.swD)}${out ? ' · blocked' : ''}</span></div>
-          <div class="c4">${dial(rated ? relOf(h.windD, v0.spot.offshore) : h.windD, 18, { compass: !rated })}<b>${kn(h.wind)}</b></div>
+          <div class="c4">${dial(rated ? relOf(h.windD, v0.spot.offshore) : h.windD, 22, { compass: !rated })}<b>${kn(h.wind)}</b></div>
           <div class="c5">${rated ? `<b>${p.num}</b><span>${wordHtml(p)}</span>` : '<b class="nil">-</b>'}</div></button>`;
       }).join('')}</div>`;
   }).join('');
