@@ -34,7 +34,9 @@ function render() {
   if (!ui.dayPicked && ui.day === 0 && ui.hr == null && nDays(v0) > 1 && !v0.hours.some(h => h.light && h.hr >= Math.floor(nowH()))) ui.day = 1;
   const v = SV(ui.day), sp = v.spot, rated = sp.ratable, isToday = ui.day === 0;
   if (ui.hr == null) ui.hr = isToday ? Math.min(H1, Math.max(H0, Math.floor(nowH()))) : (bestW(v.days[ui.day])?.hr ?? 9);
-  const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || null : null;
+  // the day's best 2-3 h: the session for a built-in spot; a database spot has no session list, so its day best (same rule)
+  const dB = v.days[ui.day], own = dB && dB.best != null ? { score: dB.best, from: dB.bestFrom, to: dB.bestTo, peakHr: dB.bestHr } : null;
+  const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || own : null;
   const sub = [sp.region, [sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot', sp.drive == null ? 'boat' : `${sp.drive} min drive`].map(esc).join(' · ');
   app.innerHTML = `
   <div class="minibar" aria-hidden="true"><a href="${backHref()}" class="mb-back press" data-back tabindex="-1">${ICON.back}</a><span class="nm">${esc(sp.name)}</span><button class="mb-info press" data-facts tabindex="-1" aria-label="Spot facts">${ICON.info}</button></div>
@@ -176,11 +178,11 @@ function factsSheet(v) {
   sheet(s.name, `<dl>
     ${row('Type', esc([s.type, s.dir, s.level].filter(x => x && x !== 'unknown').join(', ') || 'unknown'))}
     ${row('Position', `${s.pin === 'town' ? 'nearest town only' : s.pin === 'approx' ? 'approximate' : 'exact'}${s.db ? '' : ' · sourced'}`)}
-    ${row('Faces', `${compass(s.facing)} ${Math.round(s.facing)}° · ${s.db ? (s.facingConf === 'unknown' ? 'unknown' : s.facingConf + ' conf.') : f('facing')}`)}
-    ${row('Offshore wind from', `${compass(s.offshore)} ${Math.round(s.offshore)}°`)}
+    ${s.db && !s.ratable ? row('Faces', 'unknown') : `${row('Faces', `${compass(s.facing)} ${Math.round(s.facing)}° · ${s.db ? `${s.facingConf} conf., estimate` : f('facing')}`)}
+    ${row('Offshore wind from', `${compass(s.offshore)} ${Math.round(s.offshore)}°${s.db ? ' · from the facing' : ''}`)}
     ${row('Swell window', `${s.swell[0]}-${s.swell[1]}° · ${f('swell')}`)}
     ${row('Best tide', `${esc(s.tide)} · ${f('tide')}`)}
-    ${row('Working size', `${s.size.min}-${s.size.max} m · assumption`)}</dl>
+    ${row('Working size', `${s.size.min}-${s.size.max} m · assumption`)}`}</dl>
     ${src.length ? `<p class="src">Sources: ${src.map(x => `<span class="s1">${x}</span>`).join(' ')}</p>` : ''}
     ${s.db ? `<p class="sm">${s.ratable ? 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.' : 'From the spot database. Its facing is unknown, so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
     <div class="lg"><span>${arrowSvg(0, 'off')} offshore</span><span>${arrowSvg(90, 'cross')} cross</span><span>${arrowSvg(180, 'on')} onshore</span>
