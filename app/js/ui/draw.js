@@ -153,9 +153,16 @@ export function dayGraph(o) {
         const wc = Math.max(GUT, Math.min(w - tw, (xw0 + xw1) / 2 - tw / 2));
         const ly = spotMode || weak ? y + 12 : base - 8, cands = weak ? [wc, xw1 + 5, xw0 - 5 - tw] : [xw1 + 5, xw0 - 5 - tw, Math.max(GUT, xw0)];
         let lx = cands.find(x => x >= GUT && x + tw <= w && !(xc != null && xc > x - 6 && xc < x + tw + 6) && free(x, x + tw, ly - 10, ly + 1));
-        const clearOfCursor = x => x >= GUT && x + tw <= w && !(xc != null && xc > x - 6 && xc < x + tw + 6);
-        if (lx == null) lx = cands.find(clearOfCursor) ?? [GUT, w - tw].find(clearOfCursor) ?? Math.max(GUT, Math.min(w - tw, xw1 + 5));
-        T.push(`<text x="${lx}" y="${ly}" class="${weak ? 'tn' : 'bl'}">${esc(t)}</text>`); put(lx, lx + tw, ly - 10, ly + 1);
+        const clear = (x, ww) => x >= GUT && x + ww <= w && !(xc != null && xc > x - 6 && xc < x + ww + 6);
+        let tt = t, ww = tw;
+        if (lx == null) lx = cands.find(x => clear(x, tw));
+        if (lx == null) {   // the cursor is in the way: the hours alone ("06-08"), at the window
+          tt = t.replace(/^Best( hours)? /, ''); ww = textW(tt, 11, 700);
+          const c = Math.max(GUT, Math.min(w - ww, (xw0 + xw1) / 2 - ww / 2));
+          lx = [c, xw1 + 5, xw0 - 5 - ww].find(x => clear(x, ww));
+          if (lx == null) { tt = t; ww = tw; lx = Math.max(GUT, Math.min(w - tw, xw1 + 5)); }
+        }
+        T.push(`<text x="${lx}" y="${ly}" class="${weak ? 'tn' : 'bl'} halo">${esc(tt)}</text>`); put(lx, lx + ww, ly - 10, ly + 1);
       }
     }
     y = base + 14;
