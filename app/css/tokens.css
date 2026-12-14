@@ -24,7 +24,7 @@
   --on-band: #FFFFFF;
   --on-band2: rgba(255, 255, 255, .92);   /* secondary text in the band: 4.8:1 on --band-mid */
   --on-band-word: #E2F6FF;   /* the rating word under the band score */
-  --band-glass: rgba(255, 255, 255, .16); /* search field, nav buttons, banner in the band */
+  --band-glass: rgba(255, 255, 255, .2); /* search field, nav buttons, banner in the band */
   --band-glass-line: rgba(255, 255, 255, .3);
   --band-glass-strong: rgba(255, 255, 255, .92);
   --band-banner: rgba(14, 23, 48, .24);
@@ -46,27 +46,27 @@
   --r0: #E3E8F1; --r1: #C9D0DC; --r2: #8FB0EE; --r3: #1E5BE0; --r4: #0F3FB8;
 
   /* ---- glass ---- */
-  /* Apple-style glass (V16 J). Two strengths on ?glass=1|2 (default 1, remembered on the phone; html[data-glass]).
+  /* Apple-style glass (V16 J; the owner picked the stronger of two trial strengths, close to iOS Liquid Glass).
      A glass card: translucent fill, a frosted top sheen (it also keeps text contrast where the card overlaps the band),
      blur + saturate, a bright top rim and a faint inner border, a soft layered shadow. Below the band two large pale
      light fields give the glass something to refract; the page stays near white. */
-  --glass-bg: rgba(255, 255, 255, .6);
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .62) 0, rgba(255, 255, 255, .3) 64px, rgba(255, 255, 255, 0) 150px);
+  --glass-bg: rgba(255, 255, 255, .44);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .78) 0, rgba(255, 255, 255, .4) 64px, rgba(255, 255, 255, .05) 170px);
   --glass-solid: rgba(255, 255, 255, .96);      /* where backdrop-filter is unsupported */
-  --glass-filter: blur(26px) saturate(180%);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .55);
+  --glass-filter: blur(34px) saturate(210%);
+  --glass-rim: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .78), inset 0 -1px 0 rgba(255, 255, 255, .45);
   --glass-shadow: var(--glass-rim), 0 0 0 .5px rgba(14, 23, 48, .06), 0 1px 2px rgba(15, 40, 110, .05), 0 8px 22px rgba(15, 40, 110, .07), 0 22px 48px rgba(15, 40, 110, .05);
-  --ctl-bg: rgba(255, 255, 255, .5);            /* segmented controls as glass */
-  --ctl-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 .5px rgba(14, 23, 48, .08), 0 4px 14px rgba(15, 40, 110, .07);
-  --band-ctl-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 1px var(--band-glass-line), 0 6px 16px rgba(8, 30, 90, .14);
-  --page-overlap: 60px;      /* how far the first card sits up into the band (was 48) */
-  --field-a: rgba(60, 178, 234, .13);   /* the two pale light fields under the glass */
-  --field-b: rgba(30, 91, 224, .075);
-  --sheet-bg: rgba(255, 255, 255, .86);
-  --sheet-filter: blur(30px) saturate(160%);
+  --ctl-bg: rgba(255, 255, 255, .42);            /* segmented controls as glass */
+  --ctl-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(14, 23, 48, .08), 0 6px 18px rgba(15, 40, 110, .09);
+  --band-ctl-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .38), inset 0 -1px 0 rgba(255, 255, 255, .18), 0 8px 20px rgba(8, 30, 90, .16);
+  --page-overlap: 100px;     /* how far the first card sits up into the band */
+  --field-a: rgba(60, 178, 234, .16);   /* the two pale light fields under the glass */
+  --field-b: rgba(30, 91, 224, .09);
+  --sheet-bg: rgba(255, 255, 255, .74);
+  --sheet-filter: blur(40px) saturate(200%);
   --sheet-shadow: 0 -10px 40px rgba(14, 23, 48, .18);
   --scrim: rgba(14, 23, 48, .32);
-  --bar-bg: rgba(255, 255, 255, .72);           /* the scrolled title bar */
+  --bar-bg: rgba(255, 255, 255, .58);           /* the scrolled title bar */
   --bar-shadow: 0 .5px 0 rgba(14, 23, 48, .12);
   --hair: rgba(14, 23, 48, .07);
   --hair2: rgba(14, 23, 48, .12);
@@ -101,21 +101,3 @@
 }
 @media (max-width: 374px) { :root { --page-x: 16px; } }
 
-/* glass 2: stronger, closer to iOS Liquid Glass. More translucency and blur, a clearer rim (top and bottom), the first card
-   deeper in the band, the floating controls as glass capsules. */
-:root[data-glass="2"] {
-  --glass-bg: rgba(255, 255, 255, .44);
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .78) 0, rgba(255, 255, 255, .4) 64px, rgba(255, 255, 255, .05) 170px);
-  --glass-filter: blur(34px) saturate(210%);
-  --glass-rim: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .78), inset 0 -1px 0 rgba(255, 255, 255, .45);
-  --ctl-bg: rgba(255, 255, 255, .42);
-  --ctl-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(14, 23, 48, .08), 0 6px 18px rgba(15, 40, 110, .09);
-  --band-glass: rgba(255, 255, 255, .2);
-  --band-ctl-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .38), inset 0 -1px 0 rgba(255, 255, 255, .18), 0 8px 20px rgba(8, 30, 90, .16);
-  --sheet-bg: rgba(255, 255, 255, .74);
-  --sheet-filter: blur(40px) saturate(200%);
-  --bar-bg: rgba(255, 255, 255, .58);
-  --page-overlap: 100px;
-  --field-a: rgba(60, 178, 234, .16);
-  --field-b: rgba(30, 91, 224, .09);
-}

@@ -2,7 +2,7 @@
 // Routes: #/ board (?day=&win=&q=&s=1 search open) · #/spot/<id> (?day=&hr=&view=table) · #/long (?spot=). Old routes (#/pulses,
 // #/settings, #/add, #/how) land on the board or 16 days: add-spot is gone (owner decision), settings/how have no screen.
 // Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts|base, ?base=<id>,
-// ?scroll=N, ?shot=1. ?glass=1|2 (glass strength, remembered on the phone) is read by an inline script in index.html.
+// ?scroll=N, ?shot=1.
 import * as S from './store.js';
 import { watchUpdates } from './update.js';
 import { loadSpotDb } from './spotdb.js';
@@ -13,6 +13,7 @@ import { closeSheet, ageText } from './ui/kit.js';
 
 const app = document.getElementById('app');
 const flags = new URLSearchParams(location.search);
+try { localStorage.removeItem('surfcast.glass'); } catch { /* the glass trial's remembered choice (?glass=1|2) is gone: one look for all */ }
 if (flags.get('base')) S.prefs.base = flags.get('base');   // ?base=canggu: screenshots only, not saved
 const html = document.documentElement;
 if (flags.get('shot')) html.dataset.shot = '1';

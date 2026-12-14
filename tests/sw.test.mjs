@@ -38,3 +38,11 @@ test('update path: network-first shell, fresh precache, the footer build equals 
   assert.equal(reloadOk({ hadController: true, now, sheetOpen: true }), false, 'not under an open sheet');
   assert.equal(reloadOk({ hadController: true, now, dragging: true }), false, 'not mid-drag');
 });
+
+test('one glass look: no ?glass flag left; Safari edges follow the scroll state', () => {
+  const css = readFileSync(join(APP, 'css/app.css'), 'utf8') + readFileSync(join(APP, 'css/tokens.css'), 'utf8');
+  assert.ok(!/data-glass/.test(css), 'no glass variant rules');
+  assert.ok(!/glass/.test(readFileSync(join(APP, 'index.html'), 'utf8')), 'no glass script in index.html');
+  assert.match(readFileSync(join(APP, 'js/app.js'), 'utf8'), /removeItem\('surfcast\.glass'\)/, 'a remembered choice is dropped');
+  assert.match(css, /body\.scrolled \{ background: var\(--bg\); \}/, 'scrolled: Safari paints the page colour above the title bar and below the page');
+});
