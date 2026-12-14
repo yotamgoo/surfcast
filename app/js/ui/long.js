@@ -32,7 +32,7 @@ const infoHtml = seam => `
   <p><b>Bars</b>: the open-ocean swell as the day's maximum, with its period in seconds. Hatched bars are the trend days.</p>
   <p><b>Pulse bands</b> run from arrival to fade, in the shade of the best spot the pulse lights. The ringed dot is the peak. Pulses: rise of 1.5× or more and a peak of 0.9 m or more; none are counted at the model seam.</p>
   <p><b>Grid</b>: each spot's best rating per day, lighter to deeper blue for Skip, Weak, Surfable, Fun, Firing. Days 1-3 are full cells, days 4-10 shorter (lower confidence), days 11-16 outlined (trend, rates high).</p>
-  <p>Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP GFS-Wave only; wind from the 16-day forecast.
+  <p>Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP <span class="nw">GFS-Wave</span> only; wind from the 16-day forecast.
   Past day 10 we show a daily trend: wider height range (-40% / +40%), arrival day not hour, tide not scored. <b>${TREND_BIAS}</b></p>`;
 
 const clampX = (x, half, lo, hi) => Math.max(lo + half, Math.min(hi - half, x));
@@ -47,7 +47,7 @@ function regionHtml(r, dates, daySum) {
   const bars = daily.map((h, i) => {
     if (!h) return '';
     const x = i * CW + 2, w = CW - 4;
-    const lbl = (i % 2 === 0 || i === N - 1) && w + 4 >= textW(`${Math.round(h.swT)}s`, 9.5, 650) ? `<text x="${x + w / 2}" y="${y(h.swH) - 4}" text-anchor="middle" class="od">${Math.round(h.swT)}s</text>` : '';
+    const lbl = i % 2 === 0 && w + 4 >= textW(`${Math.round(h.swT)}s`, 9.5, 650) ? `<text x="${x + w / 2}" y="${y(h.swH) - 4}" text-anchor="middle" class="od">${Math.round(h.swT)}s</text>` : '';
     return tier(i) === 'trend'
       ? `<rect x="${x + .5}" y="${y(h.swH)}" width="${w - 1}" height="${CH - y(h.swH) - .5}" rx="2" fill="url(#${pid})" stroke="var(--c-mid)" stroke-opacity=".55"/>${lbl}`
       : `<rect x="${x}" y="${y(h.swH)}" width="${w}" height="${CH - y(h.swH)}" rx="2" fill="var(--c-mid)" fill-opacity=".32"/>${lbl}`;

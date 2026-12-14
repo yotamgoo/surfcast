@@ -18,9 +18,8 @@
   --band-top: #1550C6;
   --band-mid: #1D66D5;       /* white text on this: 5.3:1 */
   --band-low: #3CB2EA;
-  --band-shine: rgba(184, 240, 255, .2);
-  --band-bg: radial-gradient(60% 45% at 90% 0%, var(--band-shine), transparent 75%),
-             linear-gradient(180deg, var(--band-top) 0, var(--band-mid) calc(100% - 70px), var(--band-low) 100%);
+  /* no top shine: the band's top edge must equal --band-top, the colour Safari paints behind its status bar (no seam) */
+  --band-bg: linear-gradient(180deg, var(--band-top) 0, var(--band-mid) calc(100% - 70px), var(--band-low) 100%);
   --band-edge-h: 34px;       /* height of the wave edge drawn over the band's bottom */
   --on-band: #FFFFFF;
   --on-band2: rgba(255, 255, 255, .92);   /* secondary text in the band: 4.8:1 on --band-mid */

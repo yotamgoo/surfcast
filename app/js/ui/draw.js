@@ -146,7 +146,9 @@ export function dayGraph(o) {
       const inside = !spotMode && !weak && fx1 - fx0 >= tw + 8;
       if (inside) { T.push(`<text x="${(fx0 + fx1) / 2}" y="${base - 8}" text-anchor="middle" class="wl">${esc(t)}</text>`); }
       else {
-        const ly = spotMode ? y + 12 : base - 8, cands = [xw1 + 5, xw0 - 5 - tw, Math.max(GUT, xw0)];
+        // weak day (board): no fill, so the grey label sits centred over the window at the top, where a low curve never reaches
+        const wc = Math.max(GUT, Math.min(w - tw, (xw0 + xw1) / 2 - tw / 2));
+        const ly = spotMode || weak ? y + 12 : base - 8, cands = weak && !spotMode ? [wc, xw1 + 5, xw0 - 5 - tw] : [xw1 + 5, xw0 - 5 - tw, Math.max(GUT, xw0)];
         let lx = cands.find(x => x >= GUT && x + tw <= w && !(xc != null && xc > x - 6 && xc < x + tw + 6) && free(x, x + tw, ly - 10, ly + 1));
         if (lx == null) lx = Math.max(GUT, Math.min(w - tw, xw1 + 5));
         T.push(`<text x="${lx}" y="${ly}" class="${weak ? 'tn' : 'bl'}">${esc(t)}</text>`); put(lx, lx + tw, ly - 10, ly + 1);
@@ -162,7 +164,7 @@ export function dayGraph(o) {
     const vals = hours.map(h => rg(h)?.[1]).filter(v => v != null);
     const H = spotMode ? 58 : 46, ymax = Math.max(1.2, Math.ceil(Math.max(1, ...vals) * 1.15 * 4) / 4);
     const hy = m => y + H - m / ymax * (H - 6);
-    let s = `<text x="0" y="${y + 12}" class="tl">${rated ? (spotMode ? 'Surf' : 'Waves') : 'Swell'}</text><text x="0" y="${y + 25}" class="tu">${rated ? (spotMode ? 'm, est.' : 'm') : 'm, ocean'}</text>`;
+    let s = `<text x="0" y="${y + 12}" class="tl">${rated ? (spotMode ? 'Surf' : 'Waves') : 'Swell'}</text><text x="0" y="${y + 25}" class="tu">${rated && spotMode ? 'm, est.' : 'm'}</text>`;
     put(0, 44, y + 2, y + 27);
     if (spotMode) {
       [1, 2, 3].filter(m => m < ymax).forEach(m => {

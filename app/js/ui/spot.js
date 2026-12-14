@@ -122,7 +122,7 @@ function outlookCard(v0, rated) {
       <span><svg width="18" height="12" aria-hidden="true"><path d="M0,9 C6,3 12,4 18,2 V11 C12,12 6,12 0,12Z" fill="var(--c-mid)" fill-opacity=".25"/><path d="M0,9 C6,3 12,4 18,2" fill="none" stroke="var(--c-deep)" stroke-width="1.4"/></svg>best height, m</span></div>` : '<div class="olg"><span>No rating: facing unknown</span></div>';
   return `<section class="card out"><div class="oh"><b>${days.length} days</b><a class="press" href="#/long?spot=${ui.id}">Long range${ICON.chev}</a></div>${lg}
     ${outlook({ w, days, sel: ui.day, trendFrom: TREND_FROM, rated })}
-    ${days.length > TREND_FROM ? '<p class="note">Days 11-16 are trend: tide is not scored and GFS-Wave periods run long, so they rate high. Read them as swell or no swell.</p>' : ''}</section>`;
+    ${days.length > TREND_FROM ? `<p class="note">Days 11-${days.length} are trend: tide is not scored and <span class="nw">GFS-Wave</span> periods run long, so they rate high. Read them as swell or no swell.</p>` : ''}</section>`;
 }
 
 // ---------- graph ----------

@@ -66,17 +66,17 @@ export function approxTags(sp) {
 
 // ---------- sheet texts ----------
 const sheetW = () => Math.min(480, vw()) - 16 - 40;
-export const TREND_BIAS = 'Trend days rate high: tide is not scored and GFS-Wave periods run long. Read them as swell or no swell.';
+export const TREND_BIAS = 'Trend days rate high: tide is not scored and <span class="nw">GFS-Wave</span> periods run long. Read them as swell or no swell.';
 export function ratingHtml(mark) {
   return `<p>Our score, 0${RANGE_SEP}10 = spot class × size × wind × tide.</p>
     ${scale([[2.5, 'var(--r0)'], [4, 'var(--r1)'], [6, 'var(--r2)'], [7.5, 'var(--r3)'], [10, 'var(--r4)']], RATING.map(r => r.word), mark, sheetW())}
     <p>Firing needs the ideal size, about 2% of daylight hours. A score held back only by size stops at 7.4 and shows Fun*.</p>
-    <p>Days 11${RANGE_SEP}16 are GFS-Wave trend: tide is not scored, so they rate high.</p>`;
+    <p>Days 11${RANGE_SEP}16 are <span class="nw">GFS-Wave</span> trend: tide is not scored, so they rate high.</p>`;
 }
 export function estimateHtml(hb, trend = false, nowLabel = 'Now') {
   const r = hb == null ? null : range(hb, trend);
   return `<p>Open-ocean swell (Open-Meteo), times this spot's share of the swell window, times a period factor.</p>
-    <p>Shown as a range around the estimate: -20% to +15%. Days 11${RANGE_SEP}16: -40% to +40%, marked ~.</p>
+    <p>Shown as a range around the estimate: <span class="nw">-20% to +15%</span>. Days 11${RANGE_SEP}16: <span class="nw">-40% to +40%</span>, marked ~.</p>
     <div class="sk2">Body scale, m</div>
     ${scale([[0.5, '#E3E8F1'], [0.8, '#C9D5EC'], [1.2, '#A9C0EC'], [1.8, '#7FA2EA'], [2.5, '#4D7FE6'], [3.2, 'var(--c-deep)']], BODY.map(b => (b[1] === 'overhead' ? 'over' : b[1])), hb, sheetW())}
     ${r ? `<p class="sm">${esc(nowLabel)} ${trend ? '~' : ''}${r[0].toFixed(1)}${RANGE_SEP}${r[1].toFixed(1)} m, ${BODY.find(([t]) => hb < t)[1]} high.</p>` : ''}`;
