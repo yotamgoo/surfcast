@@ -1,6 +1,7 @@
 // One place that turns raw fetches into everything a screen needs. UI-agnostic: any visual direction reads `state`.
 import { allSpots } from './spots.js';
 import { fetchAll, readCache, model, spotKey, MAX_AGE_MS } from './data.js';
+import { dbRecord, dbSpot } from './spotdb.js';
 import { fetchEnsemble, readEnsemble, cacheEnsemble, confidence } from './ensemble.js';
 import { findSessions, daySentence, swellPulses, explain, tideWord } from './sessions.js';
 import { readLogs, calibration } from './log.js';
@@ -13,7 +14,7 @@ export const prefs = Object.assign({ units: 'm', theme: 'auto', base: 'kuta-lomb
   (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
 export const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} };
 
-export const state = { data: null, ens: null, entries: [], sessions: [], pulses: [], days: [], loading: false, error: null };
+export const state = { data: null, ens: null, entries: [], sessions: [], pulses: [], days: [], loading: false, error: null, extra: {} };
 const listeners = new Set();
 export const subscribe = fn => (listeners.add(fn), () => listeners.delete(fn));
 const emit = () => listeners.forEach(fn => fn(state));
@@ -159,7 +160,7 @@ function tideExtrema(all, dayHours) {
 // Everything for one spot screen. dayIndex defaults to the day of the `next` window.
 // opts.span: how many forecast days `days` covers (default 7; the V10 UI asks for 16).
 export function spotView(spotId, dayIndex, { span = 7 } = {}) {
-  const e = state.entries.find(x => x.spot.id === spotId);
+  const e = entryOf(spotId);
   if (!e) return null;
   const { spot, m, cal } = e, ds = dates();
   const nowHour = localNowIso().slice(0, 13) + ':00';
@@ -175,13 +176,15 @@ export function spotView(spotId, dayIndex, { span = 7 } = {}) {
     lat: spot.lat, lon: spot.lon, facing: spot.facing, offshore: offshoreDir(spot), guideWind: spot.offshore,
     swell: spot.swell, tide: spot.tide, tideNote: spot.tideNote ?? null, quality: spot.quality ?? 1, size: spot.size,
     conf: spot.conf || {}, sources: spot.sources || [], notes: spot.notes || '', user: !!spot.user, drive: fresh(e),
+    db: !!spot.db, approx: !!spot.approx, ratable: spot.ratable !== false, facingConf: spot.facingConf || null, pin: spot.pin || 'exact',
   };
   return {
     spot: facts, cal, next,
     days: ds.slice(0, span).map(dt => {
       const d = m.days.find(x => x.date === dt);
-      const ws = d ? d.windows.map(w => ({ id: w.id, label: w.label, from: w.from, to: w.to, score: w.score, hr: w.best ? w.best.hr : null })) : [];
-      return { date: dt, best: ws.reduce((a, w) => (w.score != null && (a == null || w.score > a) ? w.score : a), null), windows: ws };
+      const ws = d ? d.windows.map(w => ({ id: w.id, label: w.label, from: w.from, to: w.to, score: w.score, hr: w.best ? w.best.hr : null, size: w.best ? w.best.r.size : null, hb: w.best ? r1(w.best.r.hb) : null })) : [];
+      const bw = ws.reduce((a, w) => (w.score != null && (!a || w.score > a.score) ? w : a), null);
+      return { date: dt, best: bw ? bw.score : null, bestSize: bw ? bw.size : null, bestHr: bw ? bw.hr : null, bestHb: bw ? bw.hb : null, windows: ws };
     }),
     date: day ? day.date : null,
     hours: day ? day.hours.map(hourView) : [],
@@ -243,4 +246,27 @@ export function dataStatus() {
   const a = dataAge();
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   return { kind: a.kind, minutes: a.min, loading: state.loading, error: offline ? 'offline' : state.error };
+}
+
+// ---------- searched database spots (not one of the built-in spots): one spot, fetched on demand, cached on its own ----------
+const entryOf = id => state.entries.find(x => x.spot.id === id) || state.extra[id] || null;
+export const hasEntry = id => !!entryOf(id);
+const dbKey = id => `surfcast.dbspot.v1.${id}`;
+function makeExtra(spot, data) {
+  const s = { ...spot, area: spot.region, calib: 1 };
+  return { spot: s, m: model(s, data.bySpot[spot.id]), cal: { factor: 1, n: 0 }, drive: driveMin(base(), s) };
+}
+// rid = the DB record id. -> the entry, or null (unknown id / no data and offline). Emits when done.
+export async function loadDbSpot(rid, { force = false } = {}) {
+  const rec = dbRecord(rid);
+  if (!rec || rec.seed) return null;
+  const spot = dbSpot(rec), key = dbKey(spot.id);
+  let data = readCache(key);
+  const fresh = data && data.bySpot?.[spot.id] && Date.now() - data.fetched < MAX_AGE_MS;
+  if (data?.bySpot?.[spot.id]) { state.extra[spot.id] = makeExtra(spot, data); emit(); }
+  if ((fresh && !force) || (typeof navigator !== 'undefined' && !navigator.onLine && data)) return state.extra[spot.id] || null;
+  try { data = await fetchAll([spot], { cacheKey: key }); state.extra[spot.id] = makeExtra(spot, data); }
+  catch { if (!state.extra[spot.id]) state.extra[spot.id] = null; }
+  emit();
+  return state.extra[spot.id] || null;
 }

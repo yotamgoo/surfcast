@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildDb, searchSpots, setDb, dbSpot, facingOf, pinOf, ratable, norm } from '../app/js/spotdb.js';
+import { SEED } from '../app/js/spots.js';
+
+const R = (o) => ({ id: 'x_' + o.name, alt_names: [], island: 'Lombok', type: 'reef', facing: 200, facing_confidence: 'medium', pin_precision: 'approx', sources: [], ...o });
+const desert = SEED.find(s => s.id === 'desert-point');
+
+test('norm: accents, punctuation, case', () => assert.equal(norm('Don-Don (Gerupuk)'), 'don don gerupuk'));
+
+test('a DB record of a seed spot collapses into the seed; its names become alt names', () => {
+  const db = buildDb([R({ name: 'Desert Point', alt_names: ['Bangko Bangko'], lat: desert.lat, lon: desert.lon })]);
+  assert.equal(db.length, SEED.length);
+  const d = db.find(r => r.id === 'desert-point');
+  assert.ok(d.seed && d.alt_names.includes('Bangko Bangko'));
+});
+
+test('near pin + shared name word collapses; far pin with a different name does not', () => {
+  const near = R({ name: 'Desert reef Bangko', lat: desert.lat + 0.003, lon: desert.lon, alt_names: ['Desert'] });
+  assert.equal(buildDb([near]).length, SEED.length);
+  const other = R({ name: 'Tanjung Desert', lat: -8.2, lon: 116.9 });
+  assert.equal(buildDb([other]).length, SEED.length + 1);
+});
+
+test('search: prefix before substring, alt names searchable, grouped by island, seed first on ties', () => {
+  setDb([R({ name: 'Desert Point', alt_names: ['Bangko Bangko'], lat: desert.lat, lon: desert.lon }), R({ name: 'Mawun', lat: -8.92, lon: 116.2 }), R({ name: 'Bangko Bangko Right', lat: -8.0, lon: 115.0, island: 'Bali' })]);
+  const r = searchSpots('bangko');
+  assert.ok(r.total >= 2);
+  const flat = r.groups.flatMap(g => g.hits);
+  assert.equal(flat[0].rank, 0);
+  assert.ok(flat.some(h => h.rec.id === 'desert-point' && h.alt));
+  assert.deepEqual(searchSpots('').groups, []);
+  assert.equal(searchSpots('zzzz').total, 0);
+});
+
+test('facing / pin rules: low or missing facing = unknown, no rating; seed always ratable', () => {
+  assert.equal(facingOf(R({ name: 'a', facing_confidence: 'low' })), 'unknown');
+  assert.equal(facingOf(R({ name: 'a', facing: null })), 'unknown');
+  assert.equal(facingOf(R({ name: 'a', facing_confidence: 'high' })), 'high');
+  assert.ok(!ratable(R({ name: 'a', facing_confidence: 'low' })));
+  assert.ok(ratable({ seed: true }));
+  assert.equal(pinOf(R({ name: 'a', pin_precision: 'town' })), 'town');
+  assert.equal(pinOf(R({ name: 'a', pin_precision: 'precise' })), 'exact');
+});
+
+test('real-world merge rules: neighbour waves listed as alt names are not copied onto another seed', () => {
+  const db = buildDb([R({ name: 'Gerupuk Inside', alt_names: ['Don Don', 'Grupuk'], lat: -8.92, lon: 116.35 })]);
+  const gi = db.find(r => r.id === 'gerupuk-inside');
+  assert.ok(gi.alt_names.includes('Grupuk') && !gi.alt_names.includes('Don Don'));
+});
+
+test('dbSpot: derived scoring spot, stable id, marked approximate', () => {
+  const s = dbSpot(R({ name: 'Mawun', lat: -8.92, lon: 116.2, facing: 180 }));
+  assert.equal(s.id, 'db-x_Mawun');
+  assert.ok(s.approx && s.ratable && s.db);
+  assert.deepEqual(s.swell, [135, 225]);
+  assert.equal(s.offshore, 0);
+});

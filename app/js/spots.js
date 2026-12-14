@@ -701,7 +701,9 @@ export const SEED = [
 const USER_KEY = 'surfcast.userSpots.v1';
 export const userSpots = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)) || []; } catch { return []; } };
 export const saveUserSpots = list => localStorage.setItem(USER_KEY, JSON.stringify(list));
-export const allSpots = () => [...SEED, ...userSpots()];
+// V10: users can no longer add spots (owner decision). Spots saved by the old add-spot form stay in localStorage untouched
+// but are not loaded. Searched database spots are fetched one at a time on demand (store.js loadDbSpot).
+export const allSpots = () => [...SEED];
 
 // Build a user spot from coordinates + facing; the rest is derived and labelled as assumption.
 export function makeSpot({ name, lat, lon, facing, tide = 'all', offshore, swellHalf = 45 }) {

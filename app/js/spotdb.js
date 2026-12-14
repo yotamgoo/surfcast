@@ -1,0 +1,95 @@
+// Spot database for search. Reads data/spot-db.json in the T9 export shape when present:
+//   { note, spots: [{ id, name, alt_names[], island, lat, lon, type, dir, facing, facing_confidence: high|medium|low,
+//                     facing_is_estimate, pin_precision: precise|approx|town, sources[] }] }   (a bare array is accepted too)
+// and falls back to the built-in seed spots. Records that are the same wave as a seed spot (same normalised name or alt name,
+// or a pin within 1.5 km with a shared name word) collapse into the seed spot: the curated record wins, the DB adds alt names.
+// Pure logic (no DOM). The fetch is in loadSpotDb(); everything else is tested in tests/spotdb.test.mjs.
+import { SEED, makeSpot } from './spots.js';
+import { km } from './travel.js';
+
+export const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const words = s => new Set(norm(s).split(' ').filter(w => w.length > 2 && !['the', 'pantai', 'beach', 'point', 'reef', 'left', 'right', 'inside', 'outside'].includes(w)));
+
+// How sure the record's spot geometry is. 'unknown' facing = low confidence: no rating is shown for it (see ratable()).
+export const facingOf = r => (r.seed ? 'sourced' : r.facing == null ? 'unknown' : r.facing_confidence === 'low' ? 'unknown' : r.facing_confidence || 'unknown');
+export const pinOf = r => (r.seed ? 'exact' : r.pin_precision === 'precise' ? 'exact' : r.pin_precision === 'town' ? 'town' : 'approx');
+// A DB-only spot gets a score only when its facing is medium/high confidence; even then it is marked approximate in the UI.
+export const ratable = r => r.seed || facingOf(r) !== 'unknown';
+
+const fromSeed = s => ({ id: s.id, seedId: s.id, seed: true, name: s.name, alt_names: s.alt_names || [], lat: s.lat, lon: s.lon,
+  type: s.type, dir: s.dir, facing: s.facing, island: s.region, sources: s.sources || [] });
+
+// How strongly a DB record is the same wave as a seed spot: 3 = its name is the seed's name/alt name, 2 = one of its alt names is,
+// 1 = pin within 1.5 km and a shared name word, 0 = different spot.
+export function matchScore(seed, rec) {
+  const sk = [seed.name, ...(seed.alt_names || [])].map(norm);
+  if (sk.includes(norm(rec.name))) return 3;
+  if ((rec.alt_names || []).some(a => sk.includes(norm(a)))) return 2;
+  if (km(seed, rec) > 1.5) return 0;
+  const sw = new Set(sk.flatMap(k => [...words(k)]));
+  return [rec.name, ...(rec.alt_names || [])].some(k => [...words(k)].some(w => sw.has(w))) ? 1 : 0;
+}
+export const sameSpot = (seed, rec) => matchScore(seed, rec) > 0;
+
+// -> merged list: every seed spot (with DB alt names added) + every DB record that is not a seed spot.
+// Best match wins (score, then distance). An alt name that is another seed spot's name is not copied (DB records sometimes
+// list neighbouring waves as alt names; "Don Don" must not find Gerupuk Inside).
+export function buildDb(recs, seeds = SEED) {
+  const list = seeds.map(fromSeed);
+  const seedKeys = list.map(x => new Set([x.name, ...x.alt_names].map(norm)));
+  for (const r of recs || []) {
+    if (!r || !r.name || r.lat == null || r.lon == null) continue;
+    let hit = -1, best = 0, bd = Infinity;
+    list.forEach((x, i) => { if (!x.seed) return; const sc = matchScore(x, r), d = km(x, r); if (sc > best || (sc && sc === best && d < bd)) { hit = i; best = sc; bd = d; } });
+    if (hit >= 0) {
+      const h = list[hit], other = k => seedKeys.some((ks, j) => j !== hit && [...ks].some(x => x === k || x.startsWith(k + ' ')));
+      h.alt_names = [...new Set([...h.alt_names, r.name, ...(r.alt_names || [])].filter(n => norm(n) !== norm(h.name) && !other(norm(n))))];
+      h.dbId = h.dbId || r.id; continue;
+    }
+    list.push({ ...r, seed: false, seedId: null });
+  }
+  return list.map(r => ({ ...r, _keys: [r.name, ...(r.alt_names || [])].map(norm), group: r.island || r.region || 'Other' }));
+}
+
+let DB = null, SOURCE = 'seed';
+export const dbSource = () => SOURCE;          // 'db' when data/spot-db.json was read, else 'seed'
+export const dbList = () => DB || (DB = buildDb([]));
+export const dbRecord = id => dbList().find(r => r.id === id) || null;
+export function setDb(recs) { DB = buildDb(recs); SOURCE = recs && recs.length ? 'db' : 'seed'; return DB; }
+export async function loadSpotDb(url = 'data/spot-db.json') {
+  let recs = null;
+  try {
+    const r = await fetch(url, { cache: 'no-cache' });
+    // offline, the service worker answers a missing file with index.html: anything that is not JSON falls back to the seed spots
+    if (r.ok && (r.headers.get('content-type') || '').includes('json')) { const j = await r.json(); recs = Array.isArray(j) ? j : j.spots; }
+  } catch { /* no file, offline, bad JSON: built-in spots */ }
+  return setDb(Array.isArray(recs) ? recs : null);
+}
+
+// -> { groups: [{ group, hits: [{ rec, alt, rank }] }], total }. Word-prefix hits rank above substring hits.
+export function searchSpots(q, { limit = 60, list = dbList() } = {}) {
+  const nq = norm(q);
+  if (!nq) return { groups: [], total: 0 };
+  const hits = [];
+  for (const rec of list) {
+    let best = null;
+    rec._keys.forEach((k, i) => {
+      const rank = k.startsWith(nq) ? 0 : (' ' + k).includes(' ' + nq) ? 1 : k.includes(nq) ? 2 : null;
+      if (rank != null && (!best || rank < best.rank)) best = { rank, alt: i ? rec.alt_names[i - 1] : null };
+    });
+    if (best) hits.push({ rec, ...best });
+  }
+  hits.sort((a, b) => a.rank - b.rank || (b.rec.seed - a.rec.seed) || a.rec.name.localeCompare(b.rec.name));
+  const by = new Map();
+  for (const h of hits.slice(0, limit)) { if (!by.has(h.rec.group)) by.set(h.rec.group, []); by.get(h.rec.group).push(h); }
+  return { groups: [...by].map(([group, hs]) => ({ group, hits: hs })), total: hits.length };
+}
+
+// A DB-only record as a scoring spot. Swell window, offshore wind and working size are derived from the facing (stated assumptions,
+// same rules the removed add-spot form used); `approx` tells the UI to mark everything about it as approximate.
+export function dbSpot(rec) {
+  const s = makeSpot({ name: rec.name, lat: rec.lat, lon: rec.lon, facing: rec.facing ?? 0 });
+  return { ...s, id: 'db-' + rec.id, region: rec.island || 'Other', type: rec.type || 'unknown', dir: rec.dir || '', user: false, db: true,
+    approx: true, facingConf: facingOf(rec), pin: pinOf(rec), ratable: ratable(rec), sources: rec.sources || [],
+    conf: { coords: pinOf(rec) === 'exact' ? 's' : 'a', facing: 'a', swell: 'a', offshore: 'a', tide: 'a' } };
+}

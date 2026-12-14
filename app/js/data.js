@@ -44,11 +44,12 @@ async function getJSON(url) {
   return r.json();
 }
 
-export function readCache() {
-  try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
+export function readCache(key = CACHE_KEY) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 }
 
-export async function fetchAll(spots) {
+// opts.cacheKey: where to cache (default the main key; one searched DB spot uses its own key so it never evicts the board's data).
+export async function fetchAll(spots, { cacheKey = CACHE_KEY } = {}) {
   const c = coords(spots);
   const [marine, gfs, weather] = await Promise.all([
     getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea' })}`),
@@ -61,7 +62,7 @@ export async function fetchAll(spots) {
   const bySpot = {};
   spots.forEach((s, i) => { const { m, seam } = mergeMarine(M[i], G[i]); bySpot[s.id] = { ...pack(m, W[i]), seam }; });
   const data = { fetched: Date.now(), key: spotKey(spots), bySpot };
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* quota: run without cache */ }
+  try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch { /* quota: run without cache */ }
   return data;
 }
 
