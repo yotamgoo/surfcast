@@ -5,6 +5,7 @@
 // ?scroll=N, ?shot=1.
 import * as S from './store.js';
 import { watchUpdates } from './update.js';
+import { applySky } from './sky.js';
 import { loadSpotDb } from './spotdb.js';
 import { board } from './ui/board.js';
 import { spot } from './ui/spot.js';
@@ -43,6 +44,7 @@ function route() {
   html.dataset.route = r.name;
   document.body.classList.remove('scrolled');
   html.toggleAttribute('data-searching', r.name === 'board' && !!r.p.get('q'));
+  if (r.name === 'long') applySky(null);   // the long range shows many days: the day band
   cur = { board, spot, long }[r.name];
   cur.mount(app, r.p, ctx, r.id);
   if (!flags.get('scroll')) scrollTo(0, 0);

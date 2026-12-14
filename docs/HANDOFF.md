@@ -95,6 +95,13 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     (the same test as the word "blocked"); a secondary swell of 0.3 m or more is a thinner arrow and a "+ 0.4 m 14 s S" line.
     Facing unknown: a compass only (north up, no coast, no window). It follows the cursor hour. To fit two dials at 360 the
     "now" card's facts are wind | swell side by side, then the tide on one line, then water, air, rain, UV.
+  - Time-of-day band (N, js/sky.js): the band's three colours (and the body and theme-color behind Safari's status bar) follow
+    the hour at the spot: on the board the best window's hour for the picked day (now, on a day with no window), on the spot
+    screen the cursor hour; the long range keeps the day band. Stops on the day's own sun times: night navy, dawn and dusk
+    deeper with a faint pale-warm light low in the band (behind the first card, never behind the white text), the V16 band
+    by day; blended linearly, and the registered custom properties fade over .6 s (none with reduced motion). White on every
+    blend is 4.5:1 or more (tests/sky.test.mjs). The card glass thickens as the band darkens (.44 by day, .70 at night) so
+    grey text on the first card keeps 4.5:1.
   - Safari edges: Safari tints its status-bar and toolbar areas from the body colour and paints it past the page's ends,
     so body is band blue at rest (the band is under the status bar) and the page colour once scrolled (body.scrolled), when
     the title bar or the board's glass strip is at the top. Checked in the iOS simulator: no band blue above the title bar

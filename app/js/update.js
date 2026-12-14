@@ -2,7 +2,7 @@
 // The service worker serves the shell network-first (sw.js); this side keeps sw.js itself fresh and, when a new worker takes
 // over a page that was already open (a tab resumed from memory), reloads that page once, at a safe moment.
 // BUILD is the release shown in the footer; it must equal the number in sw.js CACHE (tests/sw.test.mjs checks).
-export const BUILD = 'v22';
+export const BUILD = 'v23';
 
 // Pure: may the page reload now for a new worker? Only when a worker controlled the page before (not the first install), at
 // most once per 30 s (no loop if something keeps swapping workers), never while a sheet is open or the user is dragging.

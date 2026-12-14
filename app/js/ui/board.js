@@ -8,6 +8,7 @@ import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
+import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
 
@@ -149,6 +150,8 @@ function render() {
   const n = dbSource() === 'db' ? dbList().length : S.state.entries.length;
   if (ui.search || ui.q) return renderSearch(n);
   const H = heroOf(ui.day), all = rows(), W = WINS.find(w => w.id === ui.win);
+  // N: the band follows the best window's hour at that spot (the hour its spot screen opens on); no window today: now
+  const nowT = S.localNowIso(); applySky(H ? skyAt(H.s.peakHr, H.v.sun) : ui.day === 0 ? skyAt(+nowT.slice(11, 13) + +nowT.slice(14, 16) / 60, null) : null);
   app.innerHTML = `
   ${band(`<div class="bandtop">${searchField(n, false)}</div>${statusBanner(ctx.state)}${heroHtml(H)}`)}
   <main class="page">

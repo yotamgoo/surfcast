@@ -9,6 +9,7 @@ import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
+import { skyAt, applySky } from '../sky.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1 } from './draw.js';
 
 const H0 = 4, H1 = 20;
@@ -170,6 +171,7 @@ function draw(v, isToday, s) {
   const h = v.hours.find(x => x.hr === ui.hr), weak = weakSess(v, s), rated = v.spot.ratable;
   const label = atNow(isToday) ? 'Now' : `${hh(ui.hr)}:00`;
   // the four track cards the board uses, with a cursor through all of them; the headers read the cursor hour
+  applySky(skyAt(atNow(isToday) ? nowH() : ui.hr, v.sun));   // N: the band follows the cursor hour at the spot
   G = boardTracks({ w: cardW(), hours: v.hours, h0: H0, h1: H1, rated, off: rated ? v.spot.offshore : null,
     win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
     cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label } });
