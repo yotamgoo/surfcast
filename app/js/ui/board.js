@@ -1,5 +1,5 @@
 // Board (V16): the sea band holds search and the selected day's best window within reach (prefs.maxDrive of the home base) (time range, spot, height, period, wind dial, score
-// out of 10). Under it the hero spot's day as one glass card of tracks on a shared time axis (score, waves, wind, tide) with the
+// out of 10). Under it the hero spot's day as four glass track cards on a shared time axis (score, waves, wind, tide) with the
 // best window carried through; the 16-day strip (bars by best score, score and top height; 7 in view); the time-of-day switch;
 // every spot ranked by its DISPLAYED score for that day and window. Search (focus the field) filters the spot database (data/
 // spot-db.json when present), match quality first, then score; with an empty query it lists every spot by score.
@@ -7,7 +7,7 @@ import * as S from '../store.js';
 import { rate, tier, sortKey, range, windCls } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan } from './kit.js';
-import { dial, relOf, dayGraph, dayBar, mini, boardTracks, hhmm } from './draw.js';
+import { dial, relOf, dayBar, mini, boardTracks, hhmm, sgn1 } from './draw.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin } from '../travel.js';
 
@@ -15,7 +15,7 @@ import { BASES, driveMin } from '../travel.js';
 const WINS = [{ id: 'best', label: 'Best' }, ...WINDOWS.map(w => ({ id: w.id, word: w.label, w: [w.from, w.to] }))];
 const tabText = W => (W.w ? hrs(W.w[0], W.w[1]) : W.label);
 const tabAria = W => (W.w ? `${W.word}, ${hh(W.w[0])} to ${hh(W.w[1])}` : W.label);
-const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false, tracks: 1 };   // tracks: day-card variant (temporary ?tracks=1|2)   // more: list expanded, kept for the visit
+const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false };   // more: list expanded, kept for the visit
 const TOP = 5;   // spots shown before "All N spots"
 let app = null, ctx = null, cache = new Map(), reach = null;
 
@@ -82,30 +82,21 @@ function dayCard(H) {
   if (!H) return `<div class="card daycard empty"><p>The strip below has the other days.</p></div>`;
   return tracksCard(H);
 }
-// Separated tracks (owner feedback): each track a name and its headline number, then its marks with values at the ticks.
-// ?tracks=1 (default): one glass card, four rows split by hairlines. ?tracks=2: four small glass cards. TEMPORARY: the variant
-// the owner does not pick is removed, with the old one-block dayGraph below.
+// Separated tracks (owner's pick, V16 I): four small glass cards, each a name and its headline number, then its marks with
+// values at the ticks; the shared hour axis under the last one.
 function tracksCard(H) {
   const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}`;
   const T = boardTracks({ w, hours: v.hours, h0: 6, h1: Math.max(18, s.to), off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend' });
   const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= 6 && e.hr <= Math.max(18, s.to));
   const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
-  const sgn = x => `${x > 0 ? '+' : ''}${x.toFixed(1)}`;
   const rowsT = [
     ['Score', `${p.num} · ${hrs(s.from, s.to)}`, T.score],
     ['Waves', `${rangeFor(s.hb, ui.day)} m`, T.waves],
     ['Wind', `${kn(s.windKn)} kn ${windCls(s.windKn, s.windKind)}`, T.wind],
-    ['Tide', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn(hi.sea)} m` : 'not forecast', T.tide],
+    ['Tide', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
   ];
   const head = (n, val) => `<div class="th"><span>${n}</span><b>${esc(val)}</b></div>`;
-  if (ui.tracks === 2) return `<div class="trk2">${rowsT.map(([n, val, g], i) => `<a class="card trkc press" href="${href}" aria-label="${esc(s.name)}, ${n.toLowerCase()} through the day">${head(n, val)}${g}${i === 3 ? T.axis : ''}</a>`).join('')}</div>`;
-  return `<a class="card daycard trk1 press" href="${href}" aria-label="${esc(s.name)}, the day hour by hour">${rowsT.map(([n, val, g]) => `<div class="trk">${head(n, val)}${g}</div>`).join('')}<div class="trk ax">${T.axis}</div></a>`;
-}
-function dayCardBlock(H) {
-  const { s, v, weak } = H, w = cardW();
-  const g = dayGraph({ w, hours: v.hours, h0: 6, h1: Math.max(18, s.to), mode: 'board', rated: true, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak,
-    tide: v.tide, trend: tier(ui.day) === 'trend', winLabel: weak ? `Best hours ${hrs(s.from, s.to)}` : hrs(s.from, s.to) });
-  return `<a class="card daycard press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="${esc(s.name)}, the day hour by hour">${g.svg}</a>`;
+  return `<div class="trk2">${rowsT.map(([n, val, g], i) => `<a class="card trkc press" href="${href}" aria-label="${esc(s.name)}, ${n.toLowerCase()} through the day">${head(n, val)}${g}${i === 3 ? T.axis : ''}</a>`).join('')}</div>`;
 }
 function strip() {
   return `<div class="strip" role="group" aria-label="Day">${Array.from({ length: nDays() }, (_, i) => {
@@ -211,7 +202,7 @@ function bind() {
 
 export const board = {
   mount(el, p, c) {
-    app = el; ctx = c; const tk = p.get('tracks') || new URLSearchParams(location.search).get('tracks'); if (tk) ui.tracks = tk === '2' ? 2 : 1; if (p.get('list') === 'all') ui.more = true;   /* list=all: screenshots and checks only */ ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.win = WINS.some(w => w.id === p.get('win')) ? p.get('win') : 'best';
+    app = el; ctx = c; if (p.get('list') === 'all') ui.more = true;   /* list=all: screenshots and checks only */ ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.win = WINS.some(w => w.id === p.get('win')) ? p.get('win') : 'best';
     ui.q = p.get('q') || ''; ui.search = !!(p.get('s') || ui.q); render();
   },
   update() { if (document.activeElement?.id === 'q') return; render(); },   // never re-render under the user's typing

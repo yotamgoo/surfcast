@@ -35,7 +35,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     The in-app browser pane cannot run service workers. Not yet seen in a browser: the age display with the internet itself off.
 - **UI: V16 baseline live 2026-12-14 19:53 IST at 6452392; Gate A for V16 passed. a138a81 live 2026-12-14 20:35 IST,
   Gate B passed (spot database public), shell cache v12.** The manager publishes each verified update from branch `v16-ui`. Since the baseline:
-  board list shows the top 5 with "All N spots"; day card as four tracks with numbers (`?tracks=2` trial: four separate cards);
+  board list shows the top 5 with "All N spots"; day card as four separate track cards with numbers (owner's pick; the ?tracks flag is gone);
   time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
   Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 78/78.
@@ -58,9 +58,12 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   - Hero: best window as a large time range, spot, height range, period, wind dial and kn, score with "/10" and its word.
     Weak or Skip days say "Best hours" in grey with no window fill. Score words: Skip, Weak, Surfable, Fun, Firing; "Fun*" when
     the score is capped because the height is off the spot's ideal.
-  - Day graph: score track on top, then waves (board) or estimated surf bars (spot), wind arrows drawn against the coast
-    (down = offshore) with a speed line instead of knot labels, and tide relative to mean sea level, all on one time axis with
-    the best window carried through. Charts are drawn at the card's real width; labels are measured and kept inside.
+  - Day tracks (draw.js boardTracks): four small glass cards, score, waves (break-height ranges), wind arrows drawn against
+    the coast (down = offshore), tide relative to mean sea level; each a name and its number, values at the ticks (one label
+    when all are the same), the best window carried through, the hour axis under the last card. Board: 6-18 h. Spot: 4-20 h
+    with night shaded and a cursor line through every card (time pill on the axis; drag to read any hour); the headers read
+    the cursor hour. Unrated spots: no score card, open-ocean swell instead of break height, compass wind arrows.
+    Drawn at the card's real width; labels are measured and kept inside and step aside for the cursor.
   - 16 days as plain day lists (owner: "don't be so clever"). Spot card: one row per day (day, best window, height, wind dial
     and kn, score and word), first 7 then "All 16 days", tap = that day in Graph / Table below. Long range: per day the best
     spot in reach of the home base (store.reachDays, the board hero's pick), tap = the board on that day; "Swell pulses" and

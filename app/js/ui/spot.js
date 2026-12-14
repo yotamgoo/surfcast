@@ -5,10 +5,10 @@
 // line, tide relative to mean sea level; drag across it to read any hour. Table: every day, four windows each.
 // Database spots (search results that are not built-in spots) are fetched on open; facing unknown = no rating, swell and wind only.
 import * as S from '../store.js';
-import { rate, body, tier, range, TREND_FROM } from '../rating.js';
+import { rate, body, tier, range, TREND_FROM, windCls } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, dayCol } from './kit.js';
-import { dial, relOf, dayGraph, arrowSvg } from './draw.js';
+import { dial, relOf, boardTracks, arrowSvg, sgn1 } from './draw.js';
 
 const H0 = 4, H1 = 20;
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false };
@@ -47,7 +47,7 @@ function render() {
     <section class="card hero2" id="now" aria-live="polite"></section>
     ${daysCard()}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
-    ${ui.view === 'graph' ? `<div class="card daycard" id="graph"><div class="gw" id="gw"></div><div class="gfoot" id="gfoot"></div></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
+    ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw" aria-label="The day hour by hour; drag across to read any hour"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')}</div>
       <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
   </main>`;
@@ -151,13 +151,20 @@ function draw(v, isToday, s) {
   const gw = document.getElementById('gw'); if (!gw) return;
   const h = v.hours.find(x => x.hr === ui.hr), weak = weakSess(v, s), rated = v.spot.ratable;
   const label = atNow(isToday) ? 'Now' : `${hh(ui.hr)}:00`;
-  G = dayGraph({ w: cardW(), hours: v.hours, h0: H0, h1: H1, mode: 'spot', rated, off: rated ? v.spot.offshore : null,
+  // the four track cards the board uses, with a cursor through all of them; the headers read the cursor hour
+  G = boardTracks({ w: cardW(), hours: v.hours, h0: H0, h1: H1, rated, off: rated ? v.spot.offshore : null,
     win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
-    winLabel: s ? `${weak ? 'Best hours' : 'Best'} ${hrs(s.from, s.to)}` : null,
-    cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label, score: h?.light ? h.score : null } });
-  gw.innerHTML = G.svg;
+    cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label } });
+  const dark = !h?.light, p = h && !dark && h.score != null ? scoreParts(h.score, h.factors?.size) : null;
+  const cards = [
+    ...(rated ? [['Score', p ? `${p.num} ${p.word}` : 'dark', G.score]] : []),
+    rated ? ['Waves', dark || h?.hb == null ? '-' : `${rangeFor(h.hb, ui.day)} m est.`, G.waves] : ['Swell', h?.swH == null ? '-' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`, G.waves],
+    ['Wind', h?.wind == null ? '-' : `${kn(h.wind)} kn ${rated ? windCls(h.wind, h.windKind) : `from ${compass(h.windD)}`}`, G.wind],
+    ['Tide', h?.sea == null ? 'not forecast' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`, G.tide],
+  ];
   const rise = v.sun?.rise, set = v.sun?.set;
-  document.getElementById('gfoot').innerHTML = `<span>Sunrise ${hhmm(rise)}</span><span>Swell ${h?.swH?.toFixed(1) ?? '-'} m · ${h?.swT == null ? '-' : Math.round(h.swT)} s</span><span>Sunset ${hhmm(set)}</span>`;
+  const foot = `<div class="gfoot"><span>Sunrise ${hhmm(rise)}</span><span>Swell ${h?.swH?.toFixed(1) ?? '-'} m · ${h?.swT == null ? '-' : Math.round(h.swT)} s</span><span>Sunset ${hhmm(set)}</span></div>`;
+  gw.innerHTML = cards.map(([n, val, g], i) => `<div class="card trkc"><div class="th"><span>${n}</span><b>${esc(val)}</b></div>${g}${i === cards.length - 1 ? G.axis + foot : ''}</div>`).join('');
 }
 
 // ---------- table ----------
@@ -223,7 +230,7 @@ function bind(v, isToday, s) {
   if (go) go.onclick = () => { ui.hr = +go.dataset.gohr; ctx.setQ({ hr: ui.hr }); if (ui.view === 'graph') draw(v, isToday, s); else { ui.view = 'graph'; ctx.setQ({ view: null }); render(); } };
   const gw = document.getElementById('gw');
   if (gw) {
-    const pick = e => { const r = gw.getBoundingClientRect(), hr = G.hrAt(e.clientX - r.left); if (hr !== ui.hr) { ui.hr = hr; draw(v, isToday, s); } };
+    const pick = e => { const r = gw.querySelector('svg.tracks').getBoundingClientRect(), hr = G.hrAt(e.clientX - r.left); if (hr !== ui.hr) { ui.hr = hr; draw(v, isToday, s); } };
     gw.addEventListener('pointerdown', e => { pick(e); gw.setPointerCapture(e.pointerId); });
     gw.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') pick(e); });
     gw.addEventListener('pointerup', () => ctx.setQ({ hr: ui.hr }));
