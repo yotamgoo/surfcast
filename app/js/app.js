@@ -8,7 +8,7 @@ import { loadSpotDb } from './spotdb.js';
 import { board } from './ui/board.js';
 import { spot } from './ui/spot.js';
 import { long } from './ui/long.js';
-import { closeSheet } from './ui/kit.js';
+import { closeSheet, ageText } from './ui/kit.js';
 
 const app = document.getElementById('app');
 const flags = new URLSearchParams(location.search);
@@ -47,6 +47,15 @@ function route() {
 addEventListener('hashchange', () => { internalNav = true; route(); });
 S.subscribe(() => { html.toggleAttribute('data-searching', !!parse().p.get('q') && parse().name === 'board'); cur?.update(); });
 addEventListener('online', () => S.load());
+// about hourly: refetch quietly when the app opens, returns to the foreground, or has stayed open past the hour; keep the footer age true
+const tick = () => {
+  if (document.visibilityState === 'hidden' || flags.get('state')) return;
+  S.refreshIfDue();
+  document.querySelectorAll('[data-age]').forEach(el => { el.textContent = ageText(S.minutesOf(el.dataset.age || null)) || 'age unknown'; });
+};
+document.addEventListener('visibilitychange', tick);
+addEventListener('pageshow', e => { if (e.persisted) tick(); });
+setInterval(tick, 60 * 1000);
 // charts are drawn at the card's real width: redraw when the width changes (rotation, split view), not on every resize event
 let lastW = document.documentElement.clientWidth, rz = 0;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const w = document.documentElement.clientWidth; if (w !== lastW) { lastW = w; cur?.resize?.(); } }, 120); });

@@ -220,3 +220,25 @@ test('one headline score per spot and day: spotView day best = that spot-day ses
   }
   assert.ok(n > 50, `checked ${n} spot-days`);
 });
+
+test('hourly refresh: due at 60 min (not before), never twice at once, and not while offline', async () => {
+  const { isDue, refreshIfDue, minutesOf, REFRESH_MS } = store;
+  assert.equal(REFRESH_MS, 60 * 60 * 1000);
+  const t0 = Date.parse('2026-12-14T02:00:00Z');
+  assert.equal(isDue(null, t0), true, 'no data: due');
+  assert.equal(isDue(t0, t0 + 59 * 60e3), false, '59 min: not yet');
+  assert.equal(isDue(t0, t0 + 60 * 60e3), true, '60 min: due');
+  assert.equal(isDue(t0 - 5 * 3600e3, t0), true, '5 h: due');
+  await load(true);
+  const f = state.data.fetched;
+  assert.equal(minutesOf(), 0);
+  let n = fetchCalls; refreshIfDue(f + 30 * 60e3); assert.equal(fetchCalls, n, 'fresh data: no request');
+  online = false; n = fetchCalls; refreshIfDue(f + 2 * 3600e3); assert.equal(fetchCalls, n, 'offline: no request'); online = true;
+  mock.timers.setTime(f + 61 * 60e3);
+  assert.equal(minutesOf(), 61, 'footer age counts from the fetch');
+  n = fetchCalls; refreshIfDue(); const a = load(), b = load(); assert.equal(a, b, 'one refetch at a time'); await a;
+  assert.equal(fetchCalls - n, 5, 'one refresh = 5 requests (3 forecast + 2 ensemble), all seed spots batched');
+  assert.equal(minutesOf(), 0, 'age resets after the refetch');
+  mock.timers.setTime(Date.parse('2026-12-14T02:00:00Z'));
+  await load(true);
+});

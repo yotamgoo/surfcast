@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW } from './kit.js';
+import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan } from './kit.js';
 import { dial, relOf, dayGraph, outlook, arrowSvg } from './draw.js';
 
 const H0 = 4, H1 = 20;
@@ -44,7 +44,7 @@ function render() {
     ${outlookCard(v0, rated)}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
     ${ui.view === 'graph' ? `<div class="card daycard" id="graph"><div class="gw" id="gw"></div><div class="gfoot" id="gfoot"></div></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
-    <footer class="foot"><div class="src">Open-Meteo · ${S.dataStatus().minutes ?? '-'} min old</div>
+    <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')}</div>
       <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
   </main>`;
   fitTitle();

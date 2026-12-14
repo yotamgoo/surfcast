@@ -55,7 +55,26 @@ function build() {
 export const reachableEntries = () => state.entries.filter(e => e.drive != null && e.drive <= prefs.maxDrive);
 export const sessionsReachable = () => state.sessions.filter(s => s.drive != null && s.drive <= prefs.maxDrive);
 
-export async function load(force = false) {
+// ---------- hourly refresh: no backend, so the app refetches itself when it is used ----------
+// Data older than REFRESH_MS is refetched quietly when the app opens, comes back to the foreground, or (while open) on a timer.
+// The stale / old banners stay for when that refetch fails or the phone is offline.
+export const REFRESH_MS = MAX_AGE_MS;   // 60 min
+export const isDue = (fetched, now = Date.now(), maxAge = REFRESH_MS) => fetched == null || !(now - fetched < maxAge);
+let inflight = null; const dbBusy = new Set();
+export function load(force = false) { return inflight || (inflight = loadNow(force).finally(() => { inflight = null; })); }
+// seed spots (one batched set of requests) and any database spot opened this visit; never the database in bulk
+export function refreshIfDue(now = Date.now()) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (isDue(state.data?.fetched, now)) load();
+  for (const x of Object.values(state.extra)) if (x && isDue(x.fetched, now) && !dbBusy.has(x.rid)) { dbBusy.add(x.rid); loadDbSpot(x.rid).finally(() => dbBusy.delete(x.rid)); }
+}
+// minutes since the forecast a screen shows was fetched (a database spot has its own), or null
+export function minutesOf(spotId) {
+  const x = spotId ? state.extra[spotId] : null, f = x ? x.fetched : state.data?.fetched;
+  return f == null ? null : Math.max(0, Math.round((Date.now() - f) / 60000));
+}
+
+async function loadNow(force = false) {
   const spots = allSpots();
   if (!state.data) { state.data = readCache(); state.ens = readEnsemble(); build(); emit(); }
   const fresh = state.data && state.data.key === spotKey(spots) && Date.now() - state.data.fetched < MAX_AGE_MS;
@@ -262,9 +281,9 @@ export function dataStatus() {
 const entryOf = id => state.entries.find(x => x.spot.id === id) || state.extra[id] || null;
 export const hasEntry = id => !!entryOf(id);
 const dbKey = id => `surfcast.dbspot.v1.${id}`;
-function makeExtra(spot, data) {
+function makeExtra(spot, data, rid) {
   const s = { ...spot, area: spot.region, calib: 1 };
-  return { spot: s, m: model(s, data.bySpot[spot.id]), cal: { factor: 1, n: 0 }, drive: driveMin(base(), s) };
+  return { spot: s, m: model(s, data.bySpot[spot.id]), cal: { factor: 1, n: 0 }, drive: driveMin(base(), s), fetched: data.fetched, rid };
 }
 // rid = the DB record id. -> the entry, or null (unknown id / no data and offline). Emits when done.
 export async function loadDbSpot(rid, { force = false } = {}) {
@@ -273,9 +292,9 @@ export async function loadDbSpot(rid, { force = false } = {}) {
   const spot = dbSpot(rec), key = dbKey(spot.id);
   let data = readCache(key);
   const fresh = data && data.bySpot?.[spot.id] && Date.now() - data.fetched < MAX_AGE_MS;
-  if (data?.bySpot?.[spot.id]) { state.extra[spot.id] = makeExtra(spot, data); emit(); }
+  if (data?.bySpot?.[spot.id]) { state.extra[spot.id] = makeExtra(spot, data, rid); emit(); }
   if ((fresh && !force) || (typeof navigator !== 'undefined' && !navigator.onLine && data)) return state.extra[spot.id] || null;
-  try { data = await fetchAll([spot], { cacheKey: key }); state.extra[spot.id] = makeExtra(spot, data); }
+  try { data = await fetchAll([spot], { cacheKey: key }); state.extra[spot.id] = makeExtra(spot, data, rid); }
   catch { if (!state.extra[spot.id]) state.extra[spot.id] = null; }
   emit();
   return state.extra[spot.id] || null;

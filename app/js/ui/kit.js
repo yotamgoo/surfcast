@@ -44,15 +44,18 @@ export function scoreParts(s, size) {
 export const wordHtml = p => `${p.word}${p.cap ? '<i title="Firing needs the ideal size">*</i>' : ''}`;
 
 // ---------- status banner (real dataStatus, or forced by ?state=offline|failed|stale for screenshots) ----------
+export const ageText = m => (m == null ? '' : m < 60 ? `${m} min old` : `${Math.round(m / 60)} h old`);
+// footer age: re-written in place every minute by app.js, so it stays true without a re-render
+export const ageSpan = id => `<span data-age="${esc(id || '')}">${ageText(S.minutesOf(id)) || 'age unknown'}</span>`;
 export function statusBanner(forced) {
   const st = S.dataStatus();
   const err = forced === 'offline' ? 'offline' : forced === 'failed' ? 'fetch-failed' : forced === 'stale' ? null : st.error;
   const age = forced ? 190 : st.minutes;
-  const ageTxt = age == null ? '' : age < 60 ? `${age} min old` : `${Math.round(age / 60)} h old`;
+  const ageTxt = ageText(age);
   const kind = forced === 'stale' ? 'stale' : st.kind;
   if (err === 'offline') return `<div class="banner" role="status"><span><b>Offline</b>${ageTxt ? ` · forecast ${ageTxt}` : ''}</span></div>`;
   if (err === 'fetch-failed') return `<div class="banner" role="status"><span><b>Couldn't refresh</b>${ageTxt ? ` · data ${ageTxt}` : ''}</span><button class="press" data-retry>Retry</button></div>`;
-  if (kind === 'stale' || kind === 'old') return `<div class="banner" role="status"><span><b>Data ${ageTxt}</b></span><button class="press" data-retry>Refresh</button></div>`;
+  if ((kind === 'stale' || kind === 'old') && (forced || !st.loading)) return   // a quiet refetch is under way: no banner unless it fails `<div class="banner" role="status"><span><b>Data ${ageTxt}</b></span><button class="press" data-retry>Refresh</button></div>`;
   return '';
 }
 // database spots: rough pin, unknown facing. Plain words, no colour.
