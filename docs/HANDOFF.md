@@ -45,7 +45,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   facing null (reef passes). Each new snapshot is one command from the repo root, then a CACHE bump and the counts here and in
   README: `cp ../Waves/registry/export/surfcast_public.json app/data/spot-db.json` (the public export only; never the "all" one).
   The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
-  Satellite card (S, v28): a Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) in a glass
+  Satellite card (S, v28-v30): a small card (the picture about 150 px tall at 390), a Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) in a glass
   card after the "now" card, for spots that have one; tap opens the whole 3:2 frame in a sheet. No marker on the picture (most
   pins are approximate). The card carries its caption and the licence credit "Contains modified Copernicus Sentinel data <scene
   year>". js/sat.js looks pictures up in app/data/sat.json ({ <database id>: { date } }); a database spot uses its own id, a

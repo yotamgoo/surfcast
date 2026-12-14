@@ -453,12 +453,12 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .row.db .plc { margin-top: var(--sp-2); font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); white-space: nowrap; }   /* the place label, e.g. "El Salvador, La Libertad" */
 .build { color: var(--ink3); font-variant-numeric: tabular-nums; }   /* the release in the footer (js/update.js BUILD) */
 
-/* S: the coast from above. The picture sits inside the card's padding with rounded corners (not full bleed); its box is
+/* S: the coast from above, a small card (the picture about 150 px tall at 390; tap for the whole frame). The picture sits inside the card's padding with rounded corners (not full bleed); its box is
    fixed before it loads, so nothing jumps */
-.sat { padding: var(--sp-12) var(--card-pad) var(--sp-12); }
+.sat { margin-top: var(--sp-16); padding: var(--sp-12) var(--card-pad) var(--sp-12); }
 .satb { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 14px; }
 .satb:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
-.sat img { display: block; width: 100%; height: clamp(168px, 46vw, 190px); object-fit: cover; object-position: center; border-radius: 14px; background: var(--fill); }
+.sat img { display: block; width: 100%; height: clamp(140px, 38.5vw, 160px); object-fit: cover; object-position: center; border-radius: 14px; background: var(--fill); }
 .satc { margin-top: var(--sp-8); font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); text-wrap: pretty; }
 .satl { margin-top: var(--sp-2); font-size: 11px; font-weight: 600; color: var(--ink3); }
 .satfull { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--fill); }
