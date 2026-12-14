@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RATING, rate, rid, disp, capped, sortKey, bandText, FUN_CAP, TOP_SIZE, tier, fadeOp, range, fmtRange, body, windCls } from '../app/js/rating.js';
+import { RATING, rate, rid, disp, capped, sortKey, bandText, FUN_CAP, TOP_SIZE, tier, fadeOp, range, fmtRange, body, windCls, windText } from '../app/js/rating.js';
 
 const w = (s, size = 1) => rate(s, size)?.word;
 
@@ -39,4 +39,5 @@ test('horizon tiers, fade, ranges, body words, glassy', () => {
   assert.equal(fmtRange(1, true), '~0.6-1.4'); assert.equal(fmtRange(null), '-');
   assert.equal(body(1.0), 'chest'); assert.equal(body(3), 'double+');
   assert.equal(windCls(4, 'onshore'), 'glassy'); assert.equal(windCls(5, 'onshore'), 'onshore');
+  assert.equal(windCls(4.3, 'onshore'), 'glassy', 'shown as 4 kn: glassy'); assert.equal(windText(6, 'onshore'), 'light onshore'); assert.equal(windText(9, 'onshore'), 'onshore'); assert.equal(windText(6, 'cross'), 'cross');
 });

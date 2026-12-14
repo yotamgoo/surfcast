@@ -2,7 +2,7 @@
 // Routes: #/ board (?day=&win=&q=&s=1 search open) · #/spot/<id> (?day=&hr=&view=table) · #/long (?spot=). Old routes (#/pulses,
 // #/settings, #/add, #/how) land on the board or 16 days: add-spot is gone (owner decision), settings/how have no screen.
 // Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts|base, ?base=<id>,
-// ?scroll=N, ?shot=1.
+// ?scroll=N, ?shot=1. ?glass=1|2 (glass strength, remembered on the phone) is read by an inline script in index.html.
 import * as S from './store.js';
 import { loadSpotDb } from './spotdb.js';
 import { board } from './ui/board.js';

@@ -1,7 +1,7 @@
 // Shared V16 view helpers: formatting, icons, the sea band, the score + word, status banners, bottom sheets, scroller edges.
 // String templates (no framework). Display rules live in ../rating.js; drawing lives in ./draw.js.
 import * as S from '../store.js';
-import { RANGE_SEP, RATING, rate, disp, capped, tier, fmtRange, BODY, windCls, range } from '../rating.js';
+import { RANGE_SEP, RATING, rate, disp, capped, tier, fmtRange, BODY, windCls, windText, range } from '../rating.js';
 import { scale, esc as escD, innerW } from './draw.js';
 
 export const esc = escD;
@@ -15,7 +15,7 @@ export const dow = iso => DOW[new Date(iso + 'T12:00Z').getUTCDay()];
 export const dnum = iso => +iso.slice(8, 10);
 export const dayName = (iso, i) => (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : dow(iso));
 export const dayLong = (iso, i) => (i === 0 ? 'today' : i === 1 ? 'tomorrow' : `${dow(iso)} ${dnum(iso)}`);
-export const windWord = (k, kind) => (windCls(k, kind) === 'glassy' ? 'glassy' : kind || '');
+export const windWord = (k, kind) => (kind || windCls(k, kind) === 'glassy' ? windText(k, kind) : '');
 export const rangeFor = (hb, dayIndex) => fmtRange(hb, tier(dayIndex) === 'trend');
 export const hrs = (a, b) => `${hh(a)}${RANGE_SEP}${hh(b)}`;
 export const vw = () => Math.min(480, document.documentElement.clientWidth || innerWidth || 390);

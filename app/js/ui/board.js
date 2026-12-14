@@ -4,7 +4,7 @@
 // every spot ranked by its DISPLAYED score for that day and window. Search (focus the field) filters the spot database (data/
 // spot-db.json when present), match quality first, then score; with an empty query it lists every spot by score.
 import * as S from '../store.js';
-import { rate, tier, sortKey, range, windCls } from '../rating.js';
+import { rate, tier, sortKey, range, windText } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, hhmm, sgn1 } from './draw.js';
@@ -92,7 +92,7 @@ function tracksCard(H) {
   const rowsT = [
     ['Score', `${p.num} · ${hrs(s.from, s.to)}`, T.score],
     ['Waves', `${rangeFor(s.hb, ui.day)} m`, T.waves],
-    ['Wind', `${kn(s.windKn)} kn ${windCls(s.windKn, s.windKind)}`, T.wind],
+    ['Wind', `${kn(s.windKn)} kn ${windText(s.windKn, s.windKind)}`, T.wind],
     ['Tide', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
   ];
   const head = (n, val) => `<div class="th"><span>${n}</span><b>${esc(val)}</b></div>`;
@@ -208,3 +208,5 @@ export const board = {
   update() { if (document.activeElement?.id === 'q') return; render(); },   // never re-render under the user's typing
   resize() { if (document.activeElement?.id === 'q') return; const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x) st.scrollLeft = x; },
 };
+// once the band has scrolled away, a glass strip sits behind the phone's status bar so rows never run under the clock
+addEventListener('scroll', () => { if (document.documentElement.dataset.route === 'board') document.body.classList.toggle('scrolled', scrollY > 140); }, { passive: true });

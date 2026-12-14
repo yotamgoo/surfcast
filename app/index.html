@@ -13,6 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>/* glass strength ?glass=1|2 (default 1), remembered on this phone; set before the CSS paints */
+try { var g = new URLSearchParams(location.search).get('glass'); if (g === '1' || g === '2') localStorage.setItem('surfcast.glass', g);
+  document.documentElement.dataset.glass = localStorage.getItem('surfcast.glass') || '1'; } catch (e) { document.documentElement.dataset.glass = '1'; }</script>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/app.css">
 </head>

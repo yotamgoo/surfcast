@@ -5,7 +5,7 @@
 // line, tide relative to mean sea level; drag across it to read any hour. Table: every day, four windows each.
 // Database spots (search results that are not built-in spots) are fetched on open; facing unknown = no rating, swell and wind only.
 import * as S from '../store.js';
-import { rate, body, tier, range, TREND_FROM, windCls } from '../rating.js';
+import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, dayCol } from './kit.js';
 import { dial, relOf, boardTracks, arrowSvg, sgn1 } from './draw.js';
@@ -159,7 +159,7 @@ function draw(v, isToday, s) {
   const cards = [
     ...(rated ? [['Score', p ? `${p.num} ${p.word}` : 'dark', G.score]] : []),
     rated ? ['Waves', dark || h?.hb == null ? '-' : `${rangeFor(h.hb, ui.day)} m est.`, G.waves] : ['Swell', h?.swH == null ? '-' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`, G.waves],
-    ['Wind', h?.wind == null ? '-' : `${kn(h.wind)} kn ${rated ? windCls(h.wind, h.windKind) : `from ${compass(h.windD)}`}`, G.wind],
+    ['Wind', h?.wind == null ? '-' : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : `from ${compass(h.windD)}`}`, G.wind],
     ['Tide', h?.sea == null ? 'not forecast' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`, G.tide],
   ];
   const rise = v.sun?.rise, set = v.sun?.set;

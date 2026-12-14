@@ -167,7 +167,7 @@ export function boardTracks(o) {
   const svg = (H, body, label) => `<svg class="tracks" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" aria-hidden="true"${label ? ` data-track="${label}"` : ''}>${night(H)}${colW}${grid(H)}${body}${curLine(H)}</svg>`;
   const tv = (x, y, t, used) => {   // a tick value, centred on its tick, kept inside the svg and off earlier marks
     const tw = textW(t, 11, 650), cx = clampX(x, tw / 2, 0, w);
-    if (xc != null && cx - tw / 2 - 3 < xc && cx + tw / 2 + 3 > xc) return '';   // the cursor would cross it: the header has that hour
+    if (xc != null && cx - tw / 2 - 7 < xc && cx + tw / 2 + 7 > xc) return '';   // the cursor would cross it or touch it (7 px clear): the header has that hour
     if (used && used.some(([a, b, c, d]) => cx - tw / 2 < b + 3 && cx + tw / 2 > a - 3 && y - 10 < d && y + 1 > c)) return '';
     used?.push([cx - tw / 2, cx + tw / 2, y - 10, y + 1]);
     return `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="tv">${t}</text>`;

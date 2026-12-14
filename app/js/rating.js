@@ -46,5 +46,8 @@ export const fmtRange = (hb, trend = false) => { const r = range(hb, trend); ret
 // Body-scale words on hb (m): knee < 0.5 · waist < 0.8 · chest < 1.2 · head < 1.8 · overhead < 2.5 · double+.
 export const BODY = [[0.5, 'knee'], [0.8, 'waist'], [1.2, 'chest'], [1.8, 'head'], [2.5, 'overhead'], [Infinity, 'double+']];
 export const body = hb => (hb == null ? '' : BODY.find(([t]) => hb < t)[1]);
-// Wind label: score.js applies no onshore penalty at <= 4 kn, so the UI calls it "glassy" (neutral arrow).
-export const windCls = (kn, kind) => (kn != null && kn <= 4 ? 'glassy' : kind || 'cross');
+// Wind label: score.js applies no onshore penalty at <= 4 kn, so the UI calls it "glassy" (neutral arrow). The test uses the
+// knots as shown (rounded), so a header never reads "4 kn onshore" (4.3 kn costs the score under 2%).
+export const windCls = (kn, kind) => (kn != null && Math.round(kn) <= 4 ? 'glassy' : kind || 'cross');
+// The word under it: onshore at 5-8 kn costs the score at most about a fifth, so it reads "light onshore" (wording only).
+export const windText = (kn, kind) => { const c = windCls(kn, kind); return c === 'onshore' && Math.round(kn) <= 8 ? 'light onshore' : c; };

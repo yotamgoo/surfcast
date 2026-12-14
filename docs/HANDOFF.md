@@ -55,6 +55,15 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     search or nav, the status banner and the hero. The page under it is white; the first card overlaps the band.
   - Cards are white glass (`-webkit-backdrop-filter` + `backdrop-filter`, solid white fallback where blur is unsupported or
     reduced transparency is on). One cool blue family plus ink and grey; no red, no coloured chips or badges, no illustration.
+  - Apple-style glass (owner: "more glassmorphism"), two strengths on `?glass=1|2` (default 1; the choice is remembered on the
+    phone, html[data-glass]): translucent fill with a frosted top sheen, blur + saturate, a bright top rim and faint inner
+    border, a soft layered shadow; two large pale light fields under the page (never a wash over the whole screen). Cards,
+    segmented tabs, sheets, the search field, the title bar and a status-bar strip on the scrolled board are glass. 2 is
+    stronger: more translucency and blur, a clearer rim, the first card deeper in the band, floating controls (All N spots,
+    the title bar's back button, the sheet's close button) as glass capsules. Text on glass measured at 4.5:1 or more over
+    the bluest backdrop it can sit on (that is why --ink3 is darker). The variant the owner does not pick gets removed.
+  - Wind words (rating.js windCls / windText, wording only): "glassy" at 4 kn or less as shown (rounded), the same line where
+    score.js stops penalising wind; onshore at 5-8 kn reads "light onshore"; otherwise offshore / cross / onshore.
   - Hero: best window as a large time range, spot, height range, period, wind dial and kn, score with "/10" and its word.
     Weak or Skip days say "Best hours" in grey with no window fill. Score words: Skip, Weak, Surfable, Fun, Firing; "Fun*" when
     the score is capped because the height is off the spot's ideal.
