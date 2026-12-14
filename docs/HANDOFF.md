@@ -57,8 +57,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   - All colours, radii, glass, shadows, type and spacing live in app/css/tokens.css.
   - Behaviour: the hero follows the selected day; the board and the spot screen open on tomorrow after today's last daylight
     hour unless a day was picked; the 7-day strip shows each day's best reachable window.
-  - Safari: body is band blue behind a white `#app`, so Safari's top bar matches the band. Safari may still offer
-    "Translate" because it detects the language from the text (Indonesian place names); `translate="no"` is set but Safari ignores it.
+  - Safari: body is band blue (`--band-top`) behind a white `#app`, so Safari's top bar matches the band with no seam.
+    Safari (iOS simulator, device languages English and Hebrew) offers "Translate to English" on this English page;
+    `lang="en"`, `translate="no"` and a content-language meta did not stop it. Likely cause, not proven: Safari detects the
+    language from the text, which is full of Indonesian place names. `translate="no"` is kept (standard, honoured by Chrome).
 - **Design history (superseded):** first screen, a-corduroy, b-almanac, c-instrument, D1 "Plate", D2 "Backlit", and mock-up
   rounds V2-V9 were rejected or replaced; V10 (palette 3) is live and V16 replaces it once approved.
 - **Process:** private files docs/WORKFLOW.md (roles, gates) and docs/STATUS_BUILD.md (task table, validator verdicts).

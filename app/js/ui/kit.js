@@ -73,13 +73,15 @@ export function ratingHtml(mark) {
     <p>Firing needs the ideal size, about 2% of daylight hours. A score held back only by size stops at 7.4 and shows Fun*.</p>
     <p>Days 11${RANGE_SEP}16 are <span class="nw">GFS-Wave</span> trend: tide is not scored, so they rate high.</p>`;
 }
+// "head high", "chest high"; "overhead" and "double+" stand alone
+export const bodyHigh = hb => { const w = hb == null ? '' : BODY.find(([t]) => hb < t)[1]; return !w || w === 'overhead' || w === 'double+' ? w : `${w} high`; };
 export function estimateHtml(hb, trend = false, nowLabel = 'Now') {
   const r = hb == null ? null : range(hb, trend);
   return `<p>Open-ocean swell (Open-Meteo), times this spot's share of the swell window, times a period factor.</p>
     <p>Shown as a range around the estimate: <span class="nw">-20% to +15%</span>. Days 11${RANGE_SEP}16: <span class="nw">-40% to +40%</span>, marked ~.</p>
     <div class="sk2">Body scale, m</div>
     ${scale([[0.5, '#E3E8F1'], [0.8, '#C9D5EC'], [1.2, '#A9C0EC'], [1.8, '#7FA2EA'], [2.5, '#4D7FE6'], [3.2, 'var(--c-deep)']], BODY.map(b => (b[1] === 'overhead' ? 'over' : b[1])), hb, sheetW())}
-    ${r ? `<p class="sm">${esc(nowLabel)} ${trend ? '~' : ''}${r[0].toFixed(1)}${RANGE_SEP}${r[1].toFixed(1)} m, ${BODY.find(([t]) => hb < t)[1]} high.</p>` : ''}`;
+    ${r ? `<p class="sm">${esc(nowLabel)} ${trend ? '~' : ''}${r[0].toFixed(1)}${RANGE_SEP}${r[1].toFixed(1)} m, ${bodyHigh(hb)}.</p>` : ''}`;
 }
 
 // ---------- bottom sheet (one per page) ----------

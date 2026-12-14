@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW } from './kit.js';
+import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW } from './kit.js';
 import { dial, relOf, dayGraph, outlook, arrowSvg } from './draw.js';
 
 const H0 = 4, H1 = 20;
@@ -105,7 +105,7 @@ function nowCard(v, isToday) {
   const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, atNow(isToday) ? nowH() : ui.hr);
   return `<div class="hl">${label}${dark ? ' · dark' : ''}${trend ? ' · trend' : ''}</div>
     <div class="hm"><div class="hh"><div class="hv">${rated ? `<b>${rangeFor(h.hb, ui.day)}</b><u>m</u><button class="est press" data-est aria-label="Height is an estimate">est.</button>` : `<b>${h.swH?.toFixed(1) ?? '-'}</b><u>m swell</u>`}</div>
-      <div class="hc">${rated ? `${body(h.hb)} high${conf}` : 'open ocean · facing unknown, so no break height or rating'}</div></div>
+      <div class="hc">${rated ? `${bodyHigh(h.hb)}${conf}` : 'open ocean · facing unknown, so no break height or rating'}</div></div>
       <div class="hs">${right}</div></div>
     <div class="facts">
       <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 30, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
@@ -154,7 +154,7 @@ function tableHtml(v0) {
         const out = rated && outsideWindow(h.dominantSwD, v0.spot.swell) > 0, p = scoreParts(w.score, w.size);
         return `<button class="tr press" data-goday="${i}" data-gohr="${w.hr}" aria-label="${esc(W4[w.id] ?? w.label)}, open in the graph">
           <div class="c1"><b>${W4[w.id] ?? w.label.slice(0, 4)}</b><span>${hrs(w.from, w.to)}</span></div>
-          <div class="c2"><b>${rated ? `${rangeFor(h.hb, i)} m` : '-'}</b><span>${rated ? body(h.hb) : 'no estimate'}</span></div>
+          <div class="c2"><b>${rated ? `${rangeFor(h.hb, i)} m` : '-'}</b><span>${rated ? bodyHigh(h.hb) : 'no estimate'}</span></div>
           <div class="c3${out ? ' dim' : ''}"><b>${h.swH.toFixed(1)} ${Math.round(h.swT)}s</b><span>${compass(h.swD)}${out ? ' · blocked' : ''}</span></div>
           <div class="c4">${dial(rated ? relOf(h.windD, v0.spot.offshore) : h.windD, 18, { compass: !rated })}<b>${kn(h.wind)}</b></div>
           <div class="c5">${rated ? `<b>${p.num}</b><span>${wordHtml(p)}</span>` : '<b class="nil">-</b>'}</div></button>`;

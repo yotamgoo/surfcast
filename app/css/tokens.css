@@ -15,11 +15,11 @@
   --focus: #1E5BE0;
 
   /* ---- the sea band ---- (text sits in the upper, deeper part; aqua only under the wave edge, behind the first card) */
-  --band-top: #1550C6;
-  --band-mid: #1D66D5;       /* white text on this: 5.3:1 */
+  --band-top: #1B5CD0;       /* white text: 6.0:1; also the colour behind Safari's status bar */
+  --band-mid: #1E64D4;       /* white text on this: 5.5:1 */
   --band-low: #3CB2EA;
   /* no top shine: the band's top edge must equal --band-top, the colour Safari paints behind its status bar (no seam) */
-  --band-bg: linear-gradient(180deg, var(--band-top) 0, var(--band-mid) calc(100% - 70px), var(--band-low) 100%);
+  --band-bg: linear-gradient(180deg, var(--band-top) 0, var(--band-mid) calc(100% - 84px), var(--band-low) 100%);
   --band-edge-h: 34px;       /* height of the wave edge drawn over the band's bottom */
   --on-band: #FFFFFF;
   --on-band2: rgba(255, 255, 255, .92);   /* secondary text in the band: 4.8:1 on --band-mid */
@@ -28,7 +28,7 @@
   --band-glass-line: rgba(255, 255, 255, .3);
   --band-glass-strong: rgba(255, 255, 255, .92);
   --band-banner: rgba(14, 23, 48, .24);
-  --theme: #1550C6;          /* meta theme-color: the band's top */
+  --theme: #1B5CD0;          /* meta theme-color: the band's top */
 
   /* ---- data marks (SVG) ---- */
   --c-deep: #0F3FB8;

@@ -128,7 +128,10 @@ export function dayGraph(o) {
   if (rated) {
     const SH = spotMode ? 78 : 92, sy = s => y + 8 + (1 - s / 10) * (SH - 8), base = y + SH;
     scoreY = sy;
-    const pts = light.filter(h => h.score != null).map(h => [X(h.hr), sy(h.score)]);
+    const sc = light.filter(h => h.score != null), pts = sc.map(h => [X(h.hr), sy(h.score)]);
+    // each score holds for its whole hour: carry the last one to the end of that hour, so a window that runs to the
+    // last daylight hour (e.g. 16-18) is filled to its end
+    if (pts.length) { const xe = X(sc[sc.length - 1].hr + 1); if (xe <= w + .5 && xe > pts[pts.length - 1][0]) pts.push([xe, pts[pts.length - 1][1]]); }
     const g = id('sg'), cl = id('sc');
     const line = mono(pts);
     const area = pts.length > 1 ? `${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base}Z` : '';
@@ -370,12 +373,12 @@ export function dayBar(score, { on = false, trend = false, w = 8, H = 34 } = {})
 // a banded horizontal scale with a marker (sheets): stops [[upper, colour]], labels per band
 export function scale(stops, labels, mark, w) {
   const max = stops[stops.length - 1][0];
-  let s = `<svg class="tracks" width="${w}" height="56" viewBox="0 0 ${w} 56" aria-hidden="true">`, a = 0;
+  let s = `<svg class="tracks" width="${w}" height="60" viewBox="0 0 ${w} 60" aria-hidden="true">`, a = 0;
   stops.forEach(([b, col], i) => {
     const x0 = a / max * w, x1 = b / max * w;
     s += `<rect x="${x0 + 1}" y="16" width="${Math.max(0, x1 - x0 - 2)}" height="10" rx="3" fill="${col}"/>`;
     const tw = textW(labels[i], 11, 650), cx = clampX((x0 + x1) / 2, tw / 2, 0, w);
-    s += `<text x="${cx}" y="43" text-anchor="middle" class="sl">${labels[i]}</text>`; a = b;
+    s += `<text x="${cx}" y="50" text-anchor="middle" class="sl">${labels[i]}</text>`; a = b;   // clear of the marker (y 29-36)
   });
   stops.slice(0, -1).forEach(([b]) => { s += `<text x="${b / max * w}" y="10" text-anchor="middle" class="kn">${b}</text>`; });
   if (mark != null) { const x = Math.max(4, Math.min(w - 4, Math.min(mark, max) / max * w)); s += `<path d="M${x.toFixed(1)},29 l-4,7 h8Z" fill="${C.ink}"/>`; }
