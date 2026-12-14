@@ -259,8 +259,8 @@ test('a failed automatic refresh is not retried every minute: next automatic try
   const f = state.data.fetched;
   failFetch = true;
   mock.timers.setTime(f + 3 * 3600e3);                        // well past due; earlier tests may have tried at other times
-  let n = fetchCalls; refreshIfDue(); await settle(); const first = fetchCalls - n;
-  assert.ok(first === 0 || first >= 3, 'either held by an earlier try or one full attempt');
+  let n = fetchCalls; await load(); assert.ok(fetchCalls > n, 'startup load tries and fails');
+  mock.timers.setTime(f + 3 * 3600e3 + 30e3); n = fetchCalls; refreshIfDue(); await settle(); assert.equal(fetchCalls, n, 'foreground 30 s after a failed startup: held');
   mock.timers.setTime(f + 3 * 3600e3 + 60e3);  n = fetchCalls; refreshIfDue(); await settle(); assert.equal(fetchCalls, n, '1 min later: held');
   mock.timers.setTime(f + 3 * 3600e3 + 14 * 60e3); n = fetchCalls; refreshIfDue(); await settle(); assert.equal(fetchCalls, n, '14 min later: held');
   mock.timers.setTime(f + 3 * 3600e3 + 16 * 60e3); n = fetchCalls; refreshIfDue(); await settle(); assert.ok(fetchCalls > n, '16 min later: tried again');

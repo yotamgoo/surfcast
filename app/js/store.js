@@ -60,12 +60,12 @@ export const sessionsReachable = () => state.sessions.filter(s => s.drive != nul
 // The stale / old banners stay for when that refetch fails or the phone is offline.
 export const REFRESH_MS = MAX_AGE_MS;   // 60 min
 export const isDue = (fetched, now = Date.now(), maxAge = REFRESH_MS) => fetched == null || !(now - fetched < maxAge);
-// After an automatic attempt, the next automatic one waits RETRY_MS, so a failing Open-Meteo (or a phone that says online
+// After any attempt, the next automatic one waits RETRY_MS, so a failing Open-Meteo (or a phone that says online
 // with no connection) is not asked every minute. Retry and the browser's online event call load() directly and are not held.
 export const RETRY_MS = 15 * 60 * 1000;
 let inflight = null; const dbBusy = new Set(), tried = new Map();
 export function load(force = false) { return inflight || (inflight = loadNow(force).finally(() => { inflight = null; })); }
-const mayTry = (k, now) => !(now - (tried.get(k) ?? -Infinity) < RETRY_MS) && (tried.set(k, now), true);
+const mayTry = (k, now) => !(now - (tried.get(k) ?? -Infinity) < RETRY_MS);
 // seed spots (one batched set of requests) and any database spot opened this visit; never the database in bulk
 export function refreshIfDue(now = Date.now()) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
@@ -84,7 +84,7 @@ async function loadNow(force = false) {
   const fresh = state.data && state.data.key === spotKey(spots) && Date.now() - state.data.fetched < MAX_AGE_MS;
   // a fresh forecast cache without the ensemble (first run after an ensemble failure) still refetches, or confidence never appears
   if ((fresh && state.ens && !force) || (!navigator.onLine && state.data)) return;
-  state.loading = true; emit();
+  state.loading = true; emit(); tried.set('seed', Date.now());   // any real attempt (startup, Retry, online) starts the gap
   try {
     const [d, e] = await Promise.all([fetchAll(spots), fetchEnsemble(spots).catch(() => null)]);
     state.data = d; if (e) { state.ens = e; cacheEnsemble(e); }
@@ -298,6 +298,7 @@ export async function loadDbSpot(rid, { force = false } = {}) {
   const fresh = data && data.bySpot?.[spot.id] && Date.now() - data.fetched < MAX_AGE_MS;
   if (data?.bySpot?.[spot.id]) { state.extra[spot.id] = makeExtra(spot, data, rid); emit(); }
   if ((fresh && !force) || (typeof navigator !== 'undefined' && !navigator.onLine && data)) return state.extra[spot.id] || null;
+  tried.set(rid, Date.now());
   try { data = await fetchAll([spot], { cacheKey: key }); state.extra[spot.id] = makeExtra(spot, data, rid); }
   catch { if (!state.extra[spot.id]) state.extra[spot.id] = null; }
   emit();

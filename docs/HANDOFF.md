@@ -33,8 +33,8 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     - store.js: selectors boardView / spotView / bestSessions / todayTomorrow / pulsesView / dataStatus.
   - Offline: the service worker was verified in the owner's Chrome. It installs, and the app renders from cache with the server down.
     The in-app browser pane cannot run service workers. Not yet seen in a browser: the age display with the internet itself off.
-- **UI: V16 baseline live 2026-12-14 19:53 IST at 6452392; Gate A for V16 passed; the spot database is still not published.**
-  Live shell cache `surfcast-shell-v10`. Later work on branch `v16-ui` (not pushed, not deployed, shell cache v11):
+- **UI: V16 baseline live 2026-12-14 19:53 IST at 6452392; Gate A for V16 passed. a138a81 live 2026-12-14 20:35 IST,
+  Gate B passed (spot database public), shell cache v12.** The manager publishes each verified update from branch `v16-ui`. Since the baseline:
   board list shows the top 5 with "All N spots"; day card as four tracks with numbers (`?tracks=2` trial: four separate cards);
   time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
@@ -45,7 +45,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   spot hero and the time-of-day tabs use the same rule (store.js `meanOf`). rating.js is unchanged.
 - **Refresh:** data older than 60 min (`MAX_AGE_MS`) is refetched quietly on open, on return to the foreground and on a
   1-minute timer while open; no banner while that runs. The stale (>3 h) and old (>24 h) banners show only when a refetch
-  fails or the phone is offline. One refresh = 5 Open-Meteo requests for all 17 seed spots (forecast: marine, GFS-Wave,
+  fails or the phone is offline; after any attempt the next automatic one waits 15 min (Retry is not held). One refresh = 5 Open-Meteo requests for all 17 seed spots (forecast: marine, GFS-Wave,
   weather; ensemble: marine, weather), about 140 weighted calls by Open-Meteo's counting (estimate). Database spots are
   never fetched in bulk: only one that is opened, which then refreshes on its own 60-minute clock while held this visit.
 - **Home base:** the hero label "Best near Kuta" opens a sheet of the three bases (Kuta Lombok, Canggu, Bukit); the choice
@@ -81,9 +81,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
 1. DONE 2026-12-14: validator passed, owner said yes at Gate A, V10 pushed and checked live (shell cache v7, 23 files,
    SW controlling, 17 seed spots, no spot-db request). Returning visitors see the old UI once, then V10 on the next load
    (cache-first shell refreshed in the background).
-2. Gate B: spot database public. This commit ("Spot database: prepare for publishing") tracks app/data/spot-db.json,
-   sets SPOT_DB_PUBLIC, precaches it and bumps the shell cache to v12. It is the top commit of `v16-ui` and goes out only
-   with the owner's yes; release without it = deploy the commit below it (shell v11, database off the public host).
+2. DONE 2026-12-14 20:35 IST: Gate B passed, spot database public (a138a81: file tracked, SPOT_DB_PUBLIC, precached, shell v12).
 3. Gate C: owner installs on iPhone and tests airplane mode. Not verified on a real phone so far.
 4. V16 follow-ups on branch `v16-ui`: owner reviews the screenshots in design/v16/app-shots/; on yes, merge into `public` and push.
 
