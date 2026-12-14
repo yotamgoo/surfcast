@@ -209,7 +209,10 @@ function factsSheet(v) {
 }
 
 // the table opens on the day selected in the strip
-function scrollToTableDay() { if (ui.view === 'table' && ui.day) requestAnimationFrame(() => { const el = document.getElementById('td' + ui.day); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 140 }); }); }
+function scrollToTableDay() { if (ui.view === 'table' && ui.day) requestAnimationFrame(() => { const el = document.getElementById('td' + ui.day); if (!el) return;
+  const top = el.getBoundingClientRect().top + scrollY - 140;
+  // headless screenshots cannot capture a scrolled window: in ?shot=1 mode the page scrolls inside #app instead
+  if (document.documentElement.dataset.shot) { document.documentElement.dataset.scrollshot = '1'; app.scrollTop = top; } else scrollTo({ top }); }); }
 addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 60), { passive: true });
 export const spot = {
   mount(el, p, c, id) { app = el; ctx = c; if (ui.id !== id) pending = null; ui.id = id; ui.day = +(p.get('day') || 0); ui.view = p.get('view') === 'table' ? 'table' : 'graph'; ui.hr = p.get('hr') != null ? +p.get('hr') : null; render(); scrollToTableDay(); },
