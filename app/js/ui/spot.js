@@ -1,8 +1,9 @@
 // Spot (V16): the sea band holds the nav, the spot and the day's best window with its score; then the hour under the cursor as a
 // glass card; the 16 days as a plain day list (day, best window, height, wind, score; days 11-16 under "Trend, lower confidence";
 // first 7, then all; tap a day to show it below);
-// Graph | Table. Graph: score curve, surf bars (Fun and Firing hours coloured), wind arrows drawn against the coast with a speed
-// line, tide relative to mean sea level; drag across it to read any hour. Table: every day, four windows each.
+// Graph | Table. Graph (P): four cards (score, surf bars, wind arrows against the coast with a speed line, tide relative to mean sea
+// level), each its own chart wider than the screen that scrolls sideways on its own under a fixed marker; the value at the marker
+// sits in a glass pill above the plot, the hour in one on the card's own axis. Table: every day, four windows each.
 // Database spots (search results that are not built-in spots) are fetched on open; facing unknown = no rating, swell and wind only.
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
@@ -10,12 +11,11 @@ import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
-import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1 } from './draw.js';
+import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW } from './draw.js';
 
-const H0 = 4, H1 = 20;
-const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false };
+const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
-let app = null, ctx = null, cache = new Map(), pending = null, G = null, SCALE = null;
+let app = null, ctx = null, cache = new Map(), pending = null, SCALE = null;
 
 const nowH = () => { const t = S.spotNowIso(ui.id); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
 const SV = d => { if (!cache.has(d)) cache.set(d, S.spotView(ui.id, d, { span: 16 })); return cache.get(d); };
@@ -37,12 +37,14 @@ function render() {
   // opened with no day after today's last daylight hour: show tomorrow, as the board does
   if (!ui.dayPicked && ui.day === 0 && ui.hr == null && nDays(v0) > 1 && !v0.hours.some(h => h.light && h.hr >= Math.floor(nowH()))) ui.day = 1;
   const v = SV(ui.day), sp = v.spot, rated = sp.ratable, isToday = ui.day === 0;
+  if (ui.sxDay !== ui.day) { ui.sx = {}; ui.sxDay = ui.day; }   // another day: all four cards start over
   // one scale per track for all the spot's days, so swiping days compares like with like
-  SCALE = trackScale(Array.from({ length: nDays(v0) }, (_, d) => ({ hours: SV(d).hours, rated })), TREND_FROM);
-  if (ui.hr == null) ui.hr = isToday ? Math.min(H1, Math.max(H0, Math.floor(nowH()))) : (bestW(v.days[ui.day])?.hr ?? 9);
+  SCALE = trackScale(Array.from({ length: nDays(v0) }, (_, d) => ({ hours: SV(d).hours, rated })), TREND_FROM, { h0: 3, h1: 21 });
   // the day's best 2-3 h: the session for a built-in spot; a database spot has no session list, so its day best (same rule)
   const dB = v.days[ui.day], own = dB && dB.best != null ? { score: dB.best, from: dB.bestFrom, to: dB.bestTo, peakHr: dB.bestHr } : null;
   const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || own : null;
+  // the "now" card (P: it no longer follows a cursor): now for today, the best window's first hour for another day
+  ui.nowHr = isToday ? Math.floor(nowH()) : (sess?.from ?? bestW(v.days[ui.day])?.hr ?? 9);
   const sub = [sp.region, [sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot', sp.drive != null ? `${sp.drive} min drive` : isFar(S.base(), sp) ? '' : 'boat'].filter(Boolean).map(esc).join(' · ');
   app.innerHTML = `
   <div class="minibar" aria-hidden="true"><a href="${backHref()}" class="mb-back press" data-back tabindex="-1">${ICON.back}</a><span class="nm">${esc(sp.name)}</span><button class="mb-info press" data-facts tabindex="-1" aria-label="Spot facts">${ICON.info}</button></div>
@@ -51,7 +53,7 @@ function render() {
     <section class="card hero2" id="now"></section>
     ${daysCard()}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
-    ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw" aria-label="The day hour by hour; drag across to read any hour"></div><p class="vh" id="gsum" aria-live="polite"></p>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
+    ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')} · ${buildTag()}</div>
       <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
   </main>`;
@@ -86,7 +88,7 @@ function heroHtml(v, s, rated) {
   }
   if (!s) return `<div class="hero sp"><div class="bw"><small>${ui.day === 0 ? 'Today' : esc(when)}</small><b class="msg">No daylight window left</b></div></div>`;
   const p = scoreParts(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size), weak = p.r === 'n' || p.r < 2;
-  return `<div class="hero sp"><button class="bw press" data-gohr="${s.peakHr}" aria-label="Put the cursor on the best window"><small>${weak ? 'Best hours' : 'Best'} ${esc(when)}</small><b${weak ? ' class="weak"' : ''}>${hrs(s.from, s.to)}</b></button>
+  return `<div class="hero sp"><button class="bw press" data-gohr="${s.from}" aria-label="Scroll the graphs to the best window"><small>${weak ? 'Best hours' : 'Best'} ${esc(when)}</small><b${weak ? ' class="weak"' : ''}>${hrs(s.from, s.to)}</b></button>
     <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>`;
 }
 const weakSess = (v, s) => { if (!s) return true; const p = scoreParts(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size); return p.r === 'n' || p.r < 2; };
@@ -101,17 +103,17 @@ function tideNext(v, isToday, hr) {
   const m = Math.round((n.hr - (hr ?? nowH())) * 60);
   return `${n.k} in ${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 }
-const atNow = isToday => isToday && ui.hr === Math.floor(nowH());
-function nowCard(v, isToday) {
-  const h = v.hours.find(x => x.hr === ui.hr), rated = v.spot.ratable, trend = tier(ui.day) === 'trend';
+function nowCard(v, isToday, s) {
+  const h = v.hours.find(x => x.hr === ui.nowHr), rated = v.spot.ratable, trend = tier(ui.day) === 'trend';
   if (!h) return '<p class="hl">No data for this hour.</p>';
-  const label = atNow(isToday) ? `Now · ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)} · ${hh(ui.hr)}:00`;
+  const label = isToday ? `Now · ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)} · ${hh(ui.nowHr)}:00${s?.from === ui.nowHr ? ' · best window starts' : ''}`;
   const dark = !h.light, p = scoreParts(h.score, h.factors?.size);
   const conf = !trend && h.conf ? ` · ${({ medium: 'med.', high: 'high', low: 'low' })[h.conf.label] ?? h.conf.label} conf.` : '';
-  const right = !rated ? '<b class="nil">-</b><span>no rating</span>' : dark ? '<b class="nil">-</b><span>dark</span>' : `<b>${p.num}</b><span>${wordHtml(p)}</span>`;
+  // a dark hour: just "dark", no lone dash over it (manager review)
+  const right = !rated ? '<b class="nil">-</b><span>no rating</span>' : dark ? '<span class="dk">dark</span>' : `<b>${p.num}</b><span>${wordHtml(p)}</span>`;
   const blocked = rated && outsideWindow(h.dominantSwD, v.spot.swell) > 0;
-  const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, atNow(isToday) ? nowH() : ui.hr);
-  return `<div class="hl">${label}${dark ? ' · dark' : ''}${trend ? ' · trend' : ''}</div>
+  const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, isToday ? nowH() : ui.nowHr);
+  return `<div class="hl">${label}${trend ? ' · trend' : ''}</div>
     <div class="hm"><div class="hh"><div class="hv">${rated ? `<b>${rangeFor(h.hb, ui.day)}</b><u>m</u><button class="est press" data-est aria-label="Height is an estimate">est.</button>` : `<b>${h.swH?.toFixed(1) ?? '-'}</b><u>m swell</u>`}</div>
       <div class="hc">${rated ? `${bodyHigh(h.hb)}${conf}` : 'open ocean · facing unknown, so no break height or rating'}</div></div>
       <div class="hs">${right}</div></div>
@@ -162,44 +164,82 @@ function daysCard() {
     ${n > SHOW && ui.day < SHOW ? `<button class="morebtn press" type="button" aria-expanded="${all}" aria-controls="daylist" data-moredays>${all ? 'Show less' : `All ${n} days`}${ICON.chev}</button>` : ''}</section>`;
 }
 
-// ---------- graph ----------
+// ---------- graph (P): four independent cards, each scrolling sideways under its own fixed marker ----------
+const MARK = .4;   // the marker sits 40% from the scale: more of the coming hours in view than the past ones
+// the day's range: first light to last light plus an hour of grey night either side (04-20 when the sun times are missing)
+const span = v => ({ h0: Math.max(0, Math.floor(v.sun?.dawn ?? 5) - 1), h1: Math.min(23, Math.ceil(v.sun?.dusk ?? 19) + 1) });
+let GR = null;   // the drawn graph: geometry and per-card values, read on scroll
 function draw(v, isToday, s) {
   const el = document.getElementById('now');
-  el.innerHTML = nowCard(v, isToday);
+  el.innerHTML = nowCard(v, isToday, s);
   el.querySelector('[data-est]')?.addEventListener('click', () => estSheet(v, isToday));
+  // N: the band follows the spot's local time today, the best window's first hour on another day
+  applySky(skyAt(isToday ? nowH() : ui.nowHr, v.sun));
   const gw = document.getElementById('gw'); if (!gw) return;
-  const h = v.hours.find(x => x.hr === ui.hr), weak = weakSess(v, s), rated = v.spot.ratable;
-  const label = atNow(isToday) ? 'Now' : `${hh(ui.hr)}:00`;
-  // the four track cards the board uses, with a cursor through all of them; the headers read the cursor hour
-  applySky(skyAt(atNow(isToday) ? nowH() : ui.hr, v.sun));   // N: the band follows the cursor hour at the spot
-  G = boardTracks({ w: cardW(), hours: v.hours, h0: H0, h1: H1, rated, off: rated ? v.spot.offshore : null,
-    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
-    cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label } });
-  const dark = !h?.light, p = h && !dark && h.score != null ? scoreParts(h.score, h.factors?.size) : null;
-  // the value at the cursor hour sits in a pill beside the cursor in each track (owner); the card names keep only name and unit
-  const pills = {
-    score: p ? `${p.num} ${p.word}` : 'dark',
-    waves: rated ? (dark || h?.hb == null ? '-' : `${rangeFor(h.hb, ui.day)} m`) : h?.swH == null ? '-' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`,
-    wind: h?.wind == null ? '-' : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`,
-    tide: h?.sea == null ? '-' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`,
+  const weak = weakSess(v, s), rated = v.spot.ratable, { h0, h1 } = span(v);
+  // about 1.8 screens for the daylight hours (owner: "bigger, with scrolling"), never under 36 px an hour
+  const vwS = cardW() - AXW, mx = Math.round(vwS * MARK), day = Math.max(6, (v.sun?.dusk ?? 19) - (v.sun?.dawn ?? 5));
+  const pxh = Math.max(36, Math.min(72, Math.round(vwS * 1.8 / day)));
+  const T = boardTracks({ hours: v.hours, h0, h1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
+    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend', scroll: { pxh, padL: mx, padR: vwS - mx } });
+  const val = (k, h) => {   // the value pill's text at an hour ('' hides it)
+    if (!h) return '';
+    const dark = !h.light;
+    if (k === 'score') { if (dark || h.score == null) return 'dark'; const p = scoreParts(h.score, h.factors?.size); return `${p.num} ${p.word}`; }
+    if (k === 'waves') return rated ? (dark || h.hb == null ? '' : `${rangeFor(h.hb, ui.day)} m`) : h.swH == null ? '' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`;
+    if (k === 'wind') return h.wind == null ? '' : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`;
+    return h.sea == null ? '' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`;
   };
-  G = boardTracks({ w: cardW(), hours: v.hours, h0: H0, h1: H1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
-    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
-    cursor: { hr: ui.hr, at: atNow(isToday) ? Math.min(H1, nowH()) : null, label, pills } });
-  const cards = [
-    ...(rated ? [['Score', '', G.score, pills.score]] : []),
-    rated ? ['Waves', 'm · estimate', G.waves, pills.waves] : ['Swell', 'm', G.waves, pills.waves],
-    ['Wind', 'kn', G.wind, pills.wind],
-    ['Tide', 'm', G.tide, h?.sea == null ? 'not forecast' : pills.tide.replace('↑', 'rising').replace('↓', 'falling')],
-  ];
+  const cards = [...(rated ? [['score', 'Score', '']] : []), ['waves', rated ? 'Waves' : 'Swell', rated ? 'm · estimate' : 'm'], ['wind', 'Wind', 'kn'], ['tide', 'Tide', 'm']];
   const rise = v.sun?.rise, set = v.sun?.set;
   // first light (civil dawn) beside sunrise, last light beside sunset (L); the swell is in the "now" card
   const lt = (k, x) => (x == null ? '' : `<span><i>${k}</i> ${hhmm(x)}</span>`);
   const foot = `<div class="gfoot"><div>${lt('First light', v.sun?.dawn)}${lt('Sunrise', rise)}</div><div>${lt('Sunset', set)}${lt('Last light', v.sun?.dusk)}</div></div>`;
-  gw.innerHTML = cards.map(([n, unit, g], i) => `<div class="card trkc"><div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${g}${i === cards.length - 1 ? G.axis + foot : ''}</div>`).join('');
-  // one polite summary for screen readers, not one per card
-  const sum = document.getElementById('gsum'), txt = `${label}: ${cards.map(([n, , , val]) => `${n.toLowerCase()} ${val === '-' ? 'none' : val}`).join('; ')}`;
-  if (sum && sum.textContent !== txt) sum.textContent = txt;
+  gw.innerHTML = cards.map(([k, n, unit], i) => {
+    const g = T[k], chart = g.startsWith('<svg');
+    return `<div class="card trkc" data-k="${k}"><div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${chart
+      ? `<div class="tw" style="--mx:${AXW + mx}px"><div class="lane"><span class="vpill"></span></div><div class="trow">${T.gutters[k]}<div class="scr" tabindex="0" role="group" aria-label="${n} through the day: scroll sideways to read any hour">${g}</div></div><i class="mk"></i><span class="tpill"></span></div><p class="vh" aria-live="polite"></p>`
+      : g}${i === cards.length - 1 ? foot : ''}</div>`;
+  }).join('');
+  GR = { h0, h1, pxh, mx, val, hours: v.hours, isToday, T };
+  // each card opens on its own last hour (kept across re-renders), else ?hr=, else now (today) or the best window's start
+  const open = isToday ? Math.min(h1, Math.max(h0, nowH())) : (s?.from ?? bestW(v.days[ui.day])?.hr ?? 9);
+  gw.querySelectorAll('.trkc[data-k]').forEach(c => {
+    const scr = c.querySelector('.scr'); if (!scr) return;
+    const k = c.dataset.k, hr = Math.min(h1, Math.max(h0, ui.sx[k] ?? ui.hr ?? open));
+    scr.scrollLeft = (hr - h0) * pxh;
+    c._hx = [...scr.querySelectorAll('.hx')].map(t => [t, (+t.dataset.h - h0) * pxh + mx]);
+    upd(c, true);
+  });
+}
+// one card's pills from its scroll position: text only (and the hour labels under the time pill hidden), no layout work
+function upd(c, now = false) {
+  const scr = c.querySelector('.scr'), k = c.dataset.k, { h0, h1, pxh, mx, val, hours, isToday } = GR;
+  const f = Math.min(h1, Math.max(h0, h0 + scr.scrollLeft / pxh)), hr = Math.round(f);
+  ui.sx[k] = f;
+  if (c._hr === hr && !now) return;
+  c._hr = hr;
+  const h = hours.find(x => x.hr === hr), t = isToday && hr === Math.round(nowH()) ? 'Now' : `${hh(hr)}:00`, vt = val(k, h);
+  const vp = c.querySelector('.vpill'), tp = c.querySelector('.tpill');
+  vp.textContent = vt; vp.hidden = !vt; tp.textContent = t;
+  const half = textW(t, 12.5, 700) / 2 + 12 + 10, xm = scr.scrollLeft + mx;   // time pill half width, its gap, half an hour label
+  for (const [el, x] of c._hx) { const hide = Math.abs(x - xm) < half; if (el._h !== hide) { el._h = hide; el.style.visibility = hide ? 'hidden' : ''; } }
+  clearTimeout(c._sum);
+  c._sum = setTimeout(() => { const p = c.querySelector('p.vh'), name = c.querySelector('.th span').firstChild.textContent.trim(), s = `${name} at ${t}: ${vt || 'none'}`; if (p.textContent !== s) p.textContent = s; }, now ? 0 : 400);
+}
+function bindGraph() {
+  const gw = document.getElementById('gw'); if (!gw) return;
+  gw.querySelectorAll('.trkc[data-k]').forEach(c => {
+    const scr = c.querySelector('.scr'); if (!scr) return;
+    let raf = 0;
+    scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; upd(c); }); }, { passive: true });
+    // a tap scrolls that hour under the marker
+    scr.addEventListener('click', e => {
+      const { h0, h1, pxh, mx } = GR, x = e.clientX - scr.getBoundingClientRect().left + scr.scrollLeft;
+      const hr = Math.min(h1, Math.max(h0, Math.round(h0 + (x - mx) / pxh)));
+      scr.scrollTo({ left: (hr - h0) * pxh, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  });
 }
 
 // ---------- table ----------
@@ -224,8 +264,8 @@ function tableHtml(v0) {
 
 // ---------- sheets ----------
 function estSheet(v, isToday) {
-  const h = v.hours.find(x => x.hr === ui.hr);
-  sheet('Height is an estimate', estimateHtml(v.spot.ratable ? h?.hb : null, tier(ui.day) === 'trend', atNow(isToday) ? 'Now' : `${dayName(v.date, ui.day)} ${hh(ui.hr)}:00`));
+  const h = v.hours.find(x => x.hr === ui.nowHr);
+  sheet('Height is an estimate', estimateHtml(v.spot.ratable ? h?.hb : null, tier(ui.day) === 'trend', isToday ? 'Now' : `${dayName(v.date, ui.day)} ${hh(ui.nowHr)}:00`));
 }
 function factsSheet(v) {
   const s = v.spot, f = k => (s.conf[k] === 's' ? 'sourced' : 'assumption');
@@ -245,31 +285,26 @@ function factsSheet(v) {
     ${s.db ? `<p class="sm">${s.ratable ? 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.' : 'From the spot database. Its facing is unknown, so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
     <div class="lg"><span>${arrowSvg(0, 'off')} offshore</span><span>${arrowSvg(90, 'cross')} cross</span><span>${arrowSvg(180, 'on')} onshore</span>
       <span><svg width="10" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="13" rx="2" fill="none" stroke="var(--ink4)" stroke-dasharray="2 2"/></svg> dark</span></div>
-    <p class="sm">Drag across the graph to read any hour. Coloured bars are Fun and Firing hours (on a day whose best is Surfable, Surfable too); the shaded column is the best window. Arrows point where the wind blows, drawn against the coast: down is offshore.</p>`);
+    <p class="sm">Scroll a graph sideways to read any hour at its marker; tap an hour to bring it there. Coloured bars are Fun and Firing hours (on a day whose best is Surfable, Surfable too); the shaded column is the best window. Arrows point where the wind blows, drawn against the coast: down is offshore.</p>`);
 }
 
 function bind(v, isToday, s) {
   bindNav();
   const rerender = () => { render(); scrollToTableDay(); };
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
-    ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; if (ui.day >= SHOW) ui.more = true; ctx.setQ({ day: ui.day || null, hr: null }); render(); showDay(); });
+    ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; ui.sx = {}; if (ui.day >= SHOW) ui.more = true; ctx.setQ({ day: ui.day || null, hr: null }); render(); showDay(); });
   const mb = app.querySelector('[data-moredays]');
   if (mb) mb.onclick = () => { const y = scrollY; ui.more = !ui.more; render(); scrollTo(0, y); app.querySelector('[data-moredays]')?.focus({ preventScroll: true }); };
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
-  app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
+  app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.sx = {}; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
-  app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.hr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
+  app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
   app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));
   const go = app.querySelector('.hero [data-gohr]');
-  if (go) go.onclick = () => { ui.hr = +go.dataset.gohr; ctx.setQ({ hr: ui.hr }); if (ui.view === 'graph') draw(v, isToday, s); else { ui.view = 'graph'; ctx.setQ({ view: null }); render(); } };
-  const gw = document.getElementById('gw');
-  if (gw) {
-    const pick = e => { const r = gw.querySelector('svg.tracks').getBoundingClientRect(), hr = G.hrAt(e.clientX - r.left); if (hr !== ui.hr) { ui.hr = hr; draw(v, isToday, s); } };
-    gw.addEventListener('pointerdown', e => { pick(e); gw.setPointerCapture(e.pointerId); });
-    gw.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') pick(e); });
-    gw.addEventListener('pointerup', () => ctx.setQ({ hr: ui.hr }));
-  }
+  // the hero's best window: all four cards to its first hour
+  if (go) go.onclick = () => { ui.hr = +go.dataset.gohr; ui.sx = {}; ctx.setQ({ hr: ui.hr }); if (ui.view === 'graph') { draw(v, isToday, s); bindGraph(); } else { ui.view = 'graph'; ctx.setQ({ view: null }); render(); } };
+  bindGraph();
 }
 
 // a tapped day is shown below: bring the Graph / Table into view (on a tap only, never on open)
@@ -295,8 +330,8 @@ const onScroll = y => document.body.classList.toggle('scrolled', y > 110);
 addEventListener('scroll', () => { if (document.documentElement.dataset.route === 'spot') onScroll(scrollY); }, { passive: true });
 export const spot = {
   mount(el, p, c, id) {
-    app = el; ctx = c; if (ui.id !== id) { pending = null; ui.more = false; } ui.id = id; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph'; if (p.get('days') === 'all') ui.more = true;   // ?days=all: checks only
-    ui.hr = p.get('hr') != null ? +p.get('hr') : null; render(); scrollToTableDay();
+    app = el; ctx = c; if (ui.id !== id) { pending = null; ui.more = false; ui.sx = {}; } ui.id = id; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph'; if (p.get('days') === 'all') ui.more = true;   // ?days=all: checks only
+    const hr = p.get('hr') != null ? +p.get('hr') : null; if (hr !== ui.hr) ui.sx = {}; ui.hr = hr; render(); scrollToTableDay();
     app.onscroll = () => onScroll(app.scrollTop);   // ?shot=1 screenshots scroll #app, not the window
   },
   update() { render(); },

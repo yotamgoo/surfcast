@@ -105,7 +105,7 @@ function scaleOf(id) {
   if (scData !== S.state.data) { scData = S.state.data; scMemo.clear(); }
   if (!scMemo.has(id)) {
     const v0 = S.spotView(id, 0, { span: 16 }), n = v0.days.filter(d => d.windows.length).length || 1;
-    scMemo.set(id, trackScale(Array.from({ length: n }, (_, d) => ({ hours: d ? S.spotView(id, d, { span: 16 }).hours : v0.hours, rated: v0.spot.ratable })), TREND_FROM));
+    scMemo.set(id, trackScale(Array.from({ length: n }, (_, d) => ({ hours: d ? S.spotView(id, d, { span: 16 }).hours : v0.hours, rated: v0.spot.ratable })), TREND_FROM, { h0: 6, h1: 20 }));
   }
   return scMemo.get(id);
 }

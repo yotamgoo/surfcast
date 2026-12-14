@@ -125,9 +125,9 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .tracks .wl { font-size: 11px; font-weight: 700; fill: var(--white); }
 .tracks .bl { font-size: 11px; font-weight: 700; fill: var(--deep); }
 .tracks .kn { font-size: 10px; font-weight: 650; fill: var(--ink3); }
-.tracks .ax { font-size: 11px; font-weight: 600; fill: var(--ink3); }
+.tracks .ax { font-size: 12.5px; font-weight: 600; fill: var(--ink3); }
 .tracks .cp { font-size: 11px; font-weight: 700; fill: var(--white); font-variant-numeric: tabular-nums; }   /* the time pill and the value pills: one set */
-.tracks .yl { font-size: 11px; font-weight: 600; fill: var(--ink3); font-variant-numeric: tabular-nums; }   /* the scale on the left */
+.tracks .yl { font-size: 12.5px; font-weight: 600; fill: var(--ink3); font-variant-numeric: tabular-nums; }   /* the scale on the left */
 .tracks .ol { font-size: 10px; font-weight: 650; fill: var(--ink3); }
 .tracks .od { font-size: 10px; font-weight: 600; fill: var(--ink3); }
 .tracks .oe { font-size: 10.5px; font-weight: 650; fill: var(--ink2); }
@@ -154,7 +154,6 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .seg button[aria-pressed="true"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 4px rgba(14, 23, 48, .1); }
 .daycard { display: block; margin-top: var(--sp-12); padding: 12px var(--card-pad); }
 .page > .daycard:first-child { padding-top: var(--sp-16); }
-.gw { touch-action: pan-y; cursor: ew-resize; }
 .gfoot { display: flex; justify-content: space-between; gap: var(--sp-8); margin-top: var(--sp-4); padding-top: 9px; box-shadow: 0 -1px 0 var(--hair); font-size: var(--fs-11_5); font-weight: 600; color: var(--ink2); white-space: nowrap; }
 .gfoot > div { display: flex; flex-direction: column; gap: 3px; }
 .gfoot > div:last-child { align-items: flex-end; }
@@ -349,7 +348,7 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .morebtn[aria-expanded="true"] svg { transform: rotate(-90deg); }
 .morebtn:focus-visible { outline: 2px solid var(--deep); outline-offset: -2px; border-radius: 10px; }
 /* day tracks as four glass cards (board day card and the spot graph) */
-.tracks .tv { font-size: 11px; font-weight: 650; fill: var(--ink2); }
+.tracks .tv { font-size: 12.5px; font-weight: 650; fill: var(--ink2); }
 .trkc .th { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-10); margin-bottom: var(--sp-6); }
 .th > span { font-size: var(--fs-12_5); font-weight: 700; color: var(--ink2); white-space: nowrap; }
 .th > span i { font-style: normal; font-weight: 600; color: var(--ink3); margin-left: 2px; }   /* the unit of the track's scale */
@@ -360,6 +359,28 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .page > .trk2:first-child { margin-top: 0; }
 .trkc { display: block; padding: var(--sp-12) var(--card-pad); }
 .trkc .tracks + .tracks { margin-top: var(--sp-2); }
+/* P: a spot track card scrolls sideways on its own under a fixed marker. The scale is a gutter beside the scroller (nothing shows
+   through it); the value pill has its own lane above the plot and the time pill sits on the card's own hour axis, both glass. */
+.tw { position: relative; }
+.lane { position: relative; height: 32px; }
+.trow { display: flex; }
+.trow .gut { flex: none; }
+.scr { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y;
+  position: relative; z-index: 1; cursor: pointer;
+  /* marks fade out at the edges as they scroll by instead of being cut */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
+.scr::-webkit-scrollbar { display: none; }
+.scr:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+.mk { position: absolute; left: var(--mx); top: 6px; bottom: 26px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: .78; z-index: 0; pointer-events: none; }
+.vpill, .tpill { position: absolute; z-index: 2; pointer-events: none; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums;
+  padding: 0 11px; height: 26px; line-height: 26px; border-radius: 13px; background: rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(14, 23, 48, .12), 0 2px 8px rgba(15, 40, 110, .12); }
+.vpill { left: calc(var(--mx) + 8px); top: 2px; }
+.tpill { left: var(--mx); bottom: 0; transform: translateX(-50%); }
+.vpill[hidden] { display: none; }
+@media (prefers-reduced-transparency: reduce) { .vpill, .tpill { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.hs .dk { font-size: var(--fs-16); font-weight: 700; color: var(--ink3); }
 .trk-none { font-size: var(--fs-12_5); color: var(--ink3); padding: var(--sp-4) 0; }
 /* home base: the hero label names the base and opens the base sheet */
 .herolink { display: block; color: inherit; }

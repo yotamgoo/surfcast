@@ -2,7 +2,7 @@
 // so the rotation is checked against score.js's own wind kind for every seed spot and every wind direction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { relOf, dial, mono, kindOf, innerW, pageX, boardTracks, trackScale, AXW } from '../app/js/ui/draw.js';
+import { relOf, dial, mono, kindOf, innerW, pageX, boardTracks, trackScale, AXW, ticksTo } from '../app/js/ui/draw.js';
 import { windRel, offshoreDir } from '../app/js/score.js';
 import { allSpots } from '../app/js/spots.js';
 
@@ -31,30 +31,29 @@ test('mono() survives 0 and 1 points; widths follow the page-margin rule', () =>
   assert.equal(pageX(360), 16); assert.equal(pageX(390), 20);
   assert.equal(innerW(390), 390 - 40 - 32); assert.equal(innerW(360), 360 - 32 - 32); assert.equal(innerW(1000), 480 - 40 - 32);
 });
-test('charts draw without NaN on nulls (dark hours, no tide, no wind)', () => {
+test('charts draw without NaN on nulls (dark hours, no tide, no wind), fitted and scrolling', () => {
   const hours = Array.from({ length: 24 }, (_, hr) => ({ hr, light: hr >= 6 && hr <= 18, score: hr >= 6 && hr <= 18 ? 5 : null, hb: hr % 5 ? 1 : null,
     swH: 1, wind: hr % 7 ? 8 : null, windD: 90, windKind: 'cross', sea: null, factors: { size: 1 } }));
-  for (const rated of [true, false]) {
-    const t = boardTracks({ w: 318, hours, h0: 4, h1: 20, rated, off: rated ? 0 : null, win: { from: 9, to: 11 }, tide: null, sun: { rise: 6.2, set: 18.4 }, cursor: { hr: 10, label: 'Now' } });
-    const all = t.score + t.waves + t.wind + t.tide + t.axis;
+  for (const rated of [true, false]) for (const scroll of [null, { pxh: 40, padL: 100, padR: 150 }]) {
+    const t = boardTracks({ w: 318, hours, h0: 4, h1: 20, rated, off: rated ? 0 : null, win: { from: 9, to: 11 }, tide: null, sun: { rise: 6.2, set: 18.4 }, scroll });
+    const all = t.score + t.waves + t.wind + t.tide + t.axis + Object.values(t.gutters).join('');
     assert.ok(!/NaN|undefined/.test(all)); assert.match(t.tide, /Not forecast/);
     assert.equal(t.score === '', !rated, 'no score track for an unrated spot');
-    assert.equal((all.match(/class="cur"/g) || []).length, rated ? 3 : 2, 'the cursor line runs through every drawn track (tide not forecast here)');
-    assert.match(t.axis, />Now</); assert.equal(t.hrAt(t.X(13)), 13);
+    assert.ok(!/class="cur"|class="vp"/.test(all), 'no cursor drawn in the svg any more (P: the marker and pills are the card\'s)');
   }
 });
 
-test('board tracks: four svgs on one width and X, a vertical scale on each, score values at the ticks', () => {
+test('board tracks (fitted): four svgs on one width and X, a vertical scale on each, score values at the ticks', () => {
   const hours = Array.from({ length: 24 }, (_, hr) => ({ hr, light: hr >= 6 && hr <= 17, score: hr >= 6 && hr <= 17 ? 3 + hr / 4 : null, hb: 1.2,
     wind: 4 + (hr % 5), windD: 180, windKind: 'offshore', sea: Math.sin(hr / 2) }));
   const tide = { highs: [{ hr: 9.4, sea: 1 }], lows: [{ hr: 12.6, sea: -1 }] };
   for (const w of [288, 318, 358]) {
     const T = boardTracks({ w, hours, h0: 6, h1: 18, off: 0, win: { from: 16, to: 18 }, tide });
     for (const k of ['score', 'waves', 'wind', 'tide', 'axis']) { assert.match(T[k], new RegExp(`width="${w}"`), `${k} ${w}`); assert.ok(!/NaN|undefined/.test(T[k]), k); }
-    const vals = k => [...T[k].matchAll(/class="tv">([^<]+)</g)].map(m => m[1]), yl = k => [...T[k].matchAll(/class="yl">([^<]+)</g)].map(m => m[1]);
+    const vals = k => [...T[k].matchAll(/class="tv halo">([^<]+)</g)].map(m => m[1]), yl = k => [...T[k].matchAll(/class="yl">([^<]+)</g)].map(m => m[1]);
     assert.ok(vals('score').length >= 3 && vals('score').every(v => /^\d+\.\d$/.test(v)), 'score to one decimal');
     assert.deepEqual(yl('score'), ['0', '5', '10']);
-    assert.deepEqual(yl('waves'), ['0', '1', '2'], 'waves 1.2-1.5 m: a 2 m scale');
+    assert.deepEqual(yl('waves'), ['0', '0.5', '1', '1.5'], 'waves 1.2-1.5 m: the tightest round scale, 1.5 m');
     assert.deepEqual(yl('wind'), ['0', '5', '10'], 'wind up to 8 kn: a 10 kn scale');
     assert.deepEqual(yl('tide'), ['+1', '0', '-1'], 'tide around the mean');
     assert.equal(vals('waves').length + vals('wind').length, 0, 'waves and wind read off the scale');
@@ -65,34 +64,29 @@ test('board tracks: four svgs on one width and X, a vertical scale on each, scor
   assert.match(boardTracks({ w: 318, hours: hours.map(h => ({ ...h, sea: null })), h0: 6, h1: 18 }).tide, /Not forecast/);
 });
 
-test('track scales: one per spot over all its days, on round values', () => {
+test('track scales: the tightest round maximum covering the spot\'s days (manager review: no squashed data)', () => {
   const day = (hb, wind, sea) => ({ hours: [{ hr: 9, light: true, hb, wind, sea }] });
-  assert.deepEqual(trackScale([day(.8, 6, .4), day(2.6, 14, -1.2)]), { wmax: 4, kmax: 20, tamp: 1.5 });
-  assert.deepEqual(trackScale([{ rated: false, hours: [{ hr: 9, light: true, swH: 1.7, wind: 3, sea: .2 }] }]), { wmax: 2, kmax: 10, tamp: .5 });
+  assert.deepEqual(trackScale([day(.8, 6, .4), day(2.6, 14, -1.2)]), { wmax: 3, kmax: 15, tamp: 1.5 });
+  assert.deepEqual(trackScale([{ rated: false, hours: [{ hr: 9, light: true, swH: 1.7, wind: 3, sea: .2 }] }]), { wmax: 2, kmax: 5, tamp: .5 });
+  assert.deepEqual(trackScale([day(.6, 4, 1.1)]), { wmax: 1, kmax: 5, tamp: 1.5 }, 'the review case: 0.6-0.8 m, 3-6 kn, +-1.1 m');
+  assert.equal(trackScale([{ hours: [{ hr: 23, light: true, hb: 3, wind: 40, sea: 3 }, { hr: 9, light: true, hb: .6, wind: 4, sea: .4 }] }], 99, { h0: 3, h1: 21 }).kmax, 5, 'hours outside the drawn range do not count');
+  assert.deepEqual(ticksTo(1.5), [0, .5, 1, 1.5]); assert.deepEqual(ticksTo(10), [0, 5, 10]); assert.deepEqual(ticksTo(20), [0, 10, 20]); assert.deepEqual(ticksTo(15), [0, 5, 10, 15]);
   // the scale is passed in: the same marks for two days with different maxima
   const hours = Array.from({ length: 13 }, (_, i) => ({ hr: 6 + i, light: true, score: 5, hb: 1, wind: 5, windD: 0, sea: 0 }));
-  const sc = { wmax: 4, kmax: 20, tamp: 1 };
-  assert.deepEqual([...boardTracks({ w: 318, hours, h0: 6, h1: 18, scale: sc }).waves.matchAll(/class="yl">([^<]+)</g)].map(m => m[1]), ['0', '2', '4']);
+  assert.deepEqual([...boardTracks({ w: 318, hours, h0: 6, h1: 18, scale: { wmax: 4, kmax: 20, tamp: 1 } }).waves.matchAll(/class="yl">([^<]+)</g)].map(m => m[1]), ['0', '2', '4']);
 });
 
-test('value pills: beside the cursor, flipped left at the right edge, clear of the mark, labels step aside', () => {
-  const hours = Array.from({ length: 17 }, (_, i) => ({ hr: 4 + i, light: i >= 2 && i <= 14, score: 6, hb: 1.2, wind: 8, windD: 0, windKind: 'offshore', sea: Math.sin(i / 2) }));
-  const pills = { score: '6.0 Fun', waves: '1.0-1.3 m', wind: '8 kn offshore', tide: 'mid +0.5 m ↑' };
-  const box = (svg) => { const m = svg.match(/<g class="vp"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="18"/); return m && { x: +m[1], y: +m[2], w: +m[3] }; };
-  for (const hr of [12, 20]) {
-    const T = boardTracks({ w: 318, hours, h0: 4, h1: 20, cursor: { hr, label: `${hr}:00`, pills }, scale: { wmax: 2, kmax: 10, tamp: 1 } });
-    const xc = T.X(hr);
-    for (const k of ['score', 'waves', 'wind', 'tide']) {
-      const b = box(T[k]); assert.ok(b, k);
-      assert.ok(b.x >= 0 && b.x + b.w <= 318 + .5, `${k} inside the card at ${hr}`);
-      assert.ok(hr === 20 ? b.x + b.w <= xc - 5 : b.x >= xc + 5, `${k} ${hr === 20 ? 'left' : 'right'} of the cursor`);
-      assert.ok(T[k].includes(`>${pills[k].replace('↑', '↑')}<`), `${k} text`);
-    }
-    // score 6.0: the point sits at y = 20 + .4 * 54; the pill is wholly above it
-    if (hr === 12) { const sb = box(T.score); assert.ok(sb.y + 18 <= 20 + .4 * 54 - 6, 'score pill above its point'); }   // 20:00 is dark: no point
+test('scrolling tracks (P): a wide chart padded so every hour reaches the marker, its own hour axis, the scale in a separate gutter', () => {
+  const hours = Array.from({ length: 24 }, (_, hr) => ({ hr, light: hr >= 6 && hr <= 18, score: 6, hb: 1, wind: 8, windD: 0, windKind: 'offshore', sea: Math.sin(hr / 2) }));
+  const T = boardTracks({ hours, h0: 5, h1: 20, off: 0, scroll: { pxh: 40, padL: 110, padR: 165 }, scale: { wmax: 1.5, kmax: 10, tamp: 1 } });
+  assert.equal(T.w, 110 + 165 + 15 * 40); assert.equal(T.X(5), 110); assert.equal(T.X(20), T.w - 165);
+  for (const k of ['score', 'waves', 'wind', 'tide']) {
+    assert.match(T[k], new RegExp(`width="${T.w}"`)); assert.ok(!/class="yl"/.test(T[k]), `${k}: the scale is not in the scrolling chart`);
+    assert.match(T.gutters[k], new RegExp(`width="${AXW}"`)); assert.match(T.gutters[k], /class="yl"/);
+    assert.equal((T[k].match(/class="ax hx"/g) || []).length, 16, `${k}: its own axis, every hour at 40 px an hour`);
   }
-  // a dash means no value: no pill
-  assert.equal(box(boardTracks({ w: 318, hours, h0: 4, h1: 20, cursor: { hr: 12, label: '12:00', pills: { ...pills, waves: '-' } } }).waves), null);
+  assert.equal(T.axis, '', 'no shared axis when scrolling');
+  assert.ok(T.st >= 36);
 });
 
 test('swell dial (M): from its direction against the coast, window arc, blue inside and grey outside, compass when unrated', async () => {

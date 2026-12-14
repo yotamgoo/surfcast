@@ -75,17 +75,26 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     sheets, the search field, the title bar and a status-bar strip on the scrolled board are glass; floating controls (All N
     spots, the title bar's back and info buttons, the sheet's close button) are glass capsules; the first card sits deep in
     the band. Text on glass measured at 4.5:1 or more over the bluest backdrop it can sit on (that is why --ink3 is darker).
-  - Tracks read like ordinary charts (owner): each track card has a vertical scale on the left (light grey ticks, faint grid
-    lines; the unit beside the card name): score 0-5-10, waves (or swell) and wind on round maxima, the tide around the mean
-    (0 on the dashed line). The scales are the spot's, over all its days (draw.js trackScale), so swiping days compares like
-    with like. Waves and wind read off the scale (no values at the ticks); the score keeps its values at 6/9/12/15 and the
-    tide its highs and lows. On the spot screen the value at the cursor hour is a dark pill beside the cursor in each card
-    (right of it, left near the edge; above the mark when there is room), the same set as the time pill on the axis, and
-    the card names carry no number; one polite live summary reads the hour's values. The board's day cards keep their
-    best-window numbers in the card names and have no cursor.
+  - Tracks read like ordinary charts (owner): each track card has a vertical scale (light grey ticks, faint grid lines; the
+    unit beside the card name): score 0-5-10, waves (or swell) and wind on the TIGHTEST round maximum covering the spot's
+    days (waves .5/1/1.5/2/3 m, wind 5/10/15/20 kn), the tide on the tightest round amplitude around the mean (0 on the dashed
+    line). The scales are the spot's, over all its days and the drawn hours (draw.js trackScale), so swiping days compares
+    like with like; a spring tide later in the 16 days can make the tide scale +-2 on a +-1 m day. Waves and wind read off
+    the scale; the score keeps its values at the 3-hourly ticks and the tide its highs and lows. Bigger since P (owner: "everything
+    is very small"): taller plots, thicker strokes and bars, 12.5 px ticks and pills.
+  - Spot track cards scroll (P, owner: "each card independent", "bigger, with scrolling"): each of the four cards is its own
+    chart about 1.8 screens wide for the daylight hours (36-72 px an hour), first light to last light plus an hour of grey
+    night either side, scrolling sideways on its own under a fixed marker 40% across. The value at the marker is a glass pill
+    in its own lane above the plot (it never covers a mark or a label); the hour is a glass pill on the card's own hour axis
+    (hour labels under it hide). Tap an hour to bring it under the marker. The scale is a gutter beside the scroller, so
+    nothing scrolls under it; marks fade at the scroller's edges. Each card keeps its hour across re-renders (refresh,
+    resize) and starts over on another day: on now today, on the best window's first hour another day, or on ?hr=. Each
+    card has its own polite summary, written when scrolling stops. The "now" card no longer follows a cursor: now today, the
+    best window's first hour another day (said in its label); the band follows the same hour. The board's day cards are
+    bigger but still fit the width (the marks fit at 360), with no marker.
   - Conditions for a travelling surfer (L): water temperature (marine sea_surface_temperature, best-match only, null at some
     coastal cells), air temperature, rain (chance and mm) and UV per hour; first and last light are civil dawn and dusk computed
-    in data.js twilight() (no request). Spot screen: Water, Air, Rain, UV at the cursor hour in a slim row of the "now" card;
+    in data.js twilight() (no request). Spot screen: Water, Air, Rain, UV at the "now" card's hour in a slim row of the "now" card;
     first light beside sunrise and last light beside sunset under the graph. Board: the day's water (at the best hour) and
     highest daylight rain chance with the daylight total, one small line under the band's numbers. A missing value is left
     out, never shown as 0. Each request keeps 10 variables or fewer, so a refresh still weighs 3 x 16/14 calls per spot
@@ -93,14 +102,14 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   - Swell dial (M, draw.js swellDial): the wind dial's language. Land hatched at the top, so a swell coming straight in
     points up; the spot's swell window is a pale arc on the rim; the arrow is deep blue inside the window and grey outside
     (the same test as the word "blocked"); a secondary swell of 0.3 m or more is a thinner arrow and a "+ 0.4 m 14 s S" line.
-    Facing unknown: a compass only (north up, no coast, no window). It follows the cursor hour. To fit two dials at 360 the
+    Facing unknown: a compass only (north up, no coast, no window). It shows the "now" card's hour. To fit two dials at 360 the
     "now" card's facts are wind | swell side by side, then the tide on one line, then water, air, rain, UV.
   - Dial sizes (owner: "enlarge the dials"): the "now" card's wind and swell dials 62 px (54 below 375 px wide), the board
     band's 36, list rows 28, 16-day rows 20. Above 30 px every stroke, the hatch pitch, the arrow head, the north tick and the
     swell window arc scale with the size (draw.js dk); the text beside the big dials may wrap to short lines.
   - Time-of-day band (N, js/sky.js): the band's three colours (and the body and theme-color behind Safari's status bar) follow
     the hour at the spot: on the board the best window's hour for the picked day (now, on a day with no window), on the spot
-    screen the cursor hour; the long range keeps the day band. Stops on the day's own sun times: night navy, dawn and dusk
+    screen now today and the best window's first hour another day (since P); the long range keeps the day band. Stops on the day's own sun times: night navy, dawn and dusk
     deeper with a faint pale-warm light low in the band (behind the first card, never behind the white text), the V16 band
     by day; blended linearly, and the registered custom properties fade over .6 s (none with reduced motion). White on every
     blend is 4.5:1 or more (tests/sky.test.mjs). The card glass thickens as the band darkens (.44 by day, .70 at night) so
@@ -116,10 +125,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     the score is capped because the height is off the spot's ideal.
   - Day tracks (draw.js boardTracks): four small glass cards, score, waves (break-height ranges), wind arrows drawn against
     the coast (down = offshore), tide relative to mean sea level; each a name and its number, values at the ticks (one label
-    when all are the same), the best window carried through, the hour axis under the last card. Board: 6-18 h. Spot: 4-20 h
-    with night shaded and a cursor line through every card (time pill on the axis; drag to read any hour); the headers read
-    the cursor hour. Unrated spots: no score card, open-ocean swell instead of break height, compass wind arrows.
-    Drawn at the card's real width; labels are measured and kept inside and step aside for the cursor.
+    when all are the same), the best window carried through, the hour axis under the last card. Board: 6-18 h, fitted
+    to the card's real width. Spot: first light to last light with night shaded, each card scrolling on its own under a
+    marker (see "Spot track cards scroll"). Unrated spots: no score card, open-ocean swell instead of break height, compass
+    wind arrows. Labels are measured and kept inside.
   - 16 days as plain day lists (owner: "don't be so clever"). Spot card: one row per day (day, best window, height, wind dial
     and kn, score and word), first 7 then "All 16 days", tap = that day in Graph / Table below. Long range: per day the best
     spot in reach of the home base (store.reachDays, the board hero's pick), tap = the board on that day; "Swell pulses" and
