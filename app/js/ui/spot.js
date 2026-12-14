@@ -11,6 +11,8 @@ import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
+import { satFor, satCaption, satCredit } from '../sat.js';
+import { dbList } from '../spotdb.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
@@ -51,6 +53,7 @@ function render() {
   ${band(`${nav(true)}${statusBanner(ctx.state)}<h1>${esc(sp.name)}</h1><div class="sub">${sub}</div>${sp.db ? `<div class="sub tags">${approxTags(sp)}</div>` : ''}${heroHtml(v, sess, rated)}`)}
   <main class="page">
     <section class="card hero2" id="now"></section>
+    ${satCard(sp)}
     ${daysCard()}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
     ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
@@ -137,6 +140,28 @@ function swDial(v, h) {
 function wxStrip(h) {
   const it = [['Water', degC(h.sst)], ['Air', degC(h.temp)], ['Rain', rainTxt(h.rainP, h.rain)], ['UV', h.uv == null ? null : String(Math.round(h.uv))]].filter(([, x]) => x);
   return it.length ? `<div class="wxs">${it.map(([k, x]) => `<div><span>${k}</span><b>${x}</b></div>`).join('')}</div>` : '';
+}
+
+// ---------- S: the coast from above (a Sentinel-2 picture), only for spots that have one ----------
+// No marker on the picture: most pins are approximate, a dot would claim more than we know. A picture that fails to load takes
+// its card with it.
+const satAlt = sp => `Satellite picture of the coast at ${esc(sp.name)}`;
+function satCard(sp) {
+  const s = satFor(ui.id, dbList()); if (!s) return '';
+  return `<section class="card sat" id="sat"><button class="satb press" type="button" data-sat aria-label="Open the satellite picture larger">
+    <img src="${s.src}" width="780" height="520" loading="lazy" decoding="async" alt="${satAlt(sp)}"></button>
+    <p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p></section>`;
+}
+function satSheet(sp) {
+  const s = satFor(ui.id, dbList()); if (!s) return;
+  sheet('From above', `<img class="satfull" src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p>`);
+}
+function bindSat(sp) {
+  const card = document.getElementById('sat'); if (!card) return;
+  const img = card.querySelector('img'), gone = () => card.remove();
+  img.addEventListener('error', gone);
+  if (img.complete && img.naturalWidth === 0 && img.currentSrc) gone();   // failed before this ran
+  card.querySelector('[data-sat]').onclick = () => satSheet(sp);
 }
 
 // ---------- 16 days: a day list ----------
@@ -309,6 +334,7 @@ function bind(v, isToday, s) {
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
   app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.sx = {}; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
+  bindSat(v.spot);
   app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
   app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));

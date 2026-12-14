@@ -45,6 +45,16 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   facing null (reef passes). Each new snapshot is one command from the repo root, then a CACHE bump and the counts here and in
   README: `cp ../Waves/registry/export/surfcast_public.json app/data/spot-db.json` (the public export only; never the "all" one).
   The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
+  Satellite card (S, v28): a Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) in a glass
+  card after the "now" card, for spots that have one; tap opens the whole 3:2 frame in a sheet. No marker on the picture (most
+  pins are approximate). The card carries its caption and the licence credit "Contains modified Copernicus Sentinel data <scene
+  year>". js/sat.js looks pictures up in app/data/sat.json ({ <database id>: { date } }); a database spot uses its own id, a
+  built-in spot the database records folded into it within 3 km (spotdb.js buildDb dbIds; alt names fold far records too, such
+  as "The Peak" in Haifa into Uluwatu). No entry: no card. The pictures (app/img/sat/<id>.jpg, 780 x 520, 35-65 kB) are not
+  precached: the service worker keeps each after its first view in its own cache (surfcast-sat-v1, at most 150, kept across
+  releases); a picture that fails to load removes its card. Each new snapshot is one command from the repo root, then a CACHE
+  bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`
+  (only pictures index.json lists; contact sheets in that folder are skipped).
   Worldwide rules: a searched spot uses its own time zone (store.js spotNowIso, days and "Today" from its forecast); spots
   more than 250 km from the home base get no drive time (travel.js FAR_KM) and are never in "Best near"; database rows show
   the place label; search ranks match quality, score, built-in spots, then distance from the base; long dashes in names are

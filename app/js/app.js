@@ -7,6 +7,7 @@ import * as S from './store.js';
 import { watchUpdates } from './update.js';
 import { applySky } from './sky.js';
 import { loadSpotDb } from './spotdb.js';
+import { loadSat } from './sat.js';
 import { board } from './ui/board.js';
 import { spot } from './ui/spot.js';
 import { long } from './ui/long.js';
@@ -67,7 +68,7 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { con
 
 (async () => {
   if (!location.hash.includes('/spot/db-')) route();   // cached forecast (if any) renders at once; a database spot waits for the DB
-  await loadSpotDb();                       // local file, fast; search falls back to the built-in spots without it
+  await Promise.all([loadSpotDb(), loadSat()]);   // local files, fast: search falls back to the built-in spots without the db; no manifest, no satellite card
   route();
   if (flags.get('state') !== 'loading') await S.load();
   if (flags.get('scroll')) { html.dataset.scrollshot = '1'; app.scrollTop = +flags.get('scroll'); document.body.classList.add('scrolled'); }

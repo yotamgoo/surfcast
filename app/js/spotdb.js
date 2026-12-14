@@ -47,7 +47,10 @@ export function buildDb(recs, seeds = SEED) {
     if (hit >= 0) {
       const h = list[hit], other = k => seedKeys.some((ks, j) => j !== hit && [...ks].some(x => x === k || x.startsWith(k + ' ')));
       h.alt_names = [...new Set([...h.alt_names, r.name, ...(r.alt_names || [])].filter(n => norm(n) !== norm(h.name) && !other(norm(n))))];
-      h.dbId = h.dbId || r.id; continue;
+      h.dbId = h.dbId || r.id;
+      // S: the satellite card may use a folded record's picture only when it is the same coast (alt names fold far records too)
+      if (km(h, r) <= 3) h.dbIds = [...(h.dbIds || []), r.id];
+      continue;
     }
     list.push({ ...r, name: plainName(r.name), alt_names: (r.alt_names || []).map(plainName), seed: false, seedId: null });
   }
