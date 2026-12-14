@@ -1,3 +1,5 @@
+> **Superseded (2026-12-14).** This was the D1-era direction. The approved design is V10 with the "Shallow to deep" palette; rules are kept in the private design file and the app tokens are in app/css/tokens.css.
+
 # SurfCast — design direction (one page)
 
 **Thesis.** A forecast is a decision, not a chart pile. The app answers two questions, fast, one-handed, in sun:

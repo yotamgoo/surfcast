@@ -32,22 +32,25 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     - store.js: selectors boardView / spotView / bestSessions / todayTomorrow / pulsesView / dataStatus.
   - Offline: the service worker was verified in the owner's Chrome. It installs, and the app renders from cache with the server down.
     The in-app browser pane cannot run service workers. Not yet seen in a browser: the age display with the internet itself off.
-- **UI: OLD and rejected.** app/js/app.js + css/app.css is the first generic version and does not use store.js. It will be
-  rebuilt in the chosen direction.
-- **Design history:**
-  - Rejected: docs/shots/01-02 (first screen), docs/directions/a-corduroy, b-almanac, c-instrument.
-    Reasons: decorative illustration, newspaper nostalgia and wordiness, a crude dial.
-  - References: docs/references/BOARD.md (traits and the identity in five lines). The 26 third-party capture images and their lists are kept private, not in the public repo.
-- **Sent to owner, awaiting pick (docs/directions/board-d1-d2.jpg):** D1 "Plate" (polar instrument of the break, light chart paper) and
-  D2 "Backlit" (shared-time stack with tapes, dark backlit instrument), output docs/directions/d1-plate.html and d2-backlit.html
-  plus d1.jpg / d2.jpg.
+- **UI: V10 rebuilt (2026-12-14), local branch `v10-ui`, not pushed.** Board, spot (graph + table), search, rating
+  sheet and 16-day page on store.js. White page; glass on the top bar and hero card only; rating ramp "Shallow to deep"
+  (palette 3, teal to blue, owner's pick); colour only in the data. All colours, type, spacing and glass values live in
+  app/css/tokens.css so a later design pass can swap them. Add-spot is removed (owner: users must not add spots).
+  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 64/64.
+  Search reads an optional spot database in the T9 export shape from app/data/spot-db.json (local only, excluded from
+  git; not requested on the public host). Default ships the 17 seed spots.
+- **Design rules:** the private file mockups/DESIGN-V10.md (tokens, rules, owner decisions with dates, rejected options).
+  Root DESIGN.md and the D1/D2 directions below are superseded history.
+- **Design history (superseded):** first screen, a-corduroy, b-almanac, c-instrument, D1 "Plate", D2 "Backlit", and mock-up
+  rounds V2-V9 were rejected or replaced; V10 with palette 3 is the approved design.
+- **Process:** private files docs/WORKFLOW.md (roles, gates) and docs/STATUS_BUILD.md (task table, validator verdicts).
 
 ## Next
-1. DONE: D1/D2 reviewed and sent. Wait for the pick. Known nits: D1 has a small swell mark and an approximate coastline; D2 has tiny tapes and two different scores at once (window 7.7 vs hour 7.8).
-2. After the pick, start an Opus design sub-session to rebuild the UI (board, spot, best sessions, pulses, log, add spot, states)
-   on store.js in the chosen direction, with self-hosted fonts (OFL subset; ask before downloading fonts if not cleared).
-3. Sonnet sub-session: README.md (run, data sources, estimated vs measured, free deploy steps e.g. Netlify; do NOT deploy).
-4. Ask the owner about a free deploy: a phone install and offline use need HTTPS, and a LAN IP is not a secure context.
+1. Independent validator on the built app (T3), then Gate A: the owner sees built-app screenshots (via the manager
+   session) before anything is pushed. Push only after his yes, per "Publishing" below.
+2. Gate B: spot database public or not (default no).
+3. Gate C: owner installs on iPhone and tests airplane mode. Not verified on a real phone so far.
+4. A separate design pass (private folder design/) may replace the tokens; swap app/css/tokens.css only.
 
 ## Known caveats
 - Spot "facing" is an estimate for every spot. The wind kind depends on it (Uluwatu SE = cross).
