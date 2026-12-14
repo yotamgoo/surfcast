@@ -1,6 +1,7 @@
 // Shared V16 view helpers: formatting, icons, the sea band, the score + word, status banners, bottom sheets, scroller edges.
 // String templates (no framework). Display rules live in ../rating.js; drawing lives in ./draw.js.
 import * as S from '../store.js';
+import { BUILD } from '../update.js';
 import { RANGE_SEP, RATING, rate, disp, capped, tier, fmtRange, BODY, windCls, windText, range } from '../rating.js';
 import { scale, esc as escD, innerW } from './draw.js';
 
@@ -49,6 +50,8 @@ export const wordHtml = p => `${p.word}${p.cap ? '<i title="Firing needs the ide
 export const dayCol = (date, i) => `<span class="dd"><b>${i === 0 ? 'Today' : dow(date)}</b><span>${dnum(date)}</span></span>`;
 export const ageText = m => (m == null ? '' : m < 60 ? `${m} min old` : `${Math.round(m / 60)} h old`);
 // footer age: re-written in place every minute by app.js, so it stays true without a re-render
+// the release, quiet grey, next to the data age in the footers: tells which version a screenshot is from
+export const buildTag = () => `<span class="build">${BUILD}</span>`;
 export const ageSpan = id => `<span data-age="${esc(id || '')}">${ageText(S.minutesOf(id)) || 'age unknown'}</span>`;
 export function statusBanner(forced) {
   const st = S.dataStatus();

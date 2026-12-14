@@ -49,6 +49,12 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   more than 250 km from the home base get no drive time (travel.js FAR_KM) and are never in "Best near"; database rows show
   the place label; search ranks match quality, score, built-in spots, then distance from the base; long dashes in names are
   shown as a hyphen (spotdb.js plainName).
+- **Updates (shell v18):** sw.js serves the shell network-first (3.5 s timeout, revalidated past the HTTP cache, the cache as
+  the offline fallback); js/update.js registers it with updateViaCache 'none', calls update() on open and on return to the
+  foreground, and reloads a page once when a newer release takes over (version handshake, at most once per 30 s, never under
+  an open sheet or mid-drag). The footer shows the release (update.js BUILD = the number in sw.js CACHE; a test checks).
+  Checked in headless Chrome with two local builds: a new release is on screen on the first open; a resumed tab switches
+  by itself; offline opens the cached shell. A phone still on a v17-or-older worker sees the old version once more.
 - **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,
   spot hero and the time-of-day tabs use the same rule (store.js `meanOf`). rating.js is unchanged.
 - **Refresh:** data older than 60 min (`MAX_AGE_MS`) is refetched quietly on open, on return to the foreground and on a

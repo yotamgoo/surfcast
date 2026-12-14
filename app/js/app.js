@@ -4,6 +4,7 @@
 // Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts|base, ?base=<id>,
 // ?scroll=N, ?shot=1. ?glass=1|2 (glass strength, remembered on the phone) is read by an inline script in index.html.
 import * as S from './store.js';
+import { watchUpdates } from './update.js';
 import { loadSpotDb } from './spotdb.js';
 import { board } from './ui/board.js';
 import { spot } from './ui/spot.js';
@@ -72,6 +73,4 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { con
   document.body.dataset.ready = '1';
 })();
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
+watchUpdates();   // service worker: registration, update checks, one safe reload when a new release takes over

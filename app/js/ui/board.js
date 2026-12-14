@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan } from './kit.js';
+import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, hhmm, sgn1 } from './draw.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
@@ -127,7 +127,7 @@ function dbRowHtml(rec, alt) {
 const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">${ICON.search}
   <input id="q" type="search" placeholder="Search ${n} spots" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search spots">
   <button class="clear" type="button" aria-label="Clear search">${ICON.close}</button></label>${active ? '<button class="cancel press" type="button">Cancel</button>' : `<a class="ib press" href="#/long" aria-label="16-day long range">${ICON.cal}</a>`}`;
-const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
+const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
 
 function render() {
   cache = new Map(); reach = null;

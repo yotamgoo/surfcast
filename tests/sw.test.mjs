@@ -21,3 +21,20 @@ test('spot database is precached once published; cache version is v12+', () => {
   assert.ok(SHELL.includes('data/spot-db.json'));
   assert.ok(+sw.match(/surfcast-shell-v(\d+)/)[1] >= 12);
 });
+
+test('update path: network-first shell, fresh precache, the footer build equals the cache version', async () => {
+  assert.match(sw, /fetch\(e\.request, \{ cache: 'no-cache' \}\)/, 'shell requests revalidate past the HTTP cache');
+  assert.match(sw, /Promise\.race\(\[net, timeout\]\)/, 'network first, with a timeout');
+  assert.match(sw, /cache: 'reload'/, 'install precaches fresh copies');
+  assert.ok(SHELL.includes('js/update.js'));
+  const { BUILD, reloadOk, stale, RELOAD_GAP_MS } = await import('../app/js/update.js');
+  assert.equal('surfcast-shell-' + BUILD, sw.match(/const CACHE = '([^']+)'/)[1], 'footer build = sw.js CACHE');
+  assert.equal(stale(BUILD, 'surfcast-shell-' + BUILD), false); assert.equal(stale('v18', 'surfcast-shell-v19'), true); assert.equal(stale('v18', undefined), false);
+  const now = 1e9;
+  assert.equal(reloadOk({ hadController: false, now }), false, 'first install: never');
+  assert.equal(reloadOk({ hadController: true, now }), true);
+  assert.equal(reloadOk({ hadController: true, now, lastReload: now - 5e3 }), false, 'no loop');
+  assert.equal(reloadOk({ hadController: true, now, lastReload: now - RELOAD_GAP_MS - 1 }), true);
+  assert.equal(reloadOk({ hadController: true, now, sheetOpen: true }), false, 'not under an open sheet');
+  assert.equal(reloadOk({ hadController: true, now, dragging: true }), false, 'not mid-drag');
+});
