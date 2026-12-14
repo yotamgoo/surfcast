@@ -7,7 +7,7 @@ import { findSessions, daySentence, swellPulses, explain, tideWord, bestWindow }
 import { readLogs, calibration } from './log.js';
 import { BASES, driveMin, areaOf } from './travel.js';
 import { WINDOWS, offshoreDir } from './score.js';
-import { rate, disp, sortKey } from './rating.js';
+import { rate, disp, sortKey, tier } from './rating.js';
 
 const PREF_KEY = 'surfcast.prefs';
 export const prefs = Object.assign({ units: 'm', theme: 'auto', base: 'kuta-lombok', maxDrive: 75 },
@@ -248,6 +248,34 @@ const sessionsFresh = (days = 7) => {
 export function bestSessions({ reachableOnly = true, limit = 10, days = 7 } = {}) {
   const all = sessionsFresh(days);
   return (reachableOnly ? all.filter(s => s.drive != null && s.drive <= prefs.maxDrive) : all).slice(0, limit);
+}
+// Day lists (V16 H): one row per forecast day, read left to right, the same headline as everywhere else.
+// spotDays: a spot's day (best 2-3 h mean; today from now on) with its window, height and the wind at its peak hour. An unrated
+// spot (facing unknown) gets the day's top open-ocean swell and the wind then, no score, no break height.
+export function spotDays(spotId) {
+  const v0 = spotView(spotId, 0, { span: 16 }); if (!v0) return [];
+  const rated = !!v0.spot.ratable, nowIso = localNowIso().slice(0, 16);
+  return v0.days.filter(d => d.windows.length).map((d, i) => {
+    const hours = (i ? spotView(spotId, i, { span: 16 })?.hours : v0.hours) || [];
+    const base = { i, date: d.date, trend: tier(i) === 'trend', rated };
+    if (!rated) {
+      const sw = hours.filter(h => h.light && h.swH != null && (i || h.t >= nowIso)).reduce((a, h) => (!a || h.swH > a.swH ? h : a), null);
+      return { ...base, score: null, swH: sw ? sw.swH : null, wind: sw ? sw.wind : null, windD: sw ? sw.windD : null };
+    }
+    const ph = d.best == null ? null : hours.find(h => h.hr === d.bestHr);
+    return { ...base, score: d.best, size: d.bestSize, from: d.bestFrom, to: d.bestTo, hb: d.bestHb, hr: d.bestHr,
+      wind: ph ? ph.wind : null, windD: ph ? ph.windD : null, off: v0.spot.offshore };
+  });
+}
+// reachDays: per day, the best session within prefs.maxDrive of the home base: the board hero's pick for that day (the
+// long-range list and the board strip use the same one). s = null when nothing in reach has a daylight window.
+export function reachDays(n = 16) {
+  const all = bestSessions({ limit: 100000, days: 16 });
+  return dayDates().slice(0, n).map((date, i) => {
+    const s = all.find(x => x.day === date) || null;
+    const ph = s ? spotView(s.spotId, i, { span: 16 })?.hours.find(x => x.hr === s.peakHr) : null;
+    return { i, date, trend: tier(i) === 'trend', s, size: ph?.factors?.size, ph };
+  });
 }
 export function todayTomorrow() {
   const reach = state.entries.filter(e => { const d = fresh(e); return d != null && d <= prefs.maxDrive; });

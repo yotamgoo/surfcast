@@ -269,3 +269,26 @@ test('a failed automatic refresh is not retried every minute: next automatic try
   failFetch = false; await load(true); assert.equal(state.error, null);
   mock.timers.setTime(Date.parse('2026-12-14T02:00:00Z')); await load(true);
 });
+
+test('day lists: a spot row per day carries the day headline; the reach list is the board hero pick and follows the base', async () => {
+  const { spotDays, reachDays, dayDates } = store;
+  await load(true);
+  const id = 'gerupuk-inside', v0 = spotView(id, 0, { span: 16 }), rows = spotDays(id);
+  assert.equal(rows.length, v0.days.filter(d => d.windows.length).length);
+  rows.forEach((r, i) => {
+    assert.equal(r.score, v0.days[i].best, `day ${i}: row score = day headline`);
+    assert.equal(r.trend, i >= 10);
+    if (r.score != null) { assert.ok(r.from < r.to && r.to - r.from <= 3); assert.equal(typeof r.wind, 'number'); assert.equal(r.hr, v0.days[i].bestHr); }
+  });
+  const check = () => {
+    const all = bestSessions({ limit: 100000, days: 16 }), rd = reachDays();
+    assert.equal(rd.length, dayDates().length);
+    rd.forEach((d, i) => { const want = all.find(x => x.day === dayDates()[i]) || null; assert.equal(d.s?.spotId ?? null, want?.spotId ?? null); if (d.s) assert.ok(d.s.drive <= prefs.maxDrive); });
+    return rd;
+  };
+  const lombok = check(); assert.ok(lombok.some(d => d.s));
+  lombok.filter(d => d.s).forEach(d => assert.equal(state.entries.find(e => e.spot.id === d.s.spotId).spot.region, 'Lombok'));
+  prefs.base = 'canggu'; rebuild();
+  try { check().filter(d => d.s).forEach(d => assert.equal(state.entries.find(e => e.spot.id === d.s.spotId).spot.region, 'Bali')); }
+  finally { prefs.base = 'kuta-lombok'; rebuild(); }
+});

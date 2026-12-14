@@ -38,7 +38,7 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   board list shows the top 5 with "All N spots"; day card as four tracks with numbers (`?tracks=2` trial: four separate cards);
   time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
-  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 77/77.
+  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 78/78.
   Search reads the spot database app/data/spot-db.json (T9 export shape, 87 records; tracked and precached since the
   Gate B commit). The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
 - **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,
@@ -61,7 +61,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   - Day graph: score track on top, then waves (board) or estimated surf bars (spot), wind arrows drawn against the coast
     (down = offshore) with a speed line instead of knot labels, and tide relative to mean sea level, all on one time axis with
     the best window carried through. Charts are drawn at the card's real width; labels are measured and kept inside.
-  - 16-day outlook as bars plus a height line; days 11-16 hatched and marked as a lower-confidence trend.
+  - 16 days as plain day lists (owner: "don't be so clever"). Spot card: one row per day (day, best window, height, wind dial
+    and kn, score and word), first 7 then "All 16 days", tap = that day in Graph / Table below. Long range: per day the best
+    spot in reach of the home base (store.reachDays, the board hero's pick), tap = the board on that day; "Swell pulses" and
+    "All spots by day" collapsed below. Days 11-16 under "Trend, lower confidence" with "~" heights, no hatching in the lists.
   - Ranges use a plain hyphen (`RANGE_SEP`); no em or en dashes in UI text (a test checks `app/`).
   - Nothing touches a screen or card edge: `--page-x` (20 px, 16 px below 375 px) and `--card-pad` (16 px) in tokens.css.
   - Type: `ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif`, tabular numerals. Judge it in Safari.

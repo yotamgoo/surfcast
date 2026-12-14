@@ -352,3 +352,40 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .bases button[aria-checked="true"] b { color: var(--deep); }
 .bases button svg { color: var(--deep); flex: none; }
 .row .alt { margin-top: 1px; font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); overflow-wrap: anywhere; }   /* matched other name, own line */
+/* day lists (V16 H): spot "16 days" and long range. The day is a fixed left column, then the line(s), then the score. */
+.days, .ldays { margin-top: var(--sp-16); padding: 14px var(--card-pad) 4px; }
+.dl { margin-top: var(--sp-4); }
+.drow { width: 100%; min-height: 58px; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.dd { flex: none; width: 48px; display: flex; flex-direction: column; gap: 1px; line-height: 1.15; }
+.dd b { font-size: var(--fs-14); font-weight: 650; white-space: nowrap; }
+.dd span { font-size: var(--fs-12_5); font-weight: 600; color: var(--ink3); }
+.drow .n { font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drow .m span { display: inline-flex; align-items: center; }
+.drow .m .dial { margin-right: 4px; }
+.drow.on { background: var(--fill2); box-shadow: none; border-radius: 12px; margin: 0 -8px; padding-left: 8px; padding-right: 8px; width: calc(100% + 16px); }
+.drow.on + .row { box-shadow: none; }
+.drow.on .dd b { color: var(--deep); }
+.drow:focus-visible { outline: 2px solid var(--deep); outline-offset: -2px; }
+.drow.tr .n, .drow.tr .sc b { color: var(--ink2); }
+.dsub { display: flex; flex-direction: column; gap: 2px; padding: var(--sp-12) 0 var(--sp-6); box-shadow: 0 -1px 0 var(--hair); }
+.dsub b { font-size: var(--fs-13); font-weight: 650; color: var(--ink2); }
+.dsub > span { font-size: var(--fs-11_5); font-weight: 550; line-height: 1.35; color: var(--ink3); }
+.dsub + .row { box-shadow: none; }
+.days .morebtn, .ldays .morebtn { margin-top: var(--sp-4); }
+.ldays .drow .n { white-space: normal; overflow: visible; line-height: 1.2; }   /* a long spot name takes a second line, never cut */
+.drow .n.nil { font-size: var(--fs-14); font-weight: 600; color: var(--ink3); }
+/* long range: collapsed sections under the list */
+.xpc { margin-top: var(--sp-16); padding: 2px var(--card-pad); }
+.xph { display: flex; align-items: center; gap: var(--sp-10); width: 100%; min-height: 54px; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.xph b { flex: none; font-size: var(--fs-15); font-weight: 700; }
+.xph span { flex: 1; min-width: 0; font-size: var(--fs-12_5); font-weight: 600; color: var(--ink3); }
+.xph svg { flex: none; color: var(--deep); transform: rotate(90deg); transition: transform .2s; }
+.xph[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.xph:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; border-radius: 10px; }
+.xpb { padding-bottom: var(--sp-12); }
+.xpc .region { padding: var(--sp-12) 0 0; box-shadow: 0 -1px 0 var(--hair); }
+.xpc .region + .region { margin-top: var(--sp-12); }
+.legend.dk { margin: 0 0 var(--sp-10); color: var(--ink3); }
+.legend.dk .firm { background: var(--c-mid); } .legend.dk .fade { background: var(--c-mid); opacity: .6; } .legend.dk .trend { box-shadow: inset 0 0 0 1.5px var(--c-mid); }
+@media (prefers-reduced-motion: reduce) { .xph svg { transition: none; } }
+@media (max-width: 374px) { .ldays .drow .n { font-size: var(--fs-14); } }

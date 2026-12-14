@@ -2,7 +2,7 @@
 // so the rotation is checked against score.js's own wind kind for every seed spot and every wind direction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { relOf, dial, mono, kindOf, innerW, pageX, dayGraph, outlook, boardTracks } from '../app/js/ui/draw.js';
+import { relOf, dial, mono, kindOf, innerW, pageX, dayGraph, boardTracks } from '../app/js/ui/draw.js';
 import { windRel, offshoreDir } from '../app/js/score.js';
 import { allSpots } from '../app/js/spots.js';
 
@@ -36,8 +36,6 @@ test('charts draw without NaN on nulls (dark hours, no tide, no wind)', () => {
     swH: 1, wind: hr % 7 ? 8 : null, windD: 90, windKind: 'cross', sea: null, factors: { size: 1 } }));
   const g = dayGraph({ w: 318, hours, h0: 4, h1: 20, mode: 'spot', off: 0, win: { from: 9, to: 11 }, tide: null, sun: null, cursor: { hr: 10, label: 'Now', score: 5 }, winLabel: 'Best 09-11' });
   assert.ok(!/NaN|undefined/.test(g.svg)); assert.match(g.svg, /not forecast/);
-  const o = outlook({ w: 318, days: [{ i: 0, dow: 'Mon', date: 14, wins: [5, null, 7, 8], sizes: [1, 1, 1, 1], best: 8, hb: 1.2 }, { i: 1, dow: 'Tue', date: 15, wins: [], best: null, hb: null }], sel: 0 });
-  assert.ok(!/NaN|undefined/.test(o));
 });
 
 test('board tracks: four svgs on one width and X, every tick value carries its unit, narrow cards keep fewer wave ticks', () => {

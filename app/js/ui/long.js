@@ -1,12 +1,14 @@
-// 16 days (V16): the sea band with the nav and the title; per region a glass card with the open-ocean swell as daily bars
-// (days 11-16 hatched = trend) and swell pulses as arrival-to-fade bands in the shade of the best spot they light; a spot x day
-// grid of daily best ratings (days 1-3 full cells, 4-10 shorter, 11-16 outlined); the pulse list. Shades are the one blue family.
+// 16 days (V16 H): which day, and where. A plain list of the 16 days: each row the best spot within reach of the home base
+// that day (the board hero's pick), its window, height and score; tap = the board on that day; days 11-16 under "Trend, lower
+// confidence". Below, collapsed: "Swell pulses" (per region the open-ocean swell as daily bars with pulse bands, and the pulse
+// list) and "All spots by day" (spot x day grid of daily best ratings). Shades are the one blue family.
 import * as S from '../store.js';
 import { rate, rid, tier, TREND_FROM } from '../rating.js';
-import { esc, dow, dnum, compass, ICON, band, sheet, TREND_BIAS, statusBanner, cardW } from './kit.js';
+import { esc, dow, dnum, compass, ICON, band, sheet, TREND_BIAS, statusBanner, cardW, dayCol, scoreParts, wordHtml, rangeFor, hrs } from './kit.js';
 import { tone, textW } from './draw.js';
 
 let app = null, ctx = null, me = null;
+const open = new Set();   // expanders: 'pulses', 'grid' (kept across a quiet refresh)
 const short = n => n.replace(' (Gerupuk)', '').replace('Canggu · ', '');
 let uid = 0;
 
@@ -18,25 +20,44 @@ function render() {
   }
   const dates = S.dayDates(), views = new Map(S.state.entries.map(e => [e.spot.id, S.spotView(e.spot.id, 0, { span: 16 })]));
   const daySum = (id, i) => views.get(id)?.days[i] || null;
-  const myRegion = me ? S.state.entries.find(e => e.spot.id === me)?.spot.region : null;
-  const regions = S.longPulses().sort((a, b) => (a.region === (myRegion || 'Lombok') ? -1 : b.region === (myRegion || 'Lombok') ? 1 : 0));
+  const home = S.base().island;   // the home base's island first
+  const regions = S.longPulses().sort((a, b) => (a.region === home ? -1 : b.region === home ? 1 : 0));
+  const rd = S.reachDays(), np = regions.reduce((n, r) => n + r.pulses.length, 0);
+  const xp = (id, title, aside, body) => `<section class="card xpc"><button class="xph press" type="button" aria-expanded="${open.has(id)}" aria-controls="xp-${id}" data-xp="${id}">
+    <b>${title}</b><span>${aside}</span>${ICON.chev}</button>${open.has(id) ? `<div class="xpb" id="xp-${id}">${body()}</div>` : ''}</section>`;
   app.innerHTML = `
   <div class="minibar" aria-hidden="true"><a href="${me ? `#/spot/${me}` : '#/'}" class="mb-back press" tabindex="-1">${ICON.back}</a><span class="nm">16 days</span><span class="mb-info"></span></div>
-  ${band(`${nav}${statusBanner(ctx.state)}<h1>16 days</h1><div class="sub">Swell pulses and each spot's best rating per day</div>
-    <div class="legend"><span><i class="lg firm"></i>days 1-3</span><span><i class="lg fade"></i>4-10</span><span><i class="lg trend"></i>11-16 trend</span></div>`)}
-  <main class="page">${regions.map(r => regionHtml(r, dates, daySum)).join('')}</main>`;
+  ${band(`${nav}${statusBanner(ctx.state)}<h1>16 days</h1><div class="sub"><span class="nw">Best spot each day</span> <span class="nw">within ${S.prefs.maxDrive} min of ${esc(S.base().name)}</span></div>`)}
+  <main class="page">
+    <section class="card ldays"><div class="dl">${rd.map(r => (r.i === TREND_FROM ? `<div class="dsub"><b>Trend, lower confidence</b>
+      <span>Tide is not scored and <span class="nw">GFS-Wave</span> periods run long: read these as swell or no swell.</span></div>` : '') + dayRow(r)).join('')}</div></section>
+    ${xp('pulses', 'Swell pulses', `${np} in 16 days`, () => regions.map(r => pulsesHtml(r, dates, daySum)).join(''))}
+    ${xp('grid', 'All spots by day', `${S.state.entries.length} spots`, () => `<div class="legend dk"><span><i class="lg firm"></i>days 1-3</span><span><i class="lg fade"></i>4-10</span><span><i class="lg trend"></i>11-16 trend</span></div>`
+      + regions.map(r => gridHtml(r, dates, daySum)).join(''))}
+  </main>`;
   bindInfo(S.seamIso());
+  app.querySelectorAll('[data-xp]').forEach(b => b.onclick = () => { const id = b.dataset.xp, y = scrollY; open.has(id) ? open.delete(id) : open.add(id); render(); scrollTo(0, y); app.querySelector(`[data-xp="${id}"]`)?.focus({ preventScroll: true }); });
+}
+// one day: the best session in reach (store.reachDays, the board hero's pick); tap = the board on that day
+function dayRow(r) {
+  const cls = `row drow press${r.trend ? ' tr' : ''}`, href = `#/?day=${r.i}`;
+  if (!r.s) { const msg = r.i === 0 ? 'No daylight window left' : 'Nothing within reach';
+    return `<a class="${cls}" href="${href}" aria-label="${esc(msg)}">${dayCol(r.date, r.i)}<div class="t"><div class="n nil">${msg}</div></div><div class="sc"><b class="nil">-</b></div></a>`; }
+  const s = r.s, p = scoreParts(s.score, r.size);
+  return `<a class="${cls}" href="${href}" aria-label="${esc(s.name)}, ${hrs(s.from, s.to)}, ${rangeFor(s.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
+    <div class="t"><div class="n">${esc(s.name)}</div><div class="m"><span>${hrs(s.from, s.to)}<i></i>${rangeFor(s.hb, r.i)} m</span></div></div>
+    <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></a>`;
 }
 function bindInfo(seam) { app.querySelector('[data-info]').onclick = () => sheet('How to read 16 days', infoHtml(seam)); app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true)); }
 const infoHtml = seam => `
-  <p><b>Bars</b>: the open-ocean swell as the day's maximum, with its period in seconds. Hatched bars are the trend days.</p>
-  <p><b>Pulse bands</b> run from arrival to fade, in the shade of the best spot the pulse lights. The ringed dot is the peak. Pulses: rise of 1.5× or more and a peak of 0.9 m or more; none are counted at the model seam.</p>
-  <p><b>Grid</b>: each spot's best rating per day, lighter to deeper blue for Skip, Weak, Surfable, Fun, Firing. Days 1-3 are full cells, days 4-10 shorter (lower confidence), days 11-16 outlined (trend, rates high).</p>
+  <p><b>The list</b>: for each day, the best 2-3 hours at any spot within ${S.prefs.maxDrive} min of your home base, the same pick as the board for that day. Tap a day to open the board on it.</p>
+  <p><b>Swell pulses</b>: bars are the open-ocean swell as the day's maximum, with its period in seconds; hatched bars are the trend days. Bands run from a pulse's arrival to its fade, in the shade of the best spot it lights; the ringed dot is the peak. Pulses: rise of 1.5x or more and a peak of 0.9 m or more; none are counted at the model seam.</p>
+  <p><b>All spots by day</b>: each spot's best rating per day, lighter to deeper blue for Skip, Weak, Surfable, Fun, Firing. Days 1-3 are full cells, days 4-10 shorter (lower confidence), days 11-16 outlined (trend, rates high).</p>
   <p>Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP <span class="nw">GFS-Wave</span> only; wind from the 16-day forecast.
   Past day 10 we show a daily trend: wider height range (-40% / +40%), arrival day not hour, tide not scored. <b>${TREND_BIAS}</b></p>`;
 
 const clampX = (x, half, lo, hi) => Math.max(lo + half, Math.min(hi - half, x));
-function regionHtml(r, dates, daySum) {
+function regionParts(r, dates, daySum) {
   const ents = S.state.entries.filter(e => e.spot.region === r.region), ref = ents[0];
   const daily = dates.map(d => ref.m.hours.filter(h => h.day === d && h.light && h.swH != null).reduce((a, h) => (!a || h.swH > a.swH ? h : a), null));
   const W = cardW(), N = dates.length, CW = W / N, CH = 90, mx = Math.max(1.5, ...daily.map(h => h?.swH || 0));
@@ -73,13 +94,17 @@ function regionHtml(r, dates, daySum) {
       const ds = daySum(e.spot.id, i), s = ds?.best, rr = rid(s, ds?.bestSize), t = tier(i);
       return `<i class="c ${t}${i === TREND_FROM ? ' t0' : ''}" style="--t:${tone(rr)}" title="${s == null ? 'no score' : rate(s, ds?.bestSize).word}"></i>`;
     }).join('')}</span></a>`).join('')}</div>`;
-  return `<section class="card region">
-    <div class="oh"><b>${esc(r.region)}</b><span>${r.pulses.length} pulse${r.pulses.length === 1 ? '' : 's'}</span></div>
-    <div class="olg"><span>Open-ocean swell, daily max, m · period</span></div>
-    ${chart}${grid}
+  return { chart, grid, lsz };
+}
+function pulsesHtml(r, dates, daySum) {
+  const { chart, lsz } = regionParts(r, dates, daySum);
+  return `<div class="region"><div class="oh"><b>${esc(r.region)}</b><span>${r.pulses.length} pulse${r.pulses.length === 1 ? '' : 's'}</span></div>
+    <div class="olg"><span>Open-ocean swell, daily max, m · period</span></div>${chart}
     <div class="ph">Pulses: arrival, and which spots light up</div>
-    ${r.pulses.map(p => pulseRow(p, dates, lsz)).join('') || '<p class="note">No new pulse in 16 days.</p>'}
-  </section>`;
+    ${r.pulses.map(p => pulseRow(p, dates, lsz)).join('') || '<p class="note">No new pulse in 16 days.</p>'}</div>`;
+}
+function gridHtml(r, dates, daySum) {
+  return `<div class="region"><div class="oh"><b>${esc(r.region)}</b></div>${regionParts(r, dates, daySum).grid}</div>`;
 }
 
 function pulseRow(p, dates, lsz) {
@@ -96,7 +121,8 @@ function pulseRow(p, dates, lsz) {
 }
 
 export const long = {
-  mount(el, p, c) { app = el; ctx = c; me = p.get('spot'); render(); app.onscroll = () => document.body.classList.toggle('scrolled', app.scrollTop > 90); },
+  mount(el, p, c) { app = el; ctx = c; me = p.get('spot'); for (const x of (p.get('open') || '').split(',')) if (x) open.add(x);   // ?open=pulses,grid: checks only
+    render(); app.onscroll = () => document.body.classList.toggle('scrolled', app.scrollTop > 90); },
   update() { render(); },
   resize() { render(); },
 };

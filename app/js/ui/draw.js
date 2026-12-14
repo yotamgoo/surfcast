@@ -299,67 +299,6 @@ export function dayGraph(o) {
   return { svg: `<svg class="tracks" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}">${gr}${T.join('')}${cs}</svg>`, h: H, X, hrAt: px => Math.max(h0, Math.min(h1, Math.round(h0 + (px - GUT - PAD) / (X(h1) - X(h0)) * (h1 - h0)))) };
 }
 
-// ---------- 16-day outlook (spot): per day four window bars (score), a best-height ribbon, days 11-16 hatched ----------
-// days: [{ i, dow, date, wins:[score x4], sizes:[x4], best, bestSize, hb }] (hb: best window's estimate), sel, trendFrom, rated
-export function outlook({ w, days, sel, trendFrom = 10, rated = true }) {
-  const N = days.length, cw = w / Math.max(N, 1), TB = Math.min(N, trendFrom) * cw;
-  const BT = 18, BH = rated ? 44 : 0, BB = BT + BH,   // unrated: no score bars, so no empty score area
-    RT = BB + 24, RB = RT + 24, AX = RB + 16;
-  const rg = d => (d.hb == null ? null : hRange(d.hb, d.i >= trendFrom));
-  const maxR = Math.max(.5, ...days.map(d => rg(d)?.[1] || 0)) * 1.05, ry = m => RB - m / maxR * (RB - RT);
-  const p = id('tr'), cs = id('su'), ct = id('tn');
-  let o = `<defs><pattern id="${p}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${C.mid}" stroke-opacity=".55" stroke-width="1.3"/></pattern>
-    <clipPath id="${cs}"><rect x="0" y="0" width="${TB}" height="${AX + 30}"/></clipPath><clipPath id="${ct}"><rect x="${TB}" y="0" width="${Math.max(0, w - TB)}" height="${AX + 30}"/></clipPath></defs>
-    <rect x="${sel * cw + 1}" y="${BT - 6}" width="${cw - 2}" height="${AX + 20 - BT}" rx="7" fill="${C.mid}" fill-opacity=".08"/>`;
-  if (N > trendFrom) {
-    const t = 'Trend, lower confidence', tw = textW(t, 10, 650);
-    o += `<line x1="${TB}" x2="${TB}" y1="2" y2="${AX + 18}" stroke="${C.ink}" stroke-opacity=".14" stroke-dasharray="2 3"/>
-      <text x="${TB + 6 + tw <= w ? TB + 6 : w - tw}" y="10" class="ol">${t}</text>`;
-  }
-  days.forEach(d => {
-    const x0 = d.i * cw, g = cw - 6, gx = x0 + 3;
-    if (rated && d.i < trendFrom) {
-      const bw = (g - 3) / 4;
-      d.wins.forEach((s, j) => {
-        if (s == null) return;
-        const h = Math.max(2.5, s / 10 * BH), r = rid(s, d.sizes?.[j]);
-        o += `<rect x="${(gx + j * (bw + 1)).toFixed(1)}" y="${(BB - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.2" fill="${r >= 2 ? tone(r) : C.bar}" fill-opacity="${d.i <= 2 ? 1 : .6}"/>`;
-      });
-    } else if (rated && d.best != null) {
-      const h = Math.max(3, d.best / 10 * BH);
-      o += `<rect x="${gx + 1}" y="${BB - h}" width="${g - 2}" height="${h}" rx="2" fill="url(#${p})" stroke="${C.mid}" stroke-opacity=".6" stroke-width="1"/>`;
-    }
-    const on = d.i === sel;
-    o += `<text x="${x0 + cw / 2}" y="${AX}" text-anchor="middle" class="od${on ? ' on' : ''}">${d.dow[0]}</text>
-      <text x="${x0 + cw / 2}" y="${AX + 13}" text-anchor="middle" class="oe${on ? ' on' : ''}">${d.date}</text>`;
-  });
-  if (rated) o += `<line x1="0" x2="${w}" y1="${BB + .5}" y2="${BB + .5}" stroke="${C.ink}" stroke-opacity=".1"/>`;
-  const rs = days.filter(rg);
-  if (rs.length > 1) {
-    const top = rs.map(d => [d.i * cw + cw / 2, ry(rg(d)[1])]), bot = rs.map(d => [d.i * cw + cw / 2, ry(rg(d)[0])]).reverse();
-    const topD = mono(top), botD = mono(bot).replace(/^M/, 'L');
-    o += `<path d="${topD} ${botD} Z" fill="${C.mid}" fill-opacity=".2" clip-path="url(#${cs})"/>
-      <path d="${topD} ${botD} Z" fill="url(#${p})" clip-path="url(#${ct})"/>
-      <path d="${topD}" fill="none" stroke="${C.deep}" stroke-width="1.5" clip-path="url(#${cs})"/>
-      <path d="${topD}" fill="none" stroke="${C.mid}" stroke-width="1.3" stroke-dasharray="3 2.5" stroke-opacity=".8" clip-path="url(#${ct})"/>`;
-    // labels: the selected day's and the biggest day's height
-    const big = rs.reduce((m, d) => (rg(d)[1] > rg(m)[1] ? d : m)), seld = rs.find(d => d.i === sel);
-    const placed = [];
-    [seld, big].filter((d, k, a) => d && a.indexOf(d) === k).forEach(d => {
-      const r = rg(d), t = `${d.i >= trendFrom ? '~' : ''}${n1(r[0])}-${n1(r[1])} m`, tw = textW(t, 10.5, 650), x = d.i * cw + cw / 2;
-      // sit above the band's top line over the label's whole width (the line may rise next to the day)
-      const xx = clampX(x, tw / 2, 0, w), under = rs.filter(e => Math.abs(e.i * cw + cw / 2 - xx) <= tw / 2 + cw / 2);
-      const ly = Math.max(12, Math.min(...under.map(e => ry(rg(e)[1])), ry(r[1])) - 8);
-      o += `<circle cx="${x}" cy="${ry(r[1]).toFixed(1)}" r="2.4" fill="${d.i >= trendFrom ? C.white : C.deep}" stroke="${C.deep}" stroke-width="1.2"/>`;
-      if (placed.some(([a, b, c]) => xx - tw / 2 < b + 4 && xx + tw / 2 > a - 4 && Math.abs(ly - c) < 12)) return;
-      o += `<text x="${xx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" class="tn">${t}</text>`; placed.push([xx - tw / 2, xx + tw / 2, ly]);
-    });
-  }
-  // tap targets, one per day
-  days.forEach(d => { o += `<rect class="hit" data-day="${d.i}" x="${d.i * cw}" y="0" width="${cw}" height="${AX + 18}" fill="transparent"><title>${d.dow} ${d.date}</title></rect>`; });
-  return `<svg class="tracks outlook" width="${w}" height="${AX + 18}" viewBox="0 0 ${w} ${AX + 18}" role="group" aria-label="16 days, tap a day">${o}</svg>`;
-}
-
 // ---------- small marks ----------
 // row mini curve: the day's score 06-18 with the row's window shaded
 export function mini(hours, win, w = 52, h = 20) {

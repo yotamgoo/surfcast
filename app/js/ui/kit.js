@@ -45,6 +45,8 @@ export function scoreParts(s, size) {
 export const wordHtml = p => `${p.word}${p.cap ? '<i title="Firing needs the ideal size">*</i>' : ''}`;
 
 // ---------- status banner (real dataStatus, or forced by ?state=offline|failed|stale for screenshots) ----------
+// day lists (spot 16 days, long range): the day as a fixed left column, "Wed" over "16" ("Today" on day 0)
+export const dayCol = (date, i) => `<span class="dd"><b>${i === 0 ? 'Today' : dow(date)}</b><span>${dnum(date)}</span></span>`;
 export const ageText = m => (m == null ? '' : m < 60 ? `${m} min old` : `${Math.round(m / 60)} h old`);
 // footer age: re-written in place every minute by app.js, so it stays true without a re-render
 export const ageSpan = id => `<span data-age="${esc(id || '')}">${ageText(S.minutesOf(id)) || 'age unknown'}</span>`;

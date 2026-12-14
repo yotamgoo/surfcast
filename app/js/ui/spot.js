@@ -1,16 +1,18 @@
 // Spot (V16): the sea band holds the nav, the spot and the day's best window with its score; then the hour under the cursor as a
-// glass card; the 16-day outlook (window bars and a best-height ribbon; days 11-16 hatched as lower-confidence trend; tap a day);
+// glass card; the 16 days as a plain day list (day, best window, height, wind, score; days 11-16 under "Trend, lower confidence";
+// first 7, then all; tap a day to show it below);
 // Graph | Table. Graph: score curve, surf bars (Fun and Firing hours coloured), wind arrows drawn against the coast with a speed
 // line, tide relative to mean sea level; drag across it to read any hour. Table: every day, four windows each.
 // Database spots (search results that are not built-in spots) are fetched on open; facing unknown = no rating, swell and wind only.
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan } from './kit.js';
-import { dial, relOf, dayGraph, outlook, arrowSvg } from './draw.js';
+import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, dayCol } from './kit.js';
+import { dial, relOf, dayGraph, arrowSvg } from './draw.js';
 
 const H0 = 4, H1 = 20;
-const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false };
+const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false };
+const SHOW = 7;   // the day list shows a week, then "All 16 days"
 let app = null, ctx = null, cache = new Map(), pending = null, G = null;
 
 const nowH = () => { const t = S.localNowIso(); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
@@ -43,7 +45,7 @@ function render() {
   ${band(`${nav(true)}${statusBanner(ctx.state)}<h1>${esc(sp.name)}</h1><div class="sub">${sub}</div>${sp.db ? `<div class="sub tags">${approxTags(sp)}</div>` : ''}${heroHtml(v, sess, rated)}`)}
   <main class="page">
     <section class="card hero2" id="now" aria-live="polite"></section>
-    ${outlookCard(v0, rated)}
+    ${daysCard()}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
     ${ui.view === 'graph' ? `<div class="card daycard" id="graph"><div class="gw" id="gw"></div><div class="gfoot" id="gfoot"></div></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')}</div>
@@ -116,15 +118,29 @@ function nowCard(v, isToday) {
     </div>`;
 }
 
-// ---------- 16 days ----------
-function outlookCard(v0, rated) {
-  const days = v0.days.slice(0, nDays(v0)).map((d, i) => ({ i, dow: dow(d.date), date: dnum(d.date), wins: d.windows.map(w => w.score), sizes: d.windows.map(w => w.size), best: d.best, bestSize: d.bestSize, hb: d.bestHb }));
-  const w = cardW();
-  const lg = rated ? `<div class="olg"><span><svg width="17" height="12" aria-hidden="true"><rect x="0" y="5" width="3" height="7" rx="1" fill="var(--r4)"/><rect x="4.5" y="1" width="3" height="11" rx="1" fill="var(--r4)"/><rect x="9" y="3" width="3" height="9" rx="1" fill="var(--r3)"/><rect x="13.5" y="7" width="3" height="5" rx="1" fill="var(--c-bar)"/></svg>score, dawn to late</span>
-      <span><svg width="18" height="12" aria-hidden="true"><path d="M0,9 C6,3 12,4 18,2 V11 C12,12 6,12 0,12Z" fill="var(--c-mid)" fill-opacity=".25"/><path d="M0,9 C6,3 12,4 18,2" fill="none" stroke="var(--c-deep)" stroke-width="1.4"/></svg>best height, m</span></div>` : '<div class="olg"><span>No rating: facing unknown</span></div>';
-  return `<section class="card out"><div class="oh"><b>${days.length} days</b><a class="press" href="#/long?spot=${ui.id}">Long range${ICON.chev}</a></div>${lg}
-    ${outlook({ w, days, sel: ui.day, trendFrom: TREND_FROM, rated })}
-    ${days.length > TREND_FROM ? `<p class="note">Days 11-${days.length} are trend: tide is not scored and <span class="nw">GFS-Wave</span> periods run long, so they rate high. Read them as swell or no swell.</p>` : ''}</section>`;
+// ---------- 16 days: a day list ----------
+function dayRow(r) {
+  const on = r.i === ui.day, cls = `row drow press${on ? ' on' : ''}${r.trend ? ' tr' : ''}`, when = `${dayLong(r.date, r.i)}`;
+  const windHtml = (rel, compassMode) => r.wind == null ? '' : `<i></i>${dial(rel, 16, compassMode ? { compass: true } : {})}<span class="kn">${kn(r.wind)} kn</span>`;
+  if (!r.rated) {   // facing unknown: open-ocean swell and wind only, no score, no break height
+    const sw = r.swH == null ? '-' : `${r.trend ? '~' : ''}${r.swH.toFixed(1)} m`;
+    return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, swell ${sw}">${dayCol(r.date, r.i)}
+      <div class="t"><div class="n">${sw}</div><div class="m"><span>open-ocean swell${windHtml(r.windD, true)}</span></div></div></button>`;
+  }
+  if (r.score == null) return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, no daylight window left">${dayCol(r.date, r.i)}
+      <div class="t"><div class="n">No window</div><div class="m"><span>no daylight left</span></div></div><div class="sc"><b class="nil">-</b><span>dark</span></div></button>`;
+  const p = scoreParts(r.score, r.size);
+  return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, best ${hrs(r.from, r.to)}, ${rangeFor(r.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
+    <div class="t"><div class="n">${hrs(r.from, r.to)}</div><div class="m"><span>${rangeFor(r.hb, r.i)} m${windHtml(relOf(r.windD, r.off), false)}</span></div></div>
+    <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></button>`;
+}
+function daysCard() {
+  const rows = S.spotDays(ui.id), n = rows.length, all = ui.more || ui.day >= SHOW || n <= SHOW;   // the selected day is never hidden
+  const list = (all ? rows : rows.slice(0, SHOW)).map(r => (r.i === TREND_FROM ? `<div class="dsub"><b>Trend, lower confidence</b>
+    <span>Tide is not scored and <span class="nw">GFS-Wave</span> periods run long: read these as swell or no swell.</span></div>` : '') + dayRow(r)).join('');
+  return `<section class="card days"><div class="oh"><b>${n} days</b><a class="press" href="#/long?spot=${ui.id}">Long range${ICON.chev}</a></div>
+    <div class="dl" id="daylist">${list}</div>
+    ${n > SHOW && ui.day < SHOW ? `<button class="morebtn press" type="button" aria-expanded="${all}" aria-controls="daylist" data-moredays>${all ? 'Show less' : `All ${n} days`}${ICON.chev}</button>` : ''}</section>`;
 }
 
 // ---------- graph ----------
@@ -193,7 +209,10 @@ function factsSheet(v) {
 function bind(v, isToday, s) {
   bindNav();
   const rerender = () => { render(); scrollToTableDay(); };
-  app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; ctx.setQ({ day: ui.day || null, hr: null }); rerender(); });
+  app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
+    ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; if (ui.day >= SHOW) ui.more = true; ctx.setQ({ day: ui.day || null, hr: null }); render(); showDay(); });
+  const mb = app.querySelector('[data-moredays]');
+  if (mb) mb.onclick = () => { const y = scrollY; ui.more = !ui.more; render(); scrollTo(0, y); app.querySelector('[data-moredays]')?.focus({ preventScroll: true }); };
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
   app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
@@ -211,7 +230,16 @@ function bind(v, isToday, s) {
   }
 }
 
-// the table opens on the day selected in the outlook
+// a tapped day is shown below: bring the Graph / Table into view (on a tap only, never on open)
+function showDay() {
+  if (ui.view === 'table') return scrollToTableDay();
+  requestAnimationFrame(() => {
+    const el = app.querySelector('.seg'); if (!el) return;
+    const top = el.getBoundingClientRect().top + scrollY - 64;
+    if (document.documentElement.dataset.shot) { document.documentElement.dataset.scrollshot = '1'; app.scrollTop = top; } else scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+// the table opens on the selected day
 function scrollToTableDay() {
   if (ui.view !== 'table' || !ui.day) return;
   requestAnimationFrame(() => {
@@ -225,7 +253,7 @@ const onScroll = y => document.body.classList.toggle('scrolled', y > 110);
 addEventListener('scroll', () => { if (document.documentElement.dataset.route === 'spot') onScroll(scrollY); }, { passive: true });
 export const spot = {
   mount(el, p, c, id) {
-    app = el; ctx = c; if (ui.id !== id) pending = null; ui.id = id; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph';
+    app = el; ctx = c; if (ui.id !== id) { pending = null; ui.more = false; } ui.id = id; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph'; if (p.get('days') === 'all') ui.more = true;   // ?days=all: checks only
     ui.hr = p.get('hr') != null ? +p.get('hr') : null; render(); scrollToTableDay();
     app.onscroll = () => onScroll(app.scrollTop);   // ?shot=1 screenshots scroll #app, not the window
   },

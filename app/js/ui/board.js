@@ -17,13 +17,13 @@ const tabText = W => (W.w ? hrs(W.w[0], W.w[1]) : W.label);
 const tabAria = W => (W.w ? `${W.word}, ${hh(W.w[0])} to ${hh(W.w[1])}` : W.label);
 const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false, tracks: 1 };   // tracks: day-card variant (temporary ?tracks=1|2)   // more: list expanded, kept for the visit
 const TOP = 5;   // spots shown before "All N spots"
-let app = null, ctx = null, cache = new Map(), sess = null;
+let app = null, ctx = null, cache = new Map(), reach = null;
 
 const sv = (id, d) => { const k = id + '|' + d; if (!cache.has(k)) cache.set(k, S.spotView(id, d, { span: 16 })); return cache.get(k); };
 const nDays = () => Math.max(1, Math.min(16, S.dayDates().length));
 // 'best': the day's best 2-3 h session, the number the hero, strip and spot hero show; otherwise that window, as the spot table
 const pickWin = (day, win) => (win === 'best' ? { score: day.best, size: day.bestSize, hr: day.bestHr, from: day.bestFrom, to: day.bestTo } : day.windows.find(x => x.id === win));
-const sessions = () => (sess ||= S.bestSessions({ limit: 100000, days: 16 }));   // reachable spots, best first
+const reachDay = d => (reach ||= S.reachDays())[d] || {};   // per day, the best session in reach (store.reachDays)
 
 // One spot on one day in one window: score, the hour, that hour's view, the day's hours for the mini curve.
 function slot(id, d, win) {
@@ -38,15 +38,14 @@ const rows = () => S.state.entries.map(e => ({ id: e.spot.id, name: e.spot.name,
 
 // strip cell: the day's best reachable session, the same window and number the hero shows for that day
 function dayInfo(d) {
-  const date = S.dayDates()[d], s = sessions().find(x => x.day === date);
+  const { s, size } = reachDay(d), date = S.dayDates()[d];
   if (!s) return { date, score: null };
-  const ph = sv(s.spotId, d)?.hours.find(x => x.hr === s.peakHr);
-  return { date, score: s.score, size: ph?.factors?.size, hb: s.hb };
+  return { date, score: s.score, size, hb: s.hb };
 }
 
 // ---------- band: hero ----------
 function heroOf(d) {
-  const date = S.dayDates()[d], s = sessions().find(x => x.day === date);
+  const { s } = reachDay(d), date = S.dayDates()[d];
   if (!s) return null;
   const v = sv(s.spotId, d), ph = v.hours.find(x => x.hr === s.peakHr);
   const p = scoreParts(s.score, ph?.factors?.size);
@@ -140,7 +139,7 @@ const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">$
 const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
 
 function render() {
-  cache = new Map(); sess = null;
+  cache = new Map(); reach = null;
   if (ctx.state === 'loading' || (!S.state.entries.length && S.state.loading)) return renderLoading();
   if (!S.state.entries.length) return renderEmpty();
   ui.day = Math.min(ui.day, nDays() - 1);
