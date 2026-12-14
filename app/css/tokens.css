@@ -1,119 +1,92 @@
-/* SurfCast design tokens (V10, palette 3 "Shallow->deep"). EVERY colour, font family, type size, radius, spacing step and glass
-   value used by app.css lives here, so a design pass can swap them without touching component rules. Component rules use only
-   var(--...). JS-drawn SVG marks use the same tokens (--c-*, --r*, --t*). Palette check: mockups/palette_check_v10.py --from-css.
-   Names are by value where no role existed yet (--ink-a08 = ink at 8% alpha, --fs-13 = 13px, --sp-16 = 16px); rename freely. */
+/* SurfCast design tokens, V16 ("sea band and glass"). The single source of every colour, font, type size, radius, glass value,
+   shadow and spacing step. app.css uses only var(--...); the SVG marks drawn in js/ui/draw.js use the --c-* and --r* tokens.
+   Language: a short mid-blue to aqua sea band at the top holds search or nav and the conclusion in big white rounded numerals;
+   below it, white frosted-glass cards on white; data drawn as tracks on shared time axes. One cool blue family plus ink and grey.
+   No red, no coloured chips or badges. Supersedes V10's no-gradient / no-glass rule. */
 :root {
-  --t1: #0B0D10; --t2: #3B424A; --t3: #5B636C;
-  --r0: #A5B6BA; --r1: #7CA3AE; --r2: #468AA5; --r3: #006EA2; --r4: #0042B6; --bloom: rgba(0, 120, 190, .16); /* palette 3 (locked default) */ --rn: transparent;
-  --s0: #79818A; --s1: #5B636C; --s2: var(--r2); --s3: var(--r3); --s4: var(--r4); --w3: var(--r3); --w4: var(--r4);
-  --best: var(--t1);
-  --w-off: #0B0D10; --w-cross: #5B636C; --w-on: #8A929B; --w-glassy: #5B636C; /* no hue: offshore solid ink, cross mid, onshore open grey */
-  --hair: rgba(20, 30, 40, .07); --hair-d: rgba(20, 30, 40, .08); --fill: rgba(255, 255, 255, .5); --fill2: rgba(255, 255, 255, .82);
-  --bg: #FFFFFF; --ink: var(--t1); --muted: var(--t3); --ink2: var(--t2); --faint: var(--rn);
-  --focus: #2F6FD6;
-  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --disp: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  color-scheme: light;
-  /* palette alternatives kept for comparison: html[data-pal="1|2"] */
+  /* ---- ink and greys (text) ---- */
+  --ink: #0E1730;            /* primary text */
+  --ink2: #4D5872;           /* secondary text, 7.6:1 on white */
+  --ink3: #646D83;           /* pale labels, 5.2:1 on white (the mock's #8A93A8 was 3.1:1, too pale for 10-12 px text) */
+  --ink4: #9AA2B4;           /* non-text marks only: dashes, dotted lines, outlines */
   --white: #FFFFFF;
-  --ink-a04: rgba(20, 30, 40, .04);
-  --ink-a05: rgba(60, 65, 72, .05);
-  --ink-a06: rgba(20, 30, 40, .06);
-  --ink-a07: rgba(20, 30, 40, .07);
-  --ink-a08: rgba(20, 30, 40, .08);
-  --ink-a12: rgba(20, 30, 40, .12);
-  --ink-a14: rgba(20, 30, 40, .14);
-  --ink-a18: rgba(20, 30, 40, .18);
-  --ink-a20: rgba(20, 30, 40, .2);
-  --ink-a22: rgba(20, 30, 40, .22);
-  --ink-a25: rgba(20, 30, 40, .25);
-  --white-a30: rgba(255, 255, 255, .3);
-  --white-a50: rgba(255, 255, 255, .5);
-  /* data marks drawn in JS (charts, sparklines, hero curve) */
-  --c-mark: rgba(20, 30, 40, .16);    /* neutral bar / non-coloured hour */
-  --c-grid: rgba(20, 30, 40, .09);    /* chart grid lines */
-  --c-base: rgba(20, 30, 40, .14);    /* chart baselines */
-  --c-curve: rgba(20, 30, 40, .35);   /* hero curve line */
-  --c-curve-fill: rgba(20, 30, 40, .05);
-  --c-axis: rgba(20, 30, 40, .12);
-  --c-swell: rgba(20, 30, 40, .55);   /* 16-day swell bars */
-  --c-tide: #4E7393;                  /* tide line + H/L dots: the one non-ramp hue, a muted slate blue (documented) */
-  --line: rgba(20, 30, 40, .08); --line2: rgba(20, 30, 40, .18);
-  /* glass: top bar, hero card, sheet */
-  --glass-bar-bg: rgba(255, 255, 255, .6); --glass-bar-filter: blur(14px) saturate(180%); --glass-bar-shadow: 0 .5px 0 rgba(20, 30, 40, .1);
-  --glass-card-bg: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .36) 45%); --glass-card-filter: blur(18px) saturate(180%);
-  --glass-card-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(255, 255, 255, .5), 0 0 0 1px rgba(20, 30, 40, .08), 0 10px 30px rgba(20, 30, 40, .08);
-  --glass-sheet-bg: rgba(255, 255, 255, .94); --glass-sheet-filter: blur(30px) saturate(180%); --glass-sheet-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20, 30, 40, .08), 0 -16px 44px rgba(30, 50, 70, .16);
-  --bloom-bg: radial-gradient(200px 120px at 74% var(--bloom-y, 230px), var(--bloom), transparent 72%), radial-gradient(170px 100px at 18% calc(var(--bloom-y, 230px) + 60px), var(--bloom), transparent 72%), #FFFFFF;
-  /* layout: ONE page margin and ONE card padding for every screen (DESIGN-V10 Decisions, 2026-12-14). Nothing sits flush to a screen or card edge. */
-  --page-x: 16px;     /* horizontal page margin: text, rows, cards, charts, scrollers' first item */
-  --card-pad: 18px;   /* padding inside glass cards and sheets, all four sides */
-  --strip-peek: 28px; /* horizontal scrollers: width of the next item that peeks in at the right edge (it fades out) */
-  --strip-fade: 24px; /* right fade over that peek */
-  --strip-mask: linear-gradient(90deg, #000 calc(100% - var(--strip-fade)), transparent);                                /* at rest: fade at the right */
-  --strip-mask-mid: linear-gradient(90deg, transparent calc(var(--page-x) - 4px), #000 var(--page-x), #000 calc(100% - var(--strip-fade)), transparent); /* scrolled: both sides */
-  --strip-mask-end: linear-gradient(90deg, transparent calc(var(--page-x) - 4px), #000 var(--page-x));                                              /* at the end: fade at the left */
-  /* type sizes (px) */
-  --fs-10_5: 10.5px;
-  --fs-11: 11px;
-  --fs-11_5: 11.5px;
-  --fs-12: 12px;
-  --fs-12_5: 12.5px;
-  --fs-13: 13px;
-  --fs-13_5: 13.5px;
-  --fs-14: 14px;
-  --fs-15: 15px;
-  --fs-16: 16px;
-  --fs-17: 17px;
-  --fs-18: 18px;
-  --fs-19: 19px;
-  --fs-20: 20px;
-  --fs-21: 21px;
-  --fs-23: 23px;
-  --fs-24: 24px;
-  --fs-30: 30px;
-  --fs-40: 40px;
-  --fs-46: 46px;
-  --fs-52: 52px;
-  --fs-54: 54px;
-  /* radii */
-  --rad-card: 24px;
-  --rad-2: 2px;
-  --rad-3: 3px;
-  --rad-6: 6px;
-  --rad-8: 8px;
-  --rad-9: 9px;
-  --rad-10: 10px;
-  --rad-11: 11px;
-  --rad-12: 12px;
-  --rad-13: 13px;
-  --rad-15: 15px;
-  --rad-18: 18px;
-  --rad-22: 22px;
-  /* spacing (padding, margin, gap) */
-  --sp-1: 1px;
-  --sp-2: 2px;
-  --sp-3: 3px;
-  --sp-4: 4px;
-  --sp-5: 5px;
-  --sp-6: 6px;
-  --sp-7: 7px;
-  --sp-8: 8px;
-  --sp-9: 9px;
-  --sp-10: 10px;
-  --sp-11: 11px;
-  --sp-12: 12px;
-  --sp-14: 14px;
-  --sp-16: 16px;
-  --sp-18: 18px;
-  --sp-20: 20px;
-  --sp-22: 22px;
-  --sp-24: 24px;
-  --sp-32: 32px;
-  --sp-36: 36px;
-  --sp-40: 40px;
-  --sp-75: 75px;
+  --bg: #FFFFFF;
+  --deep: #0F3FB8;           /* the deep blue: links, the selected day, Firing, hour score */
+  --focus: #1E5BE0;
+
+  /* ---- the sea band ---- (text sits in the upper, deeper part; aqua only under the wave edge, behind the first card) */
+  --band-top: #1550C6;
+  --band-mid: #1D66D5;       /* white text on this: 5.3:1 */
+  --band-low: #3CB2EA;
+  --band-shine: rgba(184, 240, 255, .28);
+  --band-bg: radial-gradient(70% 90% at 88% 0%, var(--band-shine), transparent 70%),
+             linear-gradient(180deg, var(--band-top) 0, var(--band-mid) calc(100% - 70px), var(--band-low) 100%);
+  --band-edge-h: 34px;       /* height of the wave edge drawn over the band's bottom */
+  --on-band: #FFFFFF;
+  --on-band2: rgba(255, 255, 255, .86);   /* secondary text in the band */
+  --on-band-word: #E2F6FF;   /* the rating word under the band score */
+  --band-glass: rgba(255, 255, 255, .16); /* search field, nav buttons, banner in the band */
+  --band-glass-line: rgba(255, 255, 255, .3);
+  --band-glass-strong: rgba(255, 255, 255, .92);
+  --band-banner: rgba(14, 23, 48, .24);
+  --theme: #1550C6;          /* meta theme-color: the band's top */
+
+  /* ---- data marks (SVG) ---- */
+  --c-deep: #0F3FB8;
+  --c-mid: #1E5BE0;
+  --c-aqua: #22A6D8;         /* tide line only */
+  --c-cross: #4E8CF0;        /* cross wind arrow */
+  --c-on: #B4BCC9;           /* onshore wind arrow (open head) */
+  --c-bar: #C6CEDD;          /* neutral hour bar (below the day's coloured words) */
+  --c-grid: rgba(14, 23, 48, .07);
+  --c-grid2: rgba(14, 23, 48, .14);
+  --c-shade: rgba(14, 23, 48, .028);  /* night either side of sunrise / sunset */
+  --c-land: #FFFFFF;         /* the dial's land half (hatched) */
+  --c-sea: #BFE7F6;          /* the dial's sea half */
+  /* rating shades: one blue family, light to deep (Skip, Weak, Surfable, Fun, Firing). Shape and position carry the word too. */
+  --r0: #E3E8F1; --r1: #C9D0DC; --r2: #8FB0EE; --r3: #1E5BE0; --r4: #0F3FB8;
+
+  /* ---- glass ---- */
+  --glass-bg: rgba(255, 255, 255, .74);
+  --glass-solid: rgba(255, 255, 255, .96);      /* where backdrop-filter is unsupported */
+  --glass-filter: blur(24px) saturate(160%);
+  --glass-shadow: 0 12px 36px rgba(15, 40, 110, .09), inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 1px rgba(14, 23, 48, .035);
+  --sheet-bg: rgba(255, 255, 255, .95);
+  --sheet-filter: blur(30px) saturate(160%);
+  --sheet-shadow: 0 -10px 40px rgba(14, 23, 48, .18);
+  --scrim: rgba(14, 23, 48, .32);
+  --bar-bg: rgba(255, 255, 255, .8);            /* the scrolled title bar */
+  --bar-shadow: 0 .5px 0 rgba(14, 23, 48, .12);
+  --hair: rgba(14, 23, 48, .07);
+  --hair2: rgba(14, 23, 48, .12);
+  --fill: rgba(14, 23, 48, .05);                /* segmented control track, skeletons */
+  --fill2: rgba(30, 91, 224, .07);              /* link buttons, selected table day */
+  --fill3: rgba(30, 91, 224, .05);
+  --press: rgba(14, 23, 48, .04);
+
+  /* ---- type ---- */
+  --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --fs-10: 10px; --fs-10_5: 10.5px; --fs-11: 11px; --fs-11_5: 11.5px; --fs-12: 12px; --fs-12_5: 12.5px; --fs-13: 13px;
+  --fs-13_5: 13.5px; --fs-14: 14px; --fs-15: 15px; --fs-15_5: 15.5px; --fs-16: 16px; --fs-19: 19px; --fs-20: 20px;
+  --fs-30: 30px; --fs-34: 34px; --fs-40: 40px; --fs-58: 58px; --fs-72: 72px;
+
+  /* ---- radii ---- */
+  --rad-card: 26px; --rad-sheet: 28px; --rad-pill: 999px; --rad-4: 4px; --rad-7: 7px; --rad-10: 10px; --rad-14: 14px;
+
+  /* ---- layout: ONE page margin and ONE card padding. Nothing sits flush to a screen or card edge. ---- */
+  --page-x: 20px;            /* 16 px below 375 px wide (media query below); draw.js mirrors this rule */
+  --card-pad: 16px;
+  --strip-peek: 22px;        /* the day strip shows 7 days and a faded peek of the 8th */
+  --strip-fade: 26px;
+  --strip-mask: linear-gradient(90deg, #000 calc(100% - var(--strip-fade)), transparent);
+  --strip-mask-mid: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x), #000 calc(100% - var(--strip-fade)), transparent);
+  --strip-mask-end: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x));
+
+  /* ---- spacing ---- */
+  --sp-2: 2px; --sp-3: 3px; --sp-4: 4px; --sp-5: 5px; --sp-6: 6px; --sp-8: 8px; --sp-10: 10px; --sp-12: 12px; --sp-14: 14px;
+  --sp-16: 16px; --sp-18: 18px; --sp-20: 20px; --sp-22: 22px; --sp-26: 26px; --sp-28: 28px; --sp-40: 40px;
+
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  color-scheme: light;
 }
-[data-pal="1"] { --r0: #A9B4BF; --r1: #859FB6; --r2: #5D84AC; --r3: #2E67AC; --r4: #0B39BD; --bloom: rgba(40, 90, 220, .16); }
-[data-pal="2"] { --r0: #A8B7AF; --r1: #83A593; --r2: #568E71; --r3: #1C784C; --r4: #006322; --bloom: rgba(20, 140, 80, .16); }
+@media (max-width: 374px) { :root { --page-x: 16px; } }

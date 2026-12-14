@@ -1,6 +1,6 @@
 // Personal calibration: one-tap session log, stored only on this device.
 // Each log: { spotId, t (iso local hour), size: -1 smaller | 0 as forecast | +1 bigger, good: true|false, fc (forecast hb) }.
-// After MIN_LOGS for a spot, its height estimate is multiplied by a correction: 1 + 0.2 × mean(size), clamped 0.7–1.3.
+// After MIN_LOGS for a spot, its height estimate is multiplied by a correction: 1 + 0.2 × mean(size), clamped 0.7-1.3.
 // Shown in the UI as "your correction", never mixed silently into the source numbers.
 
 const KEY = 'surfcast.log.v1';

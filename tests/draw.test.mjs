@@ -1,0 +1,41 @@
+// V16 drawing kit: the wind dial and track arrows are drawn against the coast (down = offshore). A 180° flip would be silent,
+// so the rotation is checked against score.js's own wind kind for every seed spot and every wind direction.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { relOf, dial, mono, kindOf, innerW, pageX, dayGraph, outlook } from '../app/js/ui/draw.js';
+import { windRel, offshoreDir } from '../app/js/score.js';
+import { allSpots } from '../app/js/spots.js';
+
+test('arrow points down (rel 0) when the wind blows straight offshore, and |rel| <= 60 exactly when score.js says offshore', () => {
+  for (const s of allSpots()) {
+    assert.equal(relOf(offshoreDir(s), offshoreDir(s)), 0, s.id);
+    for (let d = 0; d < 360; d += 5) {
+      const rel = relOf(d, offshoreDir(s));
+      assert.ok(rel >= -180 && rel < 180);
+      assert.equal(Math.abs(rel) <= 60, windRel(s, d).kind === 'offshore', `${s.id} wind from ${d}`);
+      assert.equal(Math.abs(rel) > 115, windRel(s, d).kind === 'onshore', `${s.id} wind from ${d}`);
+    }
+  }
+});
+test('the dial arrow head sits below the centre at rel 0 (SVG y grows downward), land is the upper half', () => {
+  const svg = dial(0, 30);
+  assert.match(svg, /rotate\(0\.0\)/);
+  const tip = +svg.match(/<path d="M0,([\d.]+) l/)[1];
+  assert.ok(tip > 0, 'arrow head below centre = pointing down = offshore');
+  assert.match(svg, /<rect x="-30" y="-30" width="60" height="30" fill="var\(--c-land\)"\/>/, 'land rect covers the upper half');
+  assert.equal(kindOf(3, 'onshore'), 'off', 'glassy (<= 4 kn) draws as the calm, deep arrow');
+  assert.equal(kindOf(12, 'onshore'), 'on');
+});
+test('mono() survives 0 and 1 points; widths follow the page-margin rule', () => {
+  assert.equal(mono([]), ''); assert.match(mono([[1, 2]]), /^M1\.0,2\.0$/);
+  assert.equal(pageX(360), 16); assert.equal(pageX(390), 20);
+  assert.equal(innerW(390), 390 - 40 - 32); assert.equal(innerW(360), 360 - 32 - 32); assert.equal(innerW(1000), 480 - 40 - 32);
+});
+test('charts draw without NaN on nulls (dark hours, no tide, no wind)', () => {
+  const hours = Array.from({ length: 24 }, (_, hr) => ({ hr, light: hr >= 6 && hr <= 18, score: hr >= 6 && hr <= 18 ? 5 : null, hb: hr % 5 ? 1 : null,
+    swH: 1, wind: hr % 7 ? 8 : null, windD: 90, windKind: 'cross', sea: null, factors: { size: 1 } }));
+  const g = dayGraph({ w: 318, hours, h0: 4, h1: 20, mode: 'spot', off: 0, win: { from: 9, to: 11 }, tide: null, sun: null, cursor: { hr: 10, label: 'Now', score: 5 }, winLabel: 'Best 09-11' });
+  assert.ok(!/NaN|undefined/.test(g.svg)); assert.match(g.svg, /not forecast/);
+  const o = outlook({ w: 318, days: [{ i: 0, dow: 'Mon', date: 14, wins: [5, null, 7, 8], sizes: [1, 1, 1, 1], best: 8, hb: 1.2 }, { i: 1, dow: 'Tue', date: 15, wins: [], best: null, hb: null }], sel: 0 });
+  assert.ok(!/NaN|undefined/.test(o));
+});

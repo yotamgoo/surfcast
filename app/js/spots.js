@@ -2,8 +2,8 @@
 // 's' = sourced (see sources), 'a' = assumption (inferred from map orientation or general knowledge; check on site).
 // facing: bearing the break faces out to sea. swell: [from, to] clockwise window of swell directions (coming FROM).
 // offshore: wind direction (coming FROM) that blows offshore. tide: low | low-mid | mid | mid-high | high | all.
-// swell window width (±20–25° around the guides' direction) is our choice → always 'a'.
-// quality: spot class 0.5–1, the best this wave gets on a perfect day (beginner beach 0.5 … world-class reef 1).
+// swell window width (±20-25° around the guides' direction) is our choice → always 'a'.
+// quality: spot class 0.5-1, the best this wave gets on a perfect day (beginner beach 0.5 … world-class reef 1).
 //   Assumption from type/level/reputation; it caps the score so a perfect small beach day doesn't outrank a good reef day.
 // size: working range of the *estimated* break height in metres {min, ideal:[lo,hi], max}: assumption for all spots.
 export const SEED = [

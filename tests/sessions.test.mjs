@@ -77,10 +77,10 @@ test('explain picks the weakest factor as risk and strongest as win', () => {
 test('daySentence: good day wording and poor day wording', () => {
   const good = [mk(spotOf({ name: 'Gerupuk Inside' }), (d, hr) => (hr === 7 || hr === 8 ? 6.8 : 1), 2)];
   const g = daySentence(good, 1);
-  assert.match(g.text, /^Tomorrow: Gerupuk Inside, 07–09, 6\.8\. Wins on .+; risk: .+\.$/);
+  assert.match(g.text, /^Tomorrow: Gerupuk Inside, 07-09, 6\.8\. Wins on .+; risk: .+\.$/);
   const poor = [mk(spotOf({ name: 'Medewi' }), (d, hr) => (hr === 7 || hr === 8 ? 3.1 : 1), 2)];
   const p = daySentence(poor, 0);
-  assert.match(p.text, /^Today is a poor day\. Least bad: Medewi, 07–09, 3\.1/);
+  assert.match(p.text, /^Today is a poor day\. Least bad: Medewi, 07-09, 3\.1/);
   assert.equal(p.session.name, 'Medewi');
   assert.equal(daySentence(poor, 5).session, null);
 });

@@ -205,15 +205,16 @@ function plainSession(s, drive, e) {
     win: s.win, risk: s.risk, drive, conf: confOf(best), peakHr: best.hr,   // peakHr: the spot screen opens on the best hour of the session
   };
 }
-const sessionsFresh = () => {
+const sessionsFresh = (days = 7) => {
   const startIso = localNowIso();
-  return findSessions(state.entries, { startIso }).map(s => {
+  return findSessions(state.entries, { startIso, days }).map(s => {
     const e = state.entries.find(x => x.spot.id === s.spotId);
     return plainSession({ ...s, ...explain(s) }, fresh(e), e);
   });
 };
-export function bestSessions({ reachableOnly = true, limit = 10 } = {}) {
-  const all = sessionsFresh();
+// days: how many forecast days to search (default 7; the V16 board and spot screen ask for 16 to show any selected day's best)
+export function bestSessions({ reachableOnly = true, limit = 10, days = 7 } = {}) {
+  const all = sessionsFresh(days);
   return (reachableOnly ? all.filter(s => s.drive != null && s.drive <= prefs.maxDrive) : all).slice(0, limit);
 }
 export function todayTomorrow() {

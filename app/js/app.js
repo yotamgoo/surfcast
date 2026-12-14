@@ -1,13 +1,14 @@
-// SurfCast app shell (V10): hash router, data load, service worker.
-// Routes: #/ board (?day=&win=&q=) · #/spot/<id> (?day=&hr=&view=table) · #/long (?spot=). Old routes (#/pulses, #/settings,
-// #/add, #/how) land on the board or 16 days: add-spot is gone (owner decision), settings/how have no V10 screen yet.
-// Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed, ?sheet=rating, ?scroll=N, ?shot=1.
+// SurfCast app shell (V16): hash router, data load, service worker.
+// Routes: #/ board (?day=&win=&q=&s=1 search open) · #/spot/<id> (?day=&hr=&view=table) · #/long (?spot=). Old routes (#/pulses,
+// #/settings, #/add, #/how) land on the board or 16 days: add-spot is gone (owner decision), settings/how have no screen.
+// Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts,
+// ?scroll=N, ?shot=1.
 import * as S from './store.js';
 import { loadSpotDb } from './spotdb.js';
 import { board } from './ui/board.js';
 import { spot } from './ui/spot.js';
 import { long } from './ui/long.js';
-import { sheet, closeSheet, RATING_HTML } from './ui/kit.js';
+import { closeSheet } from './ui/kit.js';
 
 const app = document.getElementById('app');
 const flags = new URLSearchParams(location.search);
@@ -37,6 +38,7 @@ function route() {
   const r = parse();
   closeSheet();
   html.dataset.route = r.name;
+  document.body.classList.remove('scrolled');
   html.toggleAttribute('data-searching', r.name === 'board' && !!r.p.get('q'));
   cur = { board, spot, long }[r.name];
   cur.mount(app, r.p, ctx, r.id);
@@ -45,6 +47,9 @@ function route() {
 addEventListener('hashchange', () => { internalNav = true; route(); });
 S.subscribe(() => { html.toggleAttribute('data-searching', !!parse().p.get('q') && parse().name === 'board'); cur?.update(); });
 addEventListener('online', () => S.load());
+// charts are drawn at the card's real width: redraw when the width changes (rotation, split view), not on every resize event
+let lastW = document.documentElement.clientWidth, rz = 0;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const w = document.documentElement.clientWidth; if (w !== lastW) { lastW = w; cur?.resize?.(); } }, 120); });
 
 (async () => {
   if (!location.hash.includes('/spot/db-')) route();   // cached forecast (if any) renders at once; a database spot waits for the DB
@@ -52,7 +57,8 @@ addEventListener('online', () => S.load());
   route();
   if (flags.get('state') !== 'loading') await S.load();
   if (flags.get('scroll')) { html.dataset.scrollshot = '1'; app.scrollTop = +flags.get('scroll'); document.body.classList.add('scrolled'); }
-  if (flags.get('sheet') === 'rating') sheet('Rating words', RATING_HTML);
+  const sh = { rating: '[data-rating]', height: '[data-est]', facts: '[data-facts]' }[flags.get('sheet')];
+  if (sh) document.querySelector(sh)?.click();
   document.body.dataset.ready = '1';
 })();
 

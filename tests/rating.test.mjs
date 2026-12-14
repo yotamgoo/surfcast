@@ -29,14 +29,14 @@ test('sort by displayed score: a capped 8.2 ranks below a real 7.9 Firing, no sc
 });
 
 test('band text matches the cut-offs', () => {
-  assert.deepEqual(RATING.map((_, i) => bandText(i)), ['< 2.5', '2.5–4', '4–6', '6–7.5', '≥ 7.5']);
+  assert.deepEqual(RATING.map((_, i) => bandText(i)), ['< 2.5', '2.5-4', '4-6', '6-7.5', '≥ 7.5']);
 });
 
 test('horizon tiers, fade, ranges, body words, glassy', () => {
   assert.deepEqual([0, 2, 3, 9, 10, 15].map(tier), ['firm', 'firm', 'fade', 'fade', 'trend', 'trend']);
   assert.equal(fadeOp(0), 1); assert.ok(fadeOp(9) < fadeOp(3)); assert.equal(fadeOp(12), 0.55);
   assert.deepEqual(range(1), [0.8, 1.2]); assert.deepEqual(range(1, true), [0.6, 1.4]);
-  assert.equal(fmtRange(1, true), '~0.6–1.4'); assert.equal(fmtRange(null), '–');
+  assert.equal(fmtRange(1, true), '~0.6-1.4'); assert.equal(fmtRange(null), '-');
   assert.equal(body(1.0), 'chest'); assert.equal(body(3), 'double+');
   assert.equal(windCls(4, 'onshore'), 'glassy'); assert.equal(windCls(5, 'onshore'), 'onshore');
 });

@@ -1,7 +1,7 @@
 // Travel-aware filtering: rough drive time from a home base, no routing API.
 // Rule (stated in the UI): straight-line distance × 1.5 road detour ÷ 35 km/h average (Lombok/Bali back roads),
 // plus a flat 5 min to park. Different island = needs a boat, not drivable for a dawn session.
-// Checked against two known trips (Kuta Lombok → Gerupuk ≈ 20–25 min, → Desert Point ≈ 2.5–3 h): close enough to rank.
+// Checked against two known trips (Kuta Lombok → Gerupuk ≈ 20-25 min, → Desert Point ≈ 2.5-3 h): close enough to rank.
 
 export const BASES = [
   { id: 'kuta-lombok', name: 'Kuta, Lombok', island: 'Lombok', lat: -8.8955, lon: 116.2830 },
