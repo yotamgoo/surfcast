@@ -67,7 +67,7 @@ export async function load(force = false) {
     state.data = d; if (e) { state.ens = e; cacheEnsemble(e); }
     state.error = null;
   } catch (err) {
-    state.error = navigator.onLine ? 'fetch-failed' : 'offline';
+    state.error = navigator.onLine ? 'fetch-failed' : 'offline'; state.errorDetail = String(err?.message || err);
   }
   state.loading = false; build(); emit();
 }

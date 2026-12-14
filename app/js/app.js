@@ -1,100 +1,61 @@
-// SurfCast UI entry: hash router, theme, data status and re-render policy. Screens live in js/ui/.
-// Routes: #/ board (?tt=0|1&d=dayIndex&w=dawn|morning|midday|late) · #/spot/<id> (?d=|date=, h=hour, sheet=why|src)
-//         #/pulses · #/settings · #/add · #/how
-// Demo switches for designed states (screenshots): ?state=loading|stale|offline|old|empty  ?theme=light|dark
-import { load, subscribe, prefs, dataStatus, state } from './store.js';
-import { h, icon, resetRamp, $ } from './ui/dom.js';
-import { initSheet, isOpen, closeSheet } from './ui/sheet.js';
-import { renderBoard, fitBig } from './ui/board.js';
-import { renderSpot, unmountSpot, spotBusy } from './ui/spot.js';
-import { renderPulses } from './ui/pulses.js';
-import { renderSettings, renderAdd, renderHow } from './ui/forms.js';
+// SurfCast app shell (V10): hash router, data load, service worker.
+// Routes: #/ board (?day=&win=&q=) · #/spot/<id> (?day=&hr=&view=table) · #/long (?spot=). Old routes (#/pulses, #/settings,
+// #/add, #/how) land on the board or 16 days: add-spot is gone (owner decision), settings/how have no V10 screen yet.
+// Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed, ?sheet=rating, ?scroll=N, ?shot=1.
+import * as S from './store.js';
+import { loadSpotDb } from './spotdb.js';
+import { board } from './ui/board.js';
+import { spot } from './ui/spot.js';
+import { long } from './ui/long.js';
+import { sheet, closeSheet, RATING_HTML } from './ui/kit.js';
 
-const qs = new URLSearchParams(location.search);
-const DEMO = qs.get('state');
-const view = $('#view');
+const app = document.getElementById('app');
+const flags = new URLSearchParams(location.search);
+const html = document.documentElement;
+if (flags.get('shot')) html.dataset.shot = '1';
+let cur = null, internalNav = false;
 
-// ---------- theme: day = chart paper, night = ultramarine on hard black ----------
-function applyTheme() {
-  const t = qs.get('theme') || prefs.theme;
-  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', dark ? '#000000' : '#F3F0E8');
-  resetRamp();
-}
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (prefs.theme === 'auto') { applyTheme(); render({ keep: true }); } });
-
-// ---------- data status ----------
-function status() {
-  const st = dataStatus();
-  if (DEMO === 'stale') return { ...st, kind: 'stale', minutes: 260, error: null };
-  if (DEMO === 'old') return { ...st, kind: 'old', minutes: 1900, error: null };
-  if (DEMO === 'offline') return { ...st, kind: 'stale', minutes: 540, error: 'offline' };
-  return st;
-}
-function statusBadge() {
-  const st = status();
-  const age = st.minutes == null ? '' : st.minutes < 60 ? `${st.minutes}′` : st.minutes < 1440 ? `${Math.round(st.minutes / 60)}h` : `${Math.round(st.minutes / 1440)}d`;
-  if (st.error === 'offline') return h('button', { class: 'badge warn', 'aria-label': `Offline, forecast ${age} old`, onclick: () => nav('#/settings'), html: icon('offline') + `<span class="mono">${age}</span>` });
-  if (st.error === 'fetch-failed' || st.kind === 'stale' || st.kind === 'old')
-    return h('button', { class: 'badge warn', 'aria-label': `Forecast ${age} old, refresh`, onclick: () => nav.reload(true), html: icon('clock') + `<span class="mono">${age}</span>` });
-  if (st.loading && state.entries.length) return h('span', { class: 'badge dim', 'aria-label': 'Refreshing', html: icon('refresh') });
-  return h('span', { class: 'badge' });
-}
-
-// ---------- router ----------
 function parse() {
-  const raw = location.hash.replace(/^#\/?/, '');
+  const raw = location.hash.replace(/^#/, '') || '/';
   const [path, q = ''] = raw.split('?');
   const parts = path.split('/').filter(Boolean);
-  return { name: parts[0] || 'board', id: parts[1] ? decodeURIComponent(parts[1]) : null, params: new URLSearchParams(q) };
+  const p = new URLSearchParams(q);
+  if (parts[0] === 'spot' && parts[1]) return { name: 'spot', id: decodeURIComponent(parts[1]), p };
+  if (parts[0] === 'long' || parts[0] === 'pulses') return { name: 'long', p };
+  return { name: 'board', p };
 }
-let lastRoute = null, pending = false, scrolls = {};
-function render({ keep = false } = {}) {
-  if (isOpen() || spotBusy()) { pending = true; return; }
-  pending = false;
+// Screens keep their own UI state in the hash without adding history entries.
+function setQ(patch) {
+  const raw = location.hash.replace(/^#/, '') || '/', [path, q = ''] = raw.split('?'), p = new URLSearchParams(q);
+  for (const [k, v] of Object.entries(patch)) { if (v == null || v === '') p.delete(k); else p.set(k, v); }
+  const s = p.toString();
+  history.replaceState(history.state, '', `${location.pathname}${location.search}#${path}${s ? '?' + s : ''}`);
+}
+const ctx = { setQ, state: flags.get('state'), cameFromApp: () => internalNav };
+
+function route() {
   const r = parse();
-  const key = r.name + (r.id || '');
-  if (!keep) scrolls[lastRoute] = scrollY;
-  unmountSpot();
-  const y = keep ? scrollY : (scrolls[key] ?? 0);
-  view.textContent = '';
-  view.dataset.route = r.name;
-  const app = $('#app');
-  app.dataset.state = status().kind === 'old' ? 'old' : status().error === 'offline' || status().kind === 'stale' ? 'stale' : 'live';
-  ({ board: renderBoard, spot: (root, p, n) => renderSpot(root, r.id, p, n, keep), pulses: renderPulses, settings: renderSettings, add: renderAdd, how: renderHow }[r.name] || renderBoard)(view, r.params, nav);
-  if (!keep && lastRoute !== key) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
-  lastRoute = key;
-  scrollTo(0, y);
-}
-
-function nav(hash, { replace = false } = {}) {
   closeSheet();
-  if (replace) { history.replaceState(null, '', hash); render(); } else location.hash = hash;
+  html.dataset.route = r.name;
+  html.toggleAttribute('data-searching', r.name === 'board' && !!r.p.get('q'));
+  cur = { board, spot, long }[r.name];
+  cur.mount(app, r.p, ctx, r.id);
+  if (!flags.get('scroll')) scrollTo(0, 0);
 }
-let moved = false;                                 // an in-app step exists to go back to
-nav.back = () => { if (moved) history.back(); else nav('#/', { replace: true }); };
-nav.refresh = (o = {}) => render({ keep: true, ...o });
-nav.reload = force => { if (!DEMO) load(force); };
-nav.status = status;
-nav.statusBadge = statusBadge;
-nav.applyTheme = applyTheme;
+addEventListener('hashchange', () => { internalNav = true; route(); });
+S.subscribe(() => { html.toggleAttribute('data-searching', !!parse().p.get('q') && parse().name === 'board'); cur?.update(); });
+addEventListener('online', () => S.load());
 
-addEventListener('hashchange', () => { moved = true; closeSheet(); pending = false; render(); });
-addEventListener('resize', () => fitBig(view));
-subscribe(() => { if (parse().name !== 'add') render({ keep: true }); });   // never wipe a half-filled form
-
-// ---------- boot ----------
-applyTheme();
-initSheet();
-if (DEMO === 'empty') prefs.maxDrive = 5;            // not saved: shows the designed "nothing in reach" state
-if (DEMO !== 'loading') load();
-render();
-if (document.fonts) document.fonts.ready.then(() => fitBig(view));
-// sheet closing re-runs a render that was held back while it was open
-new MutationObserver(() => { if (!isOpen() && pending) render({ keep: true }); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+(async () => {
+  if (!location.hash.includes('/spot/db-')) route();   // cached forecast (if any) renders at once; a database spot waits for the DB
+  await loadSpotDb();                       // local file, fast; search falls back to the built-in spots without it
+  route();
+  if (flags.get('state') !== 'loading') await S.load();
+  if (flags.get('scroll')) { html.dataset.scrollshot = '1'; app.scrollTop = +flags.get('scroll'); document.body.classList.add('scrolled'); }
+  if (flags.get('sheet') === 'rating') sheet('Rating words', RATING_HTML);
+  document.body.dataset.ready = '1';
+})();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* in-app preview panes can't run workers; the app works without */ });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
-addEventListener('online', () => nav.reload());

@@ -1,0 +1,112 @@
+/* SurfCast design tokens (V10, palette 3 "Shallow->deep"). EVERY colour, font family, type size, radius, spacing step and glass
+   value used by app.css lives here, so a design pass can swap them without touching component rules. Component rules use only
+   var(--...). JS-drawn SVG marks use the same tokens (--c-*, --r*, --t*). Palette check: mockups/palette_check_v10.py --from-css.
+   Names are by value where no role existed yet (--ink-a08 = ink at 8% alpha, --fs-13 = 13px, --sp-16 = 16px); rename freely. */
+:root {
+  --t1: #0B0D10; --t2: #3B424A; --t3: #5B636C;
+  --r0: #A5B6BA; --r1: #7CA3AE; --r2: #468AA5; --r3: #006EA2; --r4: #0042B6; --bloom: rgba(0, 120, 190, .16); /* palette 3 (locked default) */ --rn: transparent;
+  --s0: #79818A; --s1: #5B636C; --s2: var(--r2); --s3: var(--r3); --s4: var(--r4); --w3: var(--r3); --w4: var(--r4);
+  --best: var(--t1);
+  --w-off: #0B0D10; --w-cross: #5B636C; --w-on: #8A929B; --w-glassy: #5B636C; /* no hue: offshore solid ink, cross mid, onshore open grey */
+  --hair: rgba(20, 30, 40, .07); --hair-d: rgba(20, 30, 40, .08); --fill: rgba(255, 255, 255, .5); --fill2: rgba(255, 255, 255, .82);
+  --bg: #FFFFFF; --ink: var(--t1); --muted: var(--t3); --ink2: var(--t2); --faint: var(--rn);
+  --focus: #2F6FD6;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --disp: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  color-scheme: light;
+  /* palette alternatives kept for comparison: html[data-pal="1|2"] */
+  --white: #FFFFFF;
+  --ink-a04: rgba(20, 30, 40, .04);
+  --ink-a05: rgba(60, 65, 72, .05);
+  --ink-a06: rgba(20, 30, 40, .06);
+  --ink-a07: rgba(20, 30, 40, .07);
+  --ink-a08: rgba(20, 30, 40, .08);
+  --ink-a12: rgba(20, 30, 40, .12);
+  --ink-a14: rgba(20, 30, 40, .14);
+  --ink-a18: rgba(20, 30, 40, .18);
+  --ink-a20: rgba(20, 30, 40, .2);
+  --ink-a22: rgba(20, 30, 40, .22);
+  --ink-a25: rgba(20, 30, 40, .25);
+  --white-a30: rgba(255, 255, 255, .3);
+  --white-a50: rgba(255, 255, 255, .5);
+  /* data marks drawn in JS (charts, sparklines, hero curve) */
+  --c-mark: rgba(20, 30, 40, .16);    /* neutral bar / non-coloured hour */
+  --c-grid: rgba(20, 30, 40, .09);    /* chart grid lines */
+  --c-base: rgba(20, 30, 40, .14);    /* chart baselines */
+  --c-curve: rgba(20, 30, 40, .35);   /* hero curve line */
+  --c-curve-fill: rgba(20, 30, 40, .05);
+  --c-axis: rgba(20, 30, 40, .12);
+  --c-swell: rgba(20, 30, 40, .55);   /* 16-day swell bars */
+  --c-tide: #4E7393;                  /* tide line + H/L dots: the one non-ramp hue, a muted slate blue (documented) */
+  --line: rgba(20, 30, 40, .08); --line2: rgba(20, 30, 40, .18);
+  /* glass: top bar, hero card, sheet */
+  --glass-bar-bg: rgba(255, 255, 255, .6); --glass-bar-filter: blur(14px) saturate(180%); --glass-bar-shadow: 0 .5px 0 rgba(20, 30, 40, .1);
+  --glass-card-bg: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .36) 45%); --glass-card-filter: blur(18px) saturate(180%);
+  --glass-card-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(255, 255, 255, .5), 0 0 0 1px rgba(20, 30, 40, .08), 0 10px 30px rgba(20, 30, 40, .08);
+  --glass-sheet-bg: rgba(255, 255, 255, .94); --glass-sheet-filter: blur(30px) saturate(180%); --glass-sheet-shadow: inset 0 1px 0 #fff, 0 0 0 .5px rgba(20, 30, 40, .08), 0 -16px 44px rgba(30, 50, 70, .16);
+  --bloom-bg: radial-gradient(200px 120px at 74% var(--bloom-y, 230px), var(--bloom), transparent 72%), radial-gradient(170px 100px at 18% calc(var(--bloom-y, 230px) + 60px), var(--bloom), transparent 72%), #FFFFFF;
+  --strip-mask: linear-gradient(90deg, #000 90%, transparent);
+  /* type sizes (px) */
+  --fs-10_5: 10.5px;
+  --fs-11: 11px;
+  --fs-11_5: 11.5px;
+  --fs-12: 12px;
+  --fs-12_5: 12.5px;
+  --fs-13: 13px;
+  --fs-13_5: 13.5px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-19: 19px;
+  --fs-20: 20px;
+  --fs-21: 21px;
+  --fs-23: 23px;
+  --fs-24: 24px;
+  --fs-30: 30px;
+  --fs-40: 40px;
+  --fs-46: 46px;
+  --fs-52: 52px;
+  --fs-54: 54px;
+  /* radii */
+  --rad-card: 24px;
+  --rad-2: 2px;
+  --rad-3: 3px;
+  --rad-6: 6px;
+  --rad-8: 8px;
+  --rad-9: 9px;
+  --rad-10: 10px;
+  --rad-11: 11px;
+  --rad-12: 12px;
+  --rad-13: 13px;
+  --rad-15: 15px;
+  --rad-18: 18px;
+  --rad-22: 22px;
+  /* spacing (padding, margin, gap) */
+  --sp-1: 1px;
+  --sp-2: 2px;
+  --sp-3: 3px;
+  --sp-4: 4px;
+  --sp-5: 5px;
+  --sp-6: 6px;
+  --sp-7: 7px;
+  --sp-8: 8px;
+  --sp-9: 9px;
+  --sp-10: 10px;
+  --sp-11: 11px;
+  --sp-12: 12px;
+  --sp-14: 14px;
+  --sp-16: 16px;
+  --sp-18: 18px;
+  --sp-20: 20px;
+  --sp-22: 22px;
+  --sp-24: 24px;
+  --sp-32: 32px;
+  --sp-36: 36px;
+  --sp-40: 40px;
+  --sp-75: 75px;
+}
+[data-pal="1"] { --r0: #A9B4BF; --r1: #859FB6; --r2: #5D84AC; --r3: #2E67AC; --r4: #0B39BD; --bloom: rgba(40, 90, 220, .16); }
+[data-pal="2"] { --r0: #A8B7AF; --r1: #83A593; --r2: #568E71; --r3: #1C784C; --r4: #006322; --bloom: rgba(20, 140, 80, .16); }

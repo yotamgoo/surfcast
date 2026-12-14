@@ -38,8 +38,10 @@ const coords = spots => ({
 });
 const qs = o => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&').replace(/%2C/g, ',');
 
-async function getJSON(url) {
-  const r = await fetch(url);
+// One retry after 1.5 s on a network error (flaky mobile data; Open-Meteo answers its rate limit without CORS headers).
+async function getJSON(url, tries = 2) {
+  let r;
+  try { r = await fetch(url); } catch (e) { if (tries > 1) { await new Promise(ok => setTimeout(ok, 1500)); return getJSON(url, tries - 1); } throw e; }
   if (!r.ok) throw new Error(`${r.status} ${await r.text().catch(() => '')}`.slice(0, 200));
   return r.json();
 }

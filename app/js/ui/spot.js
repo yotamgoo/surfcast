@@ -1,217 +1,217 @@
-// Spot screen: readout, the oversized plate, the day strip with one cursor, the week stripe, then the session log
-// and the spot's facts. Scrubbing only touches the dynamic layer; nothing else re-renders while a finger is down.
-import { spotView, localNowIso, rebuild, state } from '../store.js';
-import { addLog, removeLastLog, readLogs, MIN_LOGS } from '../log.js';
-import { userSpots, saveUserSpots } from '../spots.js';
-import { h, s, icon, ramp, fmtScore, height, unit, drive, wd, dnum, pad, clamp, GO, noData } from './dom.js';
-import { buildPlate, buildStrip, buildTape, sample, SW, SH } from './plate.js';
-import { openSheet } from './sheet.js';
+// Spot (V10): glass nav, the hour under the cursor as the glass hero card, then the 16-day strip and Graph | Table.
+// Graph: height bars on a zero baseline, neutral except Fun / Firing (and Surfable on a day whose best is Surfable), the best
+// window as a tinted band with a "Best HH–HH" label; wind lane with neutral arrows; tide lane. Drag across it to read any hour.
+// Days 11-16 are trend: "~" wider ranges, tide not scored, a note says they rate high.
+// Database spots (search results that are not built-in spots) are fetched on open; facing unknown = no rating, only height/wind.
+import * as S from '../store.js';
+import { rate, rid, body, tier, fmtRange } from '../rating.js';
+import { outsideWindow } from '../score.js';
+import { esc, hh, hhmm, kn, compass, dayName, dow, dnum, ICON, scoreEl, wglyph, svgWind, windWord, dayStrip, sheet, RATING_HTML, ESTIMATE_HTML, TREND_BIAS, statusBanner, rangeFor, approxTags } from './kit.js';
+import { windCls } from '../rating.js';
 
-const DN = d => `${wd(d)} ${dnum(d)}`;
-let live = null;                       // { stop } of the mounted instrument
-let savedAt = 0;
-export const spotBusy = () => !!(live && live.dragging());
-export function unmountSpot() { if (live) live.stop(); live = null; }
+const H0 = 4, H1 = 20, NH = H1 - H0 + 1, W = 358, CW = W / NH;
+const X = hr => (hr - H0) * CW + CW / 2;
+const ui = { id: null, day: 0, view: 'graph', hr: null };
+let app = null, ctx = null, cache = new Map(), pending = null;
 
-export function renderSpot(root, id, params, nav, keep = false) {
-  unmountSpot();
-  let probe = spotView(id);
-  if (!probe && !state.entries.length && state.error && !state.loading) {
-    root.append(h('header', { class: 'top' }, backBtn(nav), h('h1', {}, '')), noData(nav.status(), () => nav.reload(true)));
-    return;
+const nowH = () => { const t = S.localNowIso(); return +t.slice(11, 13) + +t.slice(14, 16) / 60; };
+const SV = d => { if (!cache.has(d)) cache.set(d, S.spotView(ui.id, d, { span: 16 })); return cache.get(d); };
+const bestW = d => d.windows.reduce((a, w) => (w.score != null && (!a || w.score > a.score) ? w : a), null);
+const nDays = v => v.days.filter(d => d.windows.length).length || 1;
+
+function render() {
+  cache = new Map();
+  const isDb = ui.id.startsWith('db-');
+  if (!S.hasEntry(ui.id)) {
+    if (isDb && !pending) pending = S.loadDbSpot(decodeURIComponent(ui.id.slice(3))).then(e => { pending = null; if (!e) failDb(); });
+    if (isDb || S.state.loading || !S.state.entries.length) { app.innerHTML = `${nav(null)}<p class="muted" style="padding:100px 24px;text-align:center">${S.state.loading || pending ? 'Loading forecast…' : 'No forecast yet. Connect once to fetch it.'}</p>`; bindNav(); return; }
+    app.innerHTML = `${nav(null)}<p class="muted" style="padding:100px 24px;text-align:center">Unknown spot.</p>`; bindNav(); return;
   }
-  if (!probe) {
-    root.append(h('header', { class: 'top' }, backBtn(nav), h('h1', {}, '')),
-      h('div', { class: 'state' }, h('span', { html: icon(state.entries.length ? 'pin' : 'clock') }),
-        h('p', { class: 'mono dim' }, state.entries.length ? 'spot not found' : 'reading the sea…')));
-    return;
-  }
-  let dayIdx = params.has('d') ? clamp(+params.get('d'), 0, 6)
-    : params.has('date') ? Math.max(0, probe.days.findIndex(d => d.date === params.get('date')))
-      : Math.max(0, probe.days.findIndex(d => d.date === probe.date));
-  let v = spotView(id, dayIdx);
-  const sp = v.spot;
-  const nowIso = localNowIso();
+  const v0 = SV(0); ui.day = Math.min(ui.day, nDays(v0) - 1);
+  const v = SV(ui.day), sp = v.spot, rated = sp.ratable, isToday = ui.day === 0, t = tier(ui.day);
+  if (ui.hr == null) ui.hr = isToday ? Math.min(H1, Math.max(H0, Math.floor(nowH()))) : (bestW(v.days[ui.day])?.hr ?? 9);
+  const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 200 }).find(s => s.spotId === ui.id && s.day === v.date) || null : null;
+  app.innerHTML = `
+  ${statusBanner(ctx.state)}
+  ${nav(sp)}
+  <div class="title"><h1>${esc(sp.name)}</h1><div class="sub">${esc(sp.region)} · ${esc([sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')} · ${sp.drive == null ? 'boat' : sp.drive + ' min drive'}</div>
+    ${sp.db ? `<div class="tags">${approxTags(sp)}</div>` : ''}</div>
+  <section class="hero card" id="now"></section>
+  <div class="ctlp">
+    ${dayStrip(cells(v0), ui.day, `#/long?spot=${ui.id}`, { rated })}
+    <div class="ctl"><div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
+      <span class="sp"></span><a class="tb press" href="#/long?spot=${ui.id}">${ICON.cal}16 days</a></div>
+  </div>
+  ${t === 'trend' && ui.view === 'graph' ? `<p class="note2">${TREND_BIAS}</p>` : ''}
+  ${ui.view === 'graph' ? stackHtml(v, sess, isToday) : tableHtml(v0)}
+  <div class="foot">Open-Meteo · ${S.dataStatus().minutes ?? '–'} min old<br><button data-est>How height is estimated</button> · <button data-rating>Rating words</button></div>`;
+  renderNow(v, isToday, sess);
+  bind(v, isToday, sess);
+  const sel = app.querySelector('.strip [aria-selected="true"]'); if (sel && ui.day > 4) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function failDb() { app.innerHTML = `${nav(null)}<div class="empty" style="padding-top:100px"><b>Couldn't load this spot</b>It needs one connection to fetch its forecast.<br><button class="press" data-again>Try again</button></div>`; bindNav(); app.querySelector('[data-again]').onclick = () => render(); }
+const nav = sp => `<header class="bar"><nav class="nav"><a href="#/${ui.day ? `?day=${ui.day}` : ''}" class="press" data-back>${ICON.back}Board</a><span class="nm">${sp ? esc(sp.name) : ''}</span>
+    ${sp ? `<button class="ib press" data-facts aria-label="Spot facts">${ICON.info}</button>` : ''}</nav></header>`;
+function bindNav() { app.querySelector('[data-back]').onclick = e => { if (history.length > 1 && ctx.cameFromApp()) { e.preventDefault(); history.back(); } }; }
 
-  // ---------- skeleton ----------
-  const sc = h('b', {}, '–'), tm = h('i', { class: 'mono' }, '--:--');
-  const scoreBtn = h('button', { class: 'score', 'aria-label': 'Score, why', onclick: () => openSheet(why(), 'Why this score') }, sc, tm);
-  const hbV = h('span', {}, '–');
-  const tapeSvg = s('svg', { class: 'tape', width: 84, height: 10, 'aria-hidden': 'true' });
-  const read = h('section', { class: 'read' }, scoreBtn,
-    h('div', { class: 'ht', 'aria-label': 'Estimated break height' }, h('div', { class: 'v' }, hbV, h('small', { class: 'mono' }, unit())), tapeSvg));
-  const plateSvg = s('svg', { class: 'plate', role: 'img', 'aria-label': `Swell and wind against ${sp.name}, facing ${sp.facing}°` });
-  const stripSvg = s('svg', { class: 'strip', width: SW, height: SH, tabindex: 0, role: 'slider', 'aria-label': 'Hour', 'aria-valuemin': 0, 'aria-valuemax': 23 });
-  const weekNav = h('nav', { class: 'week', 'aria-label': 'Day' });
-  const top = h('header', { class: 'top' }, backBtn(nav), h('h1', {}, sp.name), nav.statusBadge(),
-    h('button', { class: 'icon', 'aria-label': 'Why this score', 'aria-haspopup': 'dialog', onclick: () => openSheet(why(), 'Why this score'), html: icon('info') }));
-  root.append(top, read, h('div', { class: 'platew' }, plateSvg), stripSvg, weekNav, logBlock(), facts());
-
-  const plate = buildPlate(plateSvg, sp);
-  const tape = buildTape(tapeSvg, sp.size);
-  let strip = null, hour = 7, dragging = false;
-
-  const readout = () => {
-    const hh = v.hours[Math.round(hour)];
-    if (!hh) { sc.textContent = '–'; hbV.textContent = '–'; tape.set(null); return; }
-    sc.textContent = fmtScore(hh.light ? hh.score : null);
-    scoreBtn.classList.toggle('go', hh.light && hh.score >= GO && nav.status().kind !== 'old');
-    tm.textContent = `${pad(hh.hr)}:00`;
-    hbV.textContent = height(hh.hb); tape.set(hh.hb);
-    stripSvg.setAttribute('aria-valuenow', hh.hr);
-    stripSvg.setAttribute('aria-valuetext', `${pad(hh.hr)}:00, score ${fmtScore(hh.score)}`);
-  };
-  const update = (x, opts = {}) => {
-    hour = clamp(x, 0, 23);
-    const smp = sample(v.hours, hour);
-    if (strip) strip.place(hour, smp?.sea);
-    plate.set(smp, opts); readout();
-  };
-  const paintWeek = () => {
-    weekNav.textContent = '';
-    v.days.forEach((d, i) => {
-      const bi = d.windows.reduce((b, w, k) => (w.score ?? -1) > (d.windows[b]?.score ?? -1) ? k : b, 0);
-      const cells = h('span', { class: 'cells' }, ...d.windows.map((w, k) => { const c = h('span', { class: k === bi && (w.score ?? 0) >= 4 ? 'best' : '' });
-        c.style.background = ramp(w.score); c.style.height = `${Math.round(4 + 24 * clamp((w.score ?? 0) / 10, 0, 1))}px`; return c; }));
-      weekNav.append(h('button', { class: 'day', 'aria-pressed': String(i === dayIdx), 'aria-label': `${DN(d.date)}, best ${fmtScore(d.best)}`,
-        onclick: () => selectDay(i) }, cells, h('em', { class: 'mono' }, wd(d.date))));
-    });
-  };
-  const bestHour = () => { const ws = v.days[dayIdx]?.windows || []; const w = ws.reduce((a, b) => (b.score ?? -1) > (a?.score ?? -1) ? b : a, null); return w?.hr ?? 7; };
-  const firstHour = () => {
-    if (v.date !== nowIso.slice(0, 10)) return bestHour();
-    const nh = +nowIso.slice(11, 13), hh = v.hours.find(x => x.hr >= nh && x.light);
-    return hh ? hh.hr : bestHour();
-  };
-  function selectDay(i, hr, arrive = true) {
-    dayIdx = i; v = spotView(id, i);
-    paintWeek(); strip = buildStrip(stripSvg, v, nowIso);
-    update(hr ?? (i === 0 ? firstHour() : bestHour()), { arrive });
-    keepUrl();
-  }
-  // the URL carries day and hour, so a re-render (fresh data arriving) lands on the same reading
-  function keepUrl() { history.replaceState(null, '', `${location.pathname}${location.search}#/spot/${id}?d=${dayIdx}&h=${Math.round(hour)}`); }
-
-  // scrubbing: 1:1 under the finger, horizontal intent claims the gesture, release snaps to the hour
-  let drag = null;
-  stripSvg.addEventListener('pointerdown', e => {
-    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: e.pointerType === 'mouse' };
-    if (drag.on) { stripSvg.setPointerCapture(e.pointerId); dragging = true; update(strip.toHour(e.clientX)); }
-  });
-  stripSvg.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.on) { const dx = Math.abs(e.clientX - drag.x0), dy = Math.abs(e.clientY - drag.y0);
-      if (dx > 6 && dx > dy) { drag.on = true; dragging = true; stripSvg.setPointerCapture(e.pointerId); } else if (dy > 8) { drag = null; return; } else return; }
-    update(strip.toHour(e.clientX));
-  });
-  const endDrag = e => { if (!drag) return; const on = drag.on; drag = null; dragging = false; update(Math.round(on ? hour : strip.toHour(e.clientX))); keepUrl(); };
-  stripSvg.addEventListener('pointerup', endDrag);
-  stripSvg.addEventListener('pointercancel', () => { drag = null; dragging = false; update(Math.round(hour)); });
-  stripSvg.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); update(Math.round(hour) + (e.key === 'ArrowRight' ? 1 : -1)); keepUrl(); } });
-
-  live = { stop: () => plate.stop(), dragging: () => dragging };
-  selectDay(dayIdx, params.has('h') ? clamp(+params.get('h'), 0, 23) : null, !keep);   // data re-render: no fly-in
-  if (params.get('sheet') === 'why') openSheet(why(), 'Why this score');
-  if (params.get('sheet') === 'src') openSheet(sources(), 'Sources');
-
-  // ---------- why: the formula, the four factors, confidence, then what is estimated ----------
-  function why() {
-    const hh = v.hours[Math.round(hour)], f = hh?.factors;
-    const wrap = h('div', { class: 'why' });
-    wrap.append(h('div', { class: 'sh-head' }, h('b', { class: hh?.light && hh.score >= GO ? 'go' : '' }, fmtScore(hh?.light ? hh.score : null)),
-      h('span', { class: 'mono dim' }, `${DN(v.date)} · ${pad(hh?.hr ?? 0)}:00`)));
-    wrap.append(h('p', { class: 'eq mono' }, 'score = 10 × class × size × wind × tide'));
-    if (f) for (const [n, val] of [['class', f.quality], ['size', f.size], ['wind', f.wind], ['tide', f.tide]]) {
-      const tr = h('span', { class: 'tr' }, h('i', { class: val < 0.85 ? 'lo' : '' })); tr.firstChild.style.transform = `scaleX(${val})`;
-      wrap.append(h('div', { class: 'f' }, h('span', {}, n), tr, h('span', { class: 'n mono' }, val.toFixed(2))));
-    }
-    // confidence as a track: low / medium / high bands, the dot where model agreement sits
-    const c = hh?.conf;
-    const ct = h('span', { class: 'conft' }, h('i'), h('i'), h('i'), c ? h('b') : null);
-    if (c) ct.lastChild.style.left = `${clamp(c.c, 0, 1) * 100}%`;
-    wrap.append(h('div', { class: 'f' }, h('span', {}, 'agree'), ct, h('span', { class: 'n mono' }, c ? c.label : '—')));
-    if (!c) wrap.append(h('p', { class: 'note m' }, 'model agreement not loaded yet'));
-    if (hh) wrap.append(h('p', { class: 'note' },
-      `${height(hh.hb)} ${unit()} at the break is our estimate from open-ocean swell (${height(hh.swH)} ${unit()} · ${Math.round(hh.swT)} s from ${hh.swD}°), not a reef measurement.`
-      + (v.cal.active ? ` Your correction ×${v.cal.factor.toFixed(2)} is inside it.` : '')));
-    if (c) wrap.append(h('p', { class: 'note m' }, c.why));
-    wrap.append(keyRows());
-    wrap.append(h('a', { class: 'link mono', href: '#/how' }, 'how it works →'));
-    return wrap;
-  }
-  function keyRows() {
-    const k = (svg, txt) => h('div', { class: 'k' }, h('span', { html: `<svg viewBox="0 0 28 18">${svg}</svg>` }), h('span', {}, txt));
-    return h('div', { class: 'key' },
-      k('<path d="M2 15A16 16 0 0 1 26 15" fill="none" stroke="var(--ink3)" stroke-width=".75"/><path d="M8 15A8 8 0 0 1 20 15" fill="none" stroke="var(--ink3)" stroke-width=".75"/>', 'rings: period 8 · 12 · 16 s'),
-      k('<path d="M5 15L23 4V15Z" fill="var(--ink)" fill-opacity=".09"/><path d="M9 12L19 6" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>', 'mark: swell direction; length = energy; grey fan = models disagree'),
-      k('<path d="M3 9h21" stroke="var(--go)" stroke-width="1.5"/><path d="M20 5.5l4 3.5-4 3.5" fill="none" stroke="var(--go)" stroke-width="1.5"/>', 'needle: wind · blue offshore/glassy · grey cross · rust onshore'),
-      k('<path d="M14 16L4 3A16 16 0 0 1 24 3Z" fill="var(--win)"/><path d="M4 3A16 16 0 0 1 24 3" fill="none" stroke="var(--ink)" stroke-width="3"/>', `sector: swell window ${sp.swell[0]}–${sp.swell[1]}°`));
-  }
-
-  // ---------- one-tap log: size vs forecast, then good/bad ----------
-  function logBlock() {
-    const sec = h('section', { class: 'sec log' });
-    const paint = () => {
-      sec.textContent = '';
-      const logs = readLogs().filter(l => l.spotId === id), n = logs.length;
-      const ticks = h('span', { class: 'ticks', 'aria-label': `${Math.min(n, MIN_LOGS)} of ${MIN_LOGS} logs to calibrate` },
-        ...Array.from({ length: MIN_LOGS }, (_, i) => h('i', { class: i < n ? 'on' : '' })));
-      const cal = v.cal;
-      sec.append(h('div', { class: 'loghead' }, h('span', { html: icon('log') }), ticks,
-        cal.active ? h('span', { class: 'mono corr' }, `your correction ×${cal.factor.toFixed(2)}`) : null,
-        n ? h('button', { class: 'icon sm', 'aria-label': 'Undo last log', html: icon('undo'), onclick: () => { removeLastLog(id); rebuild(); paint(); } }) : null));
-      let size = null;
-      const sizes = h('div', { class: 'seg', role: 'group', 'aria-label': 'Size against the forecast' },
-        ...[[-1, 'smaller', 'Smaller'], [0, 'same', 'As forecast'], [1, 'bigger', 'Bigger']].map(([val, ic, lab]) =>
-          h('button', { 'aria-label': lab, 'aria-pressed': 'false', html: icon(ic), onclick: e => {
-            size = val; sizes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); moods.classList.add('ready'); } })));
-      const moods = h('div', { class: 'seg mood', role: 'group', 'aria-label': 'Session' },
-        ...[[true, 'good', 'Good'], [false, 'bad', 'Bad']].map(([good, ic, lab]) => h('button', { 'aria-label': lab, html: icon(ic), onclick: () => {
-          if (size == null) return;
-          const hh = v.hours[Math.round(hour)];
-          addLog({ spotId: id, t: hh?.t || localNowIso().slice(0, 13) + ':00', size, good, fc: hh?.hb ?? null });
-          savedAt = Date.now(); rebuild();   // rebuild re-renders the screen; the new log block shows the tick
-        } })));
-      sec.append(h('div', { class: 'logrow' }, sizes, moods));
-    };
-    paint();
-    const since = Date.now() - savedAt;
-    if (since < 900) { sec.classList.add('saved'); setTimeout(() => sec.classList.remove('saved'), 900 - since); }
-    return sec;
-  }
-
-  // ---------- facts: sourced ● / assumption ○, sources one tap away ----------
-  function facts() {
-    const mk = k => h('i', { class: 'cf ' + (sp.conf[k] === 's' ? 's' : 'a'), title: sp.conf[k] === 's' ? 'sourced' : 'assumption' });
-    const line = (label, value, k) => h('div', { class: 'fl' }, h('span', { class: 'dim' }, label), h('span', { class: 'mono' }, value), k ? mk(k) : h('i'));
-    const sec = h('section', { class: 'sec facts' },
-      h('p', { class: 'ftype' }, [sp.type, sp.dir, sp.level].filter(Boolean).join(' · ') || 'your spot'),
-      line('faces', `${sp.facing}°`, 'facing'),
-      line('window', `${sp.swell[0]}–${sp.swell[1]}°`, 'swell'),
-      line('offshore', `${sp.offshore}°${sp.guideWind != null && sp.guideWind !== sp.offshore ? ` (guides ${sp.guideWind}°)` : ''}`, 'offshore'),
-      line('tide', sp.tide, 'tide'),
-      line('size', `${height(sp.size.ideal[0])}–${height(sp.size.ideal[1])} ${unit()}`, null),
-      line('class', sp.quality.toFixed(2), null),
-      line('drive', sp.drive == null ? 'boat' : drive(sp.drive), null),
-      h('button', { class: 'link mono', onclick: () => openSheet(sources(), 'Sources') }, h('span', { html: icon('source') }), 'sources · notes'));
-    if (sp.user) sec.append(h('button', { class: 'link mono warn', onclick: () => {
-      saveUserSpots(userSpots().filter(u => u.id !== id)); nav.reload(); nav('#/'); } }, h('span', { html: icon('trash') }), 'remove this spot'));
-    return sec;
-  }
-  function sources() {
-    return h('div', { class: 'src' },
-      h('div', { class: 'sh-head' }, h('b', { class: 'small' }, sp.name)),
-      h('p', { class: 'legend mono dim' }, h('i', { class: 'cf s' }), ' sourced   ', h('i', { class: 'cf a' }), ' assumption, check on site'),
-      sp.tideNote ? h('p', { class: 'note' }, `tide: ${sp.tideNote}`) : null,
-      sp.notes ? h('p', { class: 'note' }, sp.notes) : null,
-      h('ul', { class: 'srcs' }, ...(sp.sources.length ? sp.sources : ['your input']).map(u => {
-        const url = u.split(' ')[0];
-        return h('li', {}, /^https?:/.test(url) ? h('a', { href: url, target: '_blank', rel: 'noopener' }, u.replace(/^https?:\/\/(www\.)?/, '')) : u);
-      })),
-      h('p', { class: 'note m' }, `${sp.lat.toFixed(4)}, ${sp.lon.toFixed(4)} · size range, class, window and wind are our estimates`));
-  }
+function cells(v0) {
+  return v0.days.slice(0, nDays(v0)).map((d, i) => ({ date: d.date, dash: d.windows.map(w => w.score), sizes: d.windows.map(w => w.size), best: d.best, bestSize: d.bestSize, hb: d.bestHb ?? SV(i).hours.find(h => h.hr === 12)?.hb }));
+}
+function tideNext(v, isToday, hr) {
+  const ev = d => [...(d?.tide?.highs || []).map(x => ({ ...x, k: 'high' })), ...(d?.tide?.lows || []).map(x => ({ ...x, k: 'low' }))];
+  if (!isToday) { const n = ev(v).filter(x => x.hr >= (hr ?? 4)).sort((a, b) => a.hr - b.hr)[0]; return n ? `${n.k} ${hhmm(n.hr)}` : ''; }
+  const all = [...ev(v), ...ev(SV(1)).map(x => ({ ...x, hr: x.hr + 24 }))].sort((a, b) => a.hr - b.hr);
+  const from = hr ?? nowH(), n = all.find(x => x.hr > from);
+  if (!n) return '';
+  const m = Math.round((n.hr - from) * 60);
+  return `${n.k} in ${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+}
+function renderNow(v, isToday, s) {
+  const h = v.hours.find(x => x.hr === ui.hr), el = document.getElementById('now'), rated = v.spot.ratable, trend = tier(ui.day) === 'trend';
+  if (!h) { el.innerHTML = '<p class="muted">No data for this hour.</p>'; return; }
+  const atNow = isToday && ui.hr === Math.floor(nowH());
+  const label = atNow ? `Now · ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)} · ${hh(ui.hr)}:00`;
+  const dark = !h.light, sz = h.factors?.size;
+  const conf = trend ? ' · trend' : h.conf ? ` · ${h.conf.label} confidence` : '';
+  const right = !rated ? `<span class="sc" data-r="n">–</span><span class="word">no rating</span>`
+    : dark ? `<span class="sc" data-r="n">–</span><span class="word">dark</span>` : scoreEl(h.score, sz, { word: true });
+  const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, atNow ? nowH() : ui.hr);
+  el.innerHTML = `
+    <div class="hd"><span>${label}${dark ? ' · dark' : ''}${conf}</span>
+      ${s ? `<button class="go press" data-gohr="${s.peakHr}" aria-label="Jump to best window">Best ${hh(s.from)}–${hh(s.to)}</button>` : ''}</div>
+    <div class="main"><div><div class="hv">${rated ? `${rangeFor(h.hb, ui.day)}<span class="u">m</span><button data-est aria-label="Height is an estimate">est.</button>` : `${h.swH?.toFixed(1) ?? '–'}<span class="u">m swell</span>`}</div>
+      <div class="hs">${rated ? `${body(h.hb)} high` : 'open-ocean swell · facing unknown, so no break height or rating'}</div></div>
+      <div class="rt">${right}</div></div>
+    <div class="facts">
+      <div><b>${wglyph(h.windD, h.wind, h.windKind, 15)}${kn(h.wind)}<span class="u">kn</span></b><span>${rated ? windWord(h.wind, h.windKind) + ' · ' : ''}gust ${kn(h.gust)}</span></div>
+      <div><b>${h.swH?.toFixed(1)}<span class="u">m</span>&nbsp;${Math.round(h.swT)}<span class="u">s</span></b><span>${compass(h.swD)} ${Math.round(h.swD)}°${rated && outsideWindow(h.dominantSwD, v.spot.swell) > 0 ? ' · blocked' : ''}</span></div>
+      <div><b>${h.tideWord ? h.tideWord[0].toUpperCase() + h.tideWord.slice(1) : '–'}<span class="u arr">${h.sea == null ? '' : h.rising ? '↑' : '↓'}</span></b><span>${tideTxt}</span></div>
+    </div>`;
+  el.querySelector('[data-est]')?.addEventListener('click', () => sheet('Height is an estimate', ESTIMATE_HTML));
+  const g = el.querySelector('[data-gohr]'); if (g) g.onclick = () => { ui.hr = +g.dataset.gohr; ctx.setQ({ hr: ui.hr }); if (ui.view === 'graph') setLine(v, isToday, s); else render(); };
 }
 
-function backBtn(nav) {
-  return h('button', { class: 'icon', 'aria-label': 'Back', onclick: () => nav.back(), html: icon('back') });
+function barPath(x, y, w, h, r) { r = Math.min(r, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function stackHtml(v, s, isToday) {
+  const rated = v.spot.ratable, hs = v.hours.filter(h => h.hr >= H0 && h.hr <= H1);
+  const val = h => (rated ? h.hb : h.swH);
+  const top = Math.max(1, ...hs.map(h => val(h) || 0)), ymax = Math.max(1.5, Math.ceil(top * 1.15 / 0.25) * 0.25);
+  const BH = 118, bw = CW - 5, y = m => BH - (m / ymax) * BH;
+  const peak = hs.filter(h => h.light && val(h) != null).reduce((a, h) => (!a || val(h) > val(a) ? h : a), null);
+  const sr = s ? rate(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size).id : -1;
+  const dayTop = rated ? Math.max(0, ...hs.filter(h => h.light && h.hb != null).map(h => rid(h.score, h.factors?.size)).filter(r => typeof r === 'number')) : 0;
+  const cFrom = dayTop >= 3 ? 3 : 2;               // mediocre day (best = Surfable): Surfable hours keep their shade
+  const bc = `var(--r${Math.max(2, sr)})`;
+  const best = s && sr >= 2 ? `<rect x="${X(s.from) - CW / 2 + 1}" y="-20" width="${(s.to - s.from) * CW - 2}" height="${BH + 20}" rx="7" fill="${bc}" fill-opacity=".12"/>
+    <text x="${X(s.from) - CW / 2 + 7}" y="-7" font-size="11.5" font-weight="700" fill="${bc}">Best ${hh(s.from)}–${hh(s.to)}</text>` : '';
+  const grid = [1, 2, 3].filter(m => m < ymax).map(m => `<line x1="0" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="var(--c-grid)" stroke-dasharray="2 4"/><text x="${W}" y="${y(m) - 3}" text-anchor="end" font-size="10" fill="var(--t3)">${m} m</text>`).join('');
+  const bars = hs.map(h => {
+    if (val(h) == null) return '';
+    const rr = rated && h.light ? rid(h.score, h.factors?.size) : 'n';
+    const fill = !h.light ? 'var(--rn)' : rr !== 'n' && rr >= cFrom ? `var(--r${rr})` : 'var(--c-mark)';
+    return `<path d="${barPath(X(h.hr) - bw / 2, y(val(h)), bw, BH - y(val(h)), 4)}" fill="${fill}"${!h.light ? ' class="night"' : ''}/>`;
+  }).join('');
+  const plabel = peak ? `<text x="${Math.min(W - 24, Math.max(24, X(peak.hr)))}" y="${y(val(peak)) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--t1)">${rated ? fmtRange(peak.hb, tier(ui.day) === 'trend') : peak.swH.toFixed(1)}</text>` : '';
+  const surf = `${best}${grid}<line x1="0" x2="${W}" y1="${BH + .5}" y2="${BH + .5}" stroke="var(--c-base)"/>${bars}${plabel}`;
+  const WH = 34;
+  const wind = hs.map(h => { const c = rated ? windCls(h.wind, h.windKind) : 'cross';
+    return `<g opacity="${h.light ? 1 : .45}"><g transform="translate(${X(h.hr)},8)" class="wk-${c}">${svgWind(h.windD, c, .72)}</g>
+      ${(h.hr - H0) % 2 === 0 ? `<text x="${X(h.hr)}" y="31" text-anchor="middle" font-size="11" font-weight="500" fill="var(--t3)">${kn(h.wind)}</text>` : ''}</g>`; }).join('');
+  const seas = hs.map(h => h.sea).filter(x => x != null), TH = 58;
+  let tide = `<div class="lane"><div class="lh">Tide <em>not forecast this far out</em></div></div>`;
+  if (seas.length > 3) {
+    const smin = Math.min(...seas), smax = Math.max(...seas), ty = m => 16 + (1 - (m - smin) / (smax - smin || 1)) * (TH - 30);
+    const tp = hs.filter(h => h.sea != null).map(h => [X(h.hr), ty(h.sea)]);
+    const path = tp.map(([a, b], i) => { if (!i) return `M${a.toFixed(1)},${b.toFixed(1)}`; const [pa, pb] = tp[i - 1], mx = (pa + a) / 2; return `C${mx.toFixed(1)},${pb.toFixed(1)} ${mx.toFixed(1)},${b.toFixed(1)} ${a.toFixed(1)},${b.toFixed(1)}`; }).join('');
+    const ext = [...v.tide.highs.map(x => ({ ...x, k: 'H' })), ...v.tide.lows.map(x => ({ ...x, k: 'L' }))].filter(x => x.hr >= H0 && x.hr <= H1);
+    const tlab = ext.map(x => { const cy = ty(x.sea), up = x.k === 'H';
+      return `<circle cx="${X(x.hr)}" cy="${cy}" r="3" fill="var(--c-tide)" stroke="var(--bg)" stroke-width="2"/><text x="${Math.min(W - 30, Math.max(30, X(x.hr)))}" y="${up ? cy - 8 : cy + 15}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--t2)" class="tl" data-x="${X(x.hr)}">${x.k} ${hhmm(x.hr)}</text>`; }).join('');
+    tide = `<div class="lane"><div class="lh">Tide${isToday ? `<span class="r">${tideNext(v, true, null)}</span>` : ''}</div>
+      <svg width="${W}" height="${TH}" viewBox="0 0 ${W} ${TH}"><path d="${path}" fill="none" stroke="var(--c-tide)" stroke-width="1.5" stroke-linecap="round"/>${tlab}</svg></div>`;
+  }
+  const rise = v.sun?.rise ?? 6, set = v.sun?.set ?? 18, px = hr => (hr - H0) * CW, ref = hs.find(h => h.hr === ui.hr) || hs[8];
+  return `
+  <div class="stack" id="stack" aria-label="Hourly forecast, drag to read any hour">
+    <div class="shade" style="left:0;width:${Math.max(0, px(rise))}px"></div><div class="shade" style="left:${px(set)}px;right:0"></div>
+    <div class="line" id="line"></div><div class="pill" id="pill"></div>
+    <div class="ticks">${Array.from({ length: NH }, (_, i) => H0 + i).filter(h => h % 3 === 0).map(h => `<span data-t="${h}" style="left:${X(h)}px">${hh(h)}</span>`).join('')}</div>
+    <div class="lane"><div class="lh">${rated ? 'Surf <em>m, est.</em>' : 'Swell <em>m, open ocean</em>'}</div>
+      <svg width="${W}" height="${BH + 2}" viewBox="0 0 ${W} ${BH + 2}" style="margin-top:22px">${surf}</svg></div>
+    <div class="lane"><div class="lh">Wind <em>kn</em></div>
+      <svg width="${W}" height="${WH}" viewBox="0 0 ${W} ${WH}" style="margin-top:4px">${wind}</svg></div>
+    ${tide}
+    <div class="sun"><span>Sunrise<b>${hhmm(rise)}</b></span><span>Swell <b>${ref?.swH?.toFixed(1)} m · ${Math.round(ref?.swT)} s</b></span><span>Sunset<b>${hhmm(set)}</b></span></div>
+  </div>`;
 }
+
+function tableHtml(v0) {
+  const rated = v0.spot.ratable;
+  return v0.days.slice(0, nDays(v0)).map((d, i) => {
+    const dv = SV(i), bw = bestW(d), trend = tier(i) === 'trend';
+    return `<div class="tday${i === ui.day ? ' sel' : ''}" id="td${i}">${i < 2 ? dayName(d.date, i) : dow(d.date)} ${dnum(d.date)}<span>${rated && bw ? 'best ' + rate(bw.score, bw.size).word.toLowerCase() : ''}${trend ? ' · trend' : ''}</span></div>
+      <div class="tlist">${d.windows.map(w => {
+        const h = dv.hours.find(x => x.hr === w.hr);
+        if (!h || w.score == null) return `<div class="trow nil"><span><b>${w.label.slice(0, 4)}</b></span><span>no daylight data</span><span></span><span></span><span></span></div>`;
+        const out = rated && outsideWindow(h.swD, v0.spot.swell) > 0;
+        return `<button class="trow rowp" data-goday="${i}" data-gohr="${w.hr}">
+          <span><b>${({ dawn: 'Dawn', morning: 'Morn', midday: 'Mid', late: 'Late' })[w.id] ?? w.label.slice(0, 4)}</b><span class="sm">${hh(w.from)}–${hh(w.to)}</span></span>
+          <span><b>${rated ? fmtRange(h.hb, trend) : '–'}</b><span class="sm">${rated ? body(h.hb) : 'no estimate'}</span></span>
+          <span${out ? ' class="dim"' : ''}><b>${h.swH.toFixed(1)}</b> ${Math.round(h.swT)}s<span class="sm">${compass(h.swD)}</span></span>
+          <span class="tw">${wglyph(h.windD, h.wind, h.windKind, 12)}<b>${kn(h.wind)}</b></span>
+          <span class="ts">${rated ? scoreEl(w.score, w.size, { word: true }) : '<span class="sc" data-r="n">–</span>'}</span></button>`;
+      }).join('')}</div>`;
+  }).join('');
+}
+
+function bind(v, isToday, s) {
+  bindNav();
+  app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.hr = null; ctx.setQ({ day: ui.day || null, hr: null }); render(); scrollToTableDay(); });
+  app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); render(); scrollToTableDay(); });
+  app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.hr = +b.dataset.gohr; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
+  app.querySelector('[data-facts]').onclick = () => factsSheet(v);
+  app.querySelector('.foot [data-rating]').onclick = () => sheet('Rating words', RATING_HTML);
+  app.querySelector('.foot [data-est]').onclick = () => sheet('Height is an estimate', ESTIMATE_HTML);
+  app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));
+  const st = document.getElementById('stack');
+  if (st) {
+    const pick = e => { const r = st.getBoundingClientRect(); const hr = Math.max(H0, Math.min(H1, Math.floor((e.clientX - r.left) / CW) + H0)); if (hr !== ui.hr) { ui.hr = hr; setLine(v, isToday, s); } };
+    st.addEventListener('pointerdown', e => { pick(e); st.setPointerCapture(e.pointerId); });
+    st.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') pick(e); });
+    st.addEventListener('pointerup', () => ctx.setQ({ hr: ui.hr }));
+    setLine(v, isToday, s);
+  }
+}
+function setLine(v, isToday, s) {
+  const line = document.getElementById('line');
+  if (line) {
+    const atNow = isToday && ui.hr === Math.floor(nowH()), x = atNow ? Math.max(0, (nowH() - H0) * CW) : X(ui.hr);
+    line.style.left = `${x}px`;
+    const pill = document.getElementById('pill'); pill.style.left = `${Math.min(W - 22, Math.max(22, x))}px`; pill.textContent = atNow ? 'Now' : `${hh(ui.hr)}:00`;
+    app.querySelectorAll('.ticks span').forEach(t => { t.style.visibility = Math.abs(X(+t.dataset.t) - x) < 28 ? 'hidden' : ''; });
+    app.querySelectorAll('.tl').forEach(t => { t.style.visibility = Math.abs(+t.dataset.x - x) < 26 ? 'hidden' : ''; });   // tide labels never under the cursor
+  }
+  renderNow(v, isToday, s);
+}
+function factsSheet(v) {
+  const s = v.spot, f = k => (s.conf[k] === 's' ? 'sourced' : 'assumption');
+  const src = (s.sources || []).map(u => { try { return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch { return ''; } }).filter(Boolean);
+  sheet(s.name, `<table>
+    <tr><td>Type</td><td>${esc([s.type, s.dir, s.level].filter(x => x && x !== 'unknown').join(', ') || 'unknown')}</td></tr>
+    <tr><td>Position${s.db ? '' : ' (sourced)'}</td><td>${s.pin === 'town' ? 'nearest town only' : s.pin === 'approx' ? 'approximate' : 'exact'}</td></tr>
+    <tr><td>Faces (${s.db ? (s.facingConf === 'unknown' ? 'unknown' : s.facingConf + ' confidence') : f('facing')})</td><td>${compass(s.facing)} ${Math.round(s.facing)}°</td></tr>
+    <tr><td>Offshore wind from</td><td>${compass(s.offshore)} ${Math.round(s.offshore)}°</td></tr>
+    <tr><td>Swell window (${f('swell')})</td><td>${s.swell[0]}–${s.swell[1]}°</td></tr>
+    <tr><td>Best tide (${f('tide')})</td><td>${s.tide}</td></tr>
+    <tr><td>Working size (assumption)</td><td>${s.size.min}–${s.size.max} m</td></tr></table>
+    ${s.db ? `<p>${s.ratable ? 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.' : 'From the spot database. Its facing is unknown (low confidence), so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
+    ${src.length ? `<p>Sources: ${src.join(' · ')}</p>` : ''}
+    <p>Drag across the chart to read any hour. Dashed = dark. Bars: height estimate; grey = below Fun (on a day whose best is Surfable, Surfable hours are coloured too); darker blue = better; the tinted band = the best window. Wind arrows point where the wind blows: solid black = offshore, solid grey = cross or glassy, open grey = onshore.</p>`);
+}
+
+// the table opens on the day selected in the strip
+function scrollToTableDay() { if (ui.view === 'table' && ui.day) requestAnimationFrame(() => { const el = document.getElementById('td' + ui.day); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 140 }); }); }
+addEventListener('scroll', () => document.body.classList.toggle('scrolled', scrollY > 60), { passive: true });
+export const spot = {
+  mount(el, p, c, id) { app = el; ctx = c; if (ui.id !== id) pending = null; ui.id = id; ui.day = +(p.get('day') || 0); ui.view = p.get('view') === 'table' ? 'table' : 'graph'; ui.hr = p.get('hr') != null ? +p.get('hr') : null; render(); scrollToTableDay(); },
+  update() { render(); },
+};
