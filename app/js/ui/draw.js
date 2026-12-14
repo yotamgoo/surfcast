@@ -181,11 +181,11 @@ export function trackScale(views, trendFrom = 99, o = {}) {
   const h0 = o.h0 ?? 0, h1 = o.h1 ?? 24;
   let wv = 0, kv = 0, tv = 0;
   views.forEach((v, d) => (v?.hours || []).forEach(h => {
+    if (h.sea != null) tv = Math.max(tv, Math.abs(h.sea));   // the tide over every hour: the scrolling cards draw some night too
     if (h.hr < h0 || h.hr > h1) return;
     const r = v.rated === false ? (h.swH == null ? null : [h.swH, h.swH]) : h.hb == null ? null : hRange(h.hb, d >= trendFrom);
     if (r && h.light !== false) wv = Math.max(wv, r[1]);
     if (h.wind != null) kv = Math.max(kv, h.wind);
-    if (h.sea != null) tv = Math.max(tv, Math.abs(h.sea));
   }));
   return { wmax: nice(wv, W_STEPS), kmax: nice(kv, K_STEPS), tamp: nice(tv, T_STEPS) };
 }
@@ -291,7 +291,7 @@ export function boardTracks(o) {
   {
     const th = hours.filter(h => h.sea != null), H = TRK_H.tide;
     if (th.length > 3) {
-      const amp = sc0.tamp, ty = ys.tide = s => 24 + (1 - (s + amp) / (2 * amp)) * (H - 48), used = [];   // 24 above: a high's label; 24 below: a low's
+      const amp = sc0.tamp, ty = ys.tide = s => 24 + (1 - (Math.max(-amp, Math.min(amp, s)) + amp) / (2 * amp)) * (H - 48), used = [];   // 24 above: a high's label; 24 below: a low's
       let b = `<line x1="${x0}" x2="${w}" y1="${ty(0).toFixed(1)}" y2="${ty(0).toFixed(1)}" stroke="${C.ink}" stroke-opacity=".18" stroke-dasharray="2 3"/>`;
       runs(hours, h => (h.sea == null ? null : [X(h.hr), ty(h.sea)])).forEach(r => { b += `<path d="${mono(r)}" fill="none" stroke="${C.aqua}" stroke-width="2.4" stroke-linecap="round"/>`; });
       [...(o.tide?.highs || []), ...(o.tide?.lows || [])].filter(e => e.hr >= h0 + .3 && e.hr <= h1 - .3).sort((a, b) => a.hr - b.hr).forEach(e => {

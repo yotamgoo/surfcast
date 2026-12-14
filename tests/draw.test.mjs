@@ -70,6 +70,7 @@ test('track scales: the tightest round maximum covering the spot\'s days (manage
   assert.deepEqual(trackScale([{ rated: false, hours: [{ hr: 9, light: true, swH: 1.7, wind: 3, sea: .2 }] }]), { wmax: 2, kmax: 5, tamp: .5 });
   assert.deepEqual(trackScale([day(.6, 4, 1.1)]), { wmax: 1, kmax: 5, tamp: 1.5 }, 'the review case: 0.6-0.8 m, 3-6 kn, +-1.1 m');
   assert.equal(trackScale([{ hours: [{ hr: 23, light: true, hb: 3, wind: 40, sea: 3 }, { hr: 9, light: true, hb: .6, wind: 4, sea: .4 }] }], 99, { h0: 3, h1: 21 }).kmax, 5, 'hours outside the drawn range do not count');
+  assert.equal(trackScale([{ hours: [{ hr: 23, light: false, sea: 1.7 }, { hr: 9, light: true, hb: .6, wind: 4, sea: .4 }] }], 99, { h0: 3, h1: 21 }).tamp, 2, 'the tide counts every hour: the scrolling cards draw some night');
   assert.deepEqual(ticksTo(1.5), [0, .5, 1, 1.5]); assert.deepEqual(ticksTo(10), [0, 5, 10]); assert.deepEqual(ticksTo(20), [0, 10, 20]); assert.deepEqual(ticksTo(15), [0, 5, 10, 15]);
   // the scale is passed in: the same marks for two days with different maxima
   const hours = Array.from({ length: 13 }, (_, i) => ({ hr: 6 + i, light: true, score: 5, hb: 1, wind: 5, windD: 0, sea: 0 }));

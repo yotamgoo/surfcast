@@ -180,8 +180,12 @@ function draw(v, isToday, s) {
   // about 1.8 screens for the daylight hours (owner: "bigger, with scrolling"), never under 36 px an hour
   const vwS = cardW() - AXW, mx = Math.round(vwS * MARK), day = Math.max(6, (v.sun?.dusk ?? 19) - (v.sun?.dawn ?? 5));
   const pxh = Math.max(36, Math.min(72, Math.round(vwS * 1.8 / day)));
-  const T = boardTracks({ hours: v.hours, h0, h1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
-    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend', scroll: { pxh, padL: mx, padR: vwS - mx } });
+  // the marker runs from h0 to h1; beyond them the chart goes on into the (grey) night as far as the screen shows, so the first
+  // and last positions are not empty; only what is left over is padding. The marker's hour stays h0 + scrollLeft / pxh.
+  const d0 = Math.max(0, h0 - Math.floor(mx / pxh)), d1 = Math.min(23, h1 + Math.floor((vwS - mx) / pxh));
+  const T = boardTracks({ hours: v.hours, h0: d0, h1: d1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
+    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
+    scroll: { pxh, padL: mx - (h0 - d0) * pxh, padR: (vwS - mx) - (d1 - h1) * pxh } });
   const val = (k, h) => {   // the value pill's text at an hour ('' hides it)
     if (!h) return '';
     const dark = !h.light;
@@ -220,10 +224,11 @@ function upd(c, now = false) {
   const f = Math.min(h1, Math.max(h0, h0 + scr.scrollLeft / pxh)), hr = Math.round(f), sl = scr.scrollLeft;
   ui.sx[k] = f;
   const t = isToday && hr === Math.round(nowH()) ? 'Now' : `${hh(hr)}:00`;
-  // labels: none in the edge fades (nothing half shown beside the scale), no hour label under the time pill (every frame)
+  // labels: none in the edge fades (nothing half shown beside the scale), no hour label under the time pill, no point label
+  // on the marker line (every frame)
   const half = textW(t, 12.5, 700) / 2 + 14, FADE = 18;
   for (const L of c._lab) { const [el, a, b, isH] = L, l = a - sl, r = b - sl;
-    const hide = l < FADE || r > c._vw - FADE || (isH && r > mx - half && l < mx + half);
+    const hide = l < FADE || r > c._vw - FADE || (isH ? r > mx - half && l < mx + half : r > mx - 6 && l < mx + 6);   // a point label under the marker: the pill says it
     if (el._h !== hide) { el._h = hide; el.style.visibility = hide ? 'hidden' : ''; } }
   if (c._hr === hr && !now) return;
   c._hr = hr;
