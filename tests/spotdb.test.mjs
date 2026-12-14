@@ -69,7 +69,7 @@ test('search order: match quality first, displayed score breaks ties, caption co
   assert.equal(searchSpots('ekas', { limit: 2 }).shown, 2);
 });
 
-test('published: loadSpotDb reads the file on the public host too; the shipped file gives 17 seed + 67 database-only entries', async () => {
+test('published: loadSpotDb reads the file on the public host too; the shipped file gives 17 seed + 540 database-only entries', async () => {
   const { loadSpotDb, dbSource, SPOT_DB_PUBLIC, dbList } = await import('../app/js/spotdb.js');
   assert.equal(SPOT_DB_PUBLIC, true);
   const body = readFileSync(new URL('../app/data/spot-db.json', import.meta.url), 'utf8');
@@ -79,8 +79,8 @@ test('published: loadSpotDb reads the file on the public host too; the shipped f
   await loadSpotDb();
   globalThis.fetch = f; delete globalThis.location;
   assert.equal(called, 1); assert.equal(dbSource(), 'db');
-  assert.equal(JSON.parse(body).spots.length, 564);
-  assert.equal(dbList().length, 556, '17 seed spots + 539 database-only; the other 25 records are seed spots');
+  assert.equal(JSON.parse(body).spots.length, 565);
+  assert.equal(dbList().length, 557, '17 seed spots + 540 database-only; the other 25 records are seed spots');
   assert.ok(dbList().every(r => !/[\u2013\u2014]/.test(r.name)), 'no long dash in any shown name');
   assert.ok(dbList().some(r => r.group === 'Portugal' && /^Portugal, /.test(r.island)), 'outside Indonesia results group by country');
 });

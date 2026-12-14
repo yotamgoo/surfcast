@@ -1282,11 +1282,11 @@
     "Airport Reef"
    ],
    "island": "Bali",
-   "lat": -8.74836,
-   "lon": 115.1501,
+   "lat": -8.740222,
+   "lon": 115.150099,
    "type": "reef",
    "dir": "left",
-   "facing": 247,
+   "facing": 303,
    "facing_confidence": "low",
    "facing_is_estimate": true,
    "pin_precision": "approx",
@@ -1297,7 +1297,8 @@
     "https://indosurf.com.au/bali-west-coast/jimbaran-airport-lefts-rights/",
     "https://www.balisurfingcamp.com/surf-spots/south-coast",
     "https://www.surf-forecast.com/breaks/Airport-Lefts",
-    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/airports/index.html"
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/airports/index.html",
+    "https://www.balisurfingcamp.com/surf-spots/airport-reefs/airport-left"
    ]
   },
   {
@@ -1307,12 +1308,12 @@
     "Airport Right"
    ],
    "island": "Bali",
-   "lat": -8.75328,
-   "lon": 115.14478,
+   "lat": -8.752379,
+   "lon": 115.151813,
    "type": "reef",
    "dir": "right",
-   "facing": 271,
-   "facing_confidence": "medium",
+   "facing": 222,
+   "facing_confidence": "low",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -1321,7 +1322,8 @@
     "https://indonesiansurfguide.com/surf-spot/airport-rights/",
     "https://indosurf.com.au/bali-west-coast/jimbaran-airport-lefts-rights/",
     "https://www.balisurfingcamp.com/surf-spots/south-coast",
-    "https://www.surf-forecast.com/breaks/Airport-Rights_2"
+    "https://www.surf-forecast.com/breaks/Airport-Rights_2",
+    "https://www.balisurfingcamp.com/surf-spots/airport-reefs/airport-right"
    ]
   },
   {
@@ -1608,18 +1610,19 @@
     "Saba"
    ],
    "island": "Bali",
-   "lat": -8.64,
-   "lon": 115.28,
+   "lat": -8.627183,
+   "lon": 115.302686,
    "type": "reef",
    "dir": "right",
-   "facing": 152,
+   "facing": 141,
    "facing_confidence": "medium",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.balisurfingcamp.com/blog/the-complete-guide-to-surfing-balis-east-coast",
     "https://www.balisurfingcamp.com/surf-spots/south-coast",
-    "https://www.surf-forecast.com/breaks/Ketewel"
+    "https://www.surf-forecast.com/breaks/Ketewel",
+    "https://www.balisurfingcamp.com/surf-spots/east-coast/ketewel"
    ]
   },
   {
@@ -1717,18 +1720,19 @@
     "Petitenget"
    ],
    "island": "Bali",
-   "lat": -8.691289,
-   "lon": 115.168165,
+   "lat": -8.6901643,
+   "lon": 115.1565532,
    "type": "beach",
    "dir": "both",
-   "facing": 231,
-   "facing_confidence": "low",
+   "facing": 230,
+   "facing_confidence": "medium",
    "facing_is_estimate": true,
-   "pin_precision": "town",
+   "pin_precision": "approx",
    "sources": [
     "https://thesurfatlas.com/bali-surf/",
     "https://www.openstreetmap.org/relation/17822273",
-    "https://www.surfindonesia.com/bali-surf-spots/seminyak-beach/"
+    "https://www.surfindonesia.com/bali-surf-spots/seminyak-beach/",
+    "https://www.openstreetmap.org/node/10598403158"
    ]
   },
   {
@@ -1904,11 +1908,11 @@
     "Balian Rivermouth"
    ],
    "island": "Bali",
-   "lat": -8.503113,
-   "lon": 114.96556,
+   "lat": -8.50559,
+   "lon": 114.96573,
    "type": "rivermouth",
    "dir": "both",
-   "facing": 207,
+   "facing": 208,
    "facing_confidence": "medium",
    "facing_is_estimate": true,
    "pin_precision": "approx",
@@ -1918,7 +1922,8 @@
     "https://www.balisurfingcamp.com/surf-spots/west-coast",
     "https://www.openstreetmap.org/node/2952600162",
     "https://www.surf-forecast.com/breaks/Balian",
-    "https://www.surfindonesia.com/bali-surf-spots/balian/"
+    "https://www.surfindonesia.com/bali-surf-spots/balian/",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast/balian"
    ]
   },
   {
@@ -1928,14 +1933,14 @@
     "Pulukan Beach"
    ],
    "island": "Bali",
-   "lat": -8.3802,
-   "lon": 114.8497,
+   "lat": -8.425453,
+   "lon": 114.812286,
    "type": "beach",
    "dir": "both",
-   "facing": 218,
+   "facing": 202,
    "facing_confidence": "low",
    "facing_is_estimate": true,
-   "pin_precision": "town",
+   "pin_precision": "approx",
    "sources": [
     "https://kimasurf.com/surf-spots-on-west-bali",
     "https://www.balisurfingcamp.com/?p=15447",
@@ -1952,8 +1957,8 @@
     "Medewi Point"
    ],
    "island": "Bali",
-   "lat": -8.419826,
-   "lon": 114.80521,
+   "lat": -8.4198142,
+   "lon": 114.8052192,
    "type": "point",
    "dir": "left",
    "facing": 231,
@@ -1975,14 +1980,14 @@
    "name": "Yeh Sumbul",
    "alt_names": [],
    "island": "Bali",
-   "lat": -8.3752,
-   "lon": 114.8025,
+   "lat": -8.413939,
+   "lon": 114.797762,
    "type": "beach",
    "dir": "both",
-   "facing": 197,
+   "facing": 203,
    "facing_confidence": "low",
    "facing_is_estimate": true,
-   "pin_precision": "town",
+   "pin_precision": "approx",
    "sources": [
     "https://www.balisurfingcamp.com/?p=15255",
     "https://www.balisurfingcamp.com/surf-spots/south-coast",
@@ -7227,16 +7232,17 @@
     "Pantai Seseh"
    ],
    "island": "Bali",
-   "lat": -8.625,
-   "lon": 115.111,
+   "lat": -8.6479116,
+   "lon": 115.1158187,
    "type": "beach",
    "dir": null,
-   "facing": 252,
+   "facing": 211,
    "facing_confidence": "low",
    "facing_is_estimate": true,
-   "pin_precision": "town",
+   "pin_precision": "approx",
    "sources": [
-    "https://www.rapturecamps.com/surfcamp/bali/surf-spots"
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.openstreetmap.org/node/5680895021"
    ]
   },
   {
@@ -7260,6 +7266,448 @@
     "https://www.balisurfingcamp.com/?p=15447",
     "https://www.balisurfingcamp.com/surf-spots/west-coast",
     "https://www.surf-forecast.com/breaks/Medewi"
+   ]
+  },
+  {
+   "id": "id_sumbawa_super_suck",
+   "name": "Super Suck",
+   "alt_names": [
+    "Supersuck",
+    "Super Sucks"
+   ],
+   "island": "Sumbawa",
+   "lat": -8.930799,
+   "lon": 116.736909,
+   "type": "reef",
+   "dir": "left",
+   "facing": 312,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/super_suck/index.html",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.openstreetmap.org/node/7157558904",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Super-Suck",
+    "https://www.surfindonesia.com/sumbawa-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_sumbawa_yo_yo_s_the_wedge",
+   "name": "Yo-Yo's The Wedge",
+   "alt_names": [
+    "Yo-Yo's Wedge"
+   ],
+   "island": "Sumbawa",
+   "lat": -8.97193,
+   "lon": 116.72647,
+   "type": "reef",
+   "dir": "right",
+   "facing": 180,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/yo_yos/index.html",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Yo-Yos-The-Wedge",
+    "https://www.surfindonesia.com/sumbawa-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_sumbawa_yo_yo_s_the_hook",
+   "name": "Yo-Yo's The Hook",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.9803,
+   "lon": 116.7276,
+   "type": "reef",
+   "dir": "right",
+   "facing": 229,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.surf-forecast.com/breaks/Yo-Yos-The-Hook"
+   ]
+  },
+  {
+   "id": "id_sumbawa_scar_reef",
+   "name": "Scar Reef",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.8625,
+   "lon": 116.75555,
+   "type": "reef",
+   "dir": "left",
+   "facing": 336,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/scar_reef/index.html",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Scar-Reef",
+    "https://www.surfindonesia.com/sumbawa-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_sumbawa_little_bingin",
+   "name": "Little Bingin",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.84765,
+   "lon": 116.75975,
+   "type": "reef",
+   "dir": "both",
+   "facing": 280,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Little_Bingin/index.html"
+   ]
+  },
+  {
+   "id": "id_sumbawa_tropical_s",
+   "name": "Tropical's",
+   "alt_names": [
+    "Pantai Pisin",
+    "Tropical"
+   ],
+   "island": "Sumbawa",
+   "lat": -9.00173,
+   "lon": 116.73867,
+   "type": "reef",
+   "dir": "left",
+   "facing": 176,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Tropical_s/index.html",
+    "https://sites.google.com/view/amangatihotellakey/surf-spots",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Pantai-Pisin",
+    "https://www.surf-forecast.com/breaks/Tropicals"
+   ]
+  },
+  {
+   "id": "id_sumbawa_benete",
+   "name": "Benete",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.89077,
+   "lon": 116.73577,
+   "type": "reef",
+   "dir": "left",
+   "facing": 350,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/benete/index.html",
+    "https://www.surf-forecast.com/breaks/Benete"
+   ]
+  },
+  {
+   "id": "id_sumbawa_cement_factory",
+   "name": "Cement Factory",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.72718,
+   "lon": 116.76573,
+   "type": "reef",
+   "dir": "left",
+   "facing": 280,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Cement_Factory/index.html",
+    "https://www.surf-forecast.com/breaks/Cement-Factory"
+   ]
+  },
+  {
+   "id": "id_sumbawa_northern_rights",
+   "name": "Northern Rights",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.675448,
+   "lon": 116.767579,
+   "type": "reef",
+   "dir": "right",
+   "facing": 194,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.openstreetmap.org/node/13200036470",
+    "https://www.surf-forecast.com/breaks/Northern-Rights"
+   ]
+  },
+  {
+   "id": "id_sumbawa_downtowns",
+   "name": "Downtowns",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.8451,
+   "lon": 116.7605,
+   "type": "reef",
+   "dir": "right",
+   "facing": 265,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.surf-forecast.com/breaks/Downtowns"
+   ]
+  },
+  {
+   "id": "id_sumbawa_flies",
+   "name": "Flies",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.781,
+   "lon": 116.8041,
+   "type": "beach",
+   "dir": "right",
+   "facing": 241,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Flies"
+   ]
+  },
+  {
+   "id": "id_sumbawa_sejorong",
+   "name": "Sejorong",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -9.0418,
+   "lon": 116.8015,
+   "type": "reef",
+   "dir": "right",
+   "facing": 190,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Sejorong"
+   ]
+  },
+  {
+   "id": "id_sumbawa_donuts",
+   "name": "Donuts",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.91898,
+   "lon": 116.7377,
+   "type": "reef",
+   "dir": "right",
+   "facing": 205,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Donuts/index.html"
+   ]
+  },
+  {
+   "id": "id_sumbawa_lakey_peak",
+   "name": "Lakey Peak",
+   "alt_names": [
+    "Lakai Peak",
+    "Lakeys"
+   ],
+   "island": "Sumbawa",
+   "lat": -8.804934,
+   "lon": 118.378861,
+   "type": "reef",
+   "dir": "both",
+   "facing": 294,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/lakey_peak/index.html",
+    "https://kite-and-windsurfing-guide.com/en/continents/countries/regions/sumbawa",
+    "https://sites.google.com/view/amangatihotellakey/surf-spots",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.openstreetmap.org/node/7165342284",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Lakai-Peak",
+    "https://www.surfindonesia.com/sumbawa-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_sumbawa_lakey_pipe",
+   "name": "Lakey Pipe",
+   "alt_names": [
+    "Lakai Pipe"
+   ],
+   "island": "Sumbawa",
+   "lat": -8.808712,
+   "lon": 118.377438,
+   "type": "reef",
+   "dir": "left",
+   "facing": 274,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://kite-and-windsurfing-guide.com/en/continents/countries/regions/sumbawa",
+    "https://sites.google.com/view/amangatihotellakey/surf-spots",
+    "https://www.openstreetmap.org/node/7165351746",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Lakai-Pipe"
+   ]
+  },
+  {
+   "id": "id_sumbawa_periscopes",
+   "name": "Periscopes",
+   "alt_names": [
+    "Periscope Point"
+   ],
+   "island": "Sumbawa",
+   "lat": -8.78422,
+   "lon": 118.375067,
+   "type": "reef",
+   "dir": "right",
+   "facing": 220,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/periscopes/index.html",
+    "https://sites.google.com/view/amangatihotellakey/surf-spots",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.openstreetmap.org/node/7165325850",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Periscope-Point"
+   ]
+  },
+  {
+   "id": "id_sumbawa_nungas",
+   "name": "Nungas",
+   "alt_names": [
+    "Nunggas",
+    "Nangas",
+    "Nungas Point"
+   ],
+   "island": "Sumbawa",
+   "lat": -8.794531,
+   "lon": 118.375344,
+   "type": "reef",
+   "dir": "left",
+   "facing": 243,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/nungas/index.html",
+    "https://kite-and-windsurfing-guide.com/en/continents/countries/regions/sumbawa",
+    "https://sites.google.com/view/amangatihotellakey/surf-spots",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.openstreetmap.org/node/7165363873",
+    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Nungas"
+   ]
+  },
+  {
+   "id": "id_sumbawa_cobblestones",
+   "name": "Cobblestones",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.8278,
+   "lon": 118.3708,
+   "type": "reef",
+   "dir": "right",
+   "facing": 242,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/cobblestones/index.html",
+    "https://sites.google.com/view/amangatihotellakey/surf-spots",
+    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
+    "https://www.surf-forecast.com/breaks/Cobblestones-Sumbawa"
+   ]
+  },
+  {
+   "id": "id_sumbawa_playground",
+   "name": "Playground",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.926189,
+   "lon": 116.744999,
+   "type": null,
+   "dir": null,
+   "facing": 305,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/node/7157559113"
+   ]
+  },
+  {
+   "id": "id_sumbawa_supershit",
+   "name": "Supershit",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.983596,
+   "lon": 116.735084,
+   "type": null,
+   "dir": null,
+   "facing": 267,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/node/7157560010"
+   ]
+  },
+  {
+   "id": "id_sumbawa_dirty_hippies",
+   "name": "Dirty Hippies",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.675054,
+   "lon": 116.772356,
+   "type": null,
+   "dir": null,
+   "facing": 236,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/node/13200036469"
+   ]
+  },
+  {
+   "id": "id_sumbawa_middle_reef",
+   "name": "Middle Reef",
+   "alt_names": [],
+   "island": "Sumbawa",
+   "lat": -8.674975,
+   "lon": 116.769906,
+   "type": null,
+   "dir": null,
+   "facing": 190,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/node/13200036471"
    ]
   },
   {
@@ -7827,7 +8275,7 @@
    "facing": 60,
    "facing_confidence": "low",
    "facing_is_estimate": true,
-   "pin_precision": "approx",
+   "pin_precision": "town",
    "sources": [
     "https://en.wannasurf.com/spot/Asia/Indonesia/Savu_Sea/n_dau_island/index.html",
     "https://living-in-rote-site-v2.pages.dev/surf/ndao",
@@ -8207,6 +8655,29 @@
     "https://en.wannasurf.com/spot/Asia/Indonesia/East_Java/pacitan/index.html",
     "https://indonesiansurfguide.com/surf-spot/pacitan/",
     "https://thesurfatlas.com/surfing-indonesia/pacitan-surf/"
+   ]
+  },
+  {
+   "id": "id_java_pancer_pancer_door",
+   "name": "Pancer (Pancer Door)",
+   "alt_names": [
+    "Puncher",
+    "Pancer Door",
+    "Pantai Pancer"
+   ],
+   "island": "Java",
+   "lat": -8.234261,
+   "lon": 111.102038,
+   "type": "rivermouth",
+   "dir": "left",
+   "facing": null,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wannasurf.com/spot/Asia/Indonesia/East_Java/puncher/index.html",
+    "https://thesurfatlas.com/surfing-indonesia/pacitan-surf/",
+    "https://www.openstreetmap.org/node/5532824422"
    ]
   },
   {
@@ -8833,7 +9304,7 @@
    "facing": 234,
    "facing_confidence": "low",
    "facing_is_estimate": true,
-   "pin_precision": "approx",
+   "pin_precision": "town",
    "sources": [
     "https://en.wannasurf.com/spot/Asia/Indonesia/West_Java/sanghyang_island/index.html"
    ]
@@ -8992,448 +9463,6 @@
    ]
   },
   {
-   "id": "id_sumbawa_super_suck",
-   "name": "Super Suck",
-   "alt_names": [
-    "Supersuck",
-    "Super Sucks"
-   ],
-   "island": "Sumbawa",
-   "lat": -8.930799,
-   "lon": 116.736909,
-   "type": "reef",
-   "dir": "left",
-   "facing": 312,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "precise",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/super_suck/index.html",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.openstreetmap.org/node/7157558904",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Super-Suck",
-    "https://www.surfindonesia.com/sumbawa-surf-spots/"
-   ]
-  },
-  {
-   "id": "id_sumbawa_yo_yo_s_the_wedge",
-   "name": "Yo-Yo's The Wedge",
-   "alt_names": [
-    "Yo-Yo's Wedge"
-   ],
-   "island": "Sumbawa",
-   "lat": -8.97193,
-   "lon": 116.72647,
-   "type": "reef",
-   "dir": "right",
-   "facing": 180,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/yo_yos/index.html",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Yo-Yos-The-Wedge",
-    "https://www.surfindonesia.com/sumbawa-surf-spots/"
-   ]
-  },
-  {
-   "id": "id_sumbawa_yo_yo_s_the_hook",
-   "name": "Yo-Yo's The Hook",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.9803,
-   "lon": 116.7276,
-   "type": "reef",
-   "dir": "right",
-   "facing": 229,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.surf-forecast.com/breaks/Yo-Yos-The-Hook"
-   ]
-  },
-  {
-   "id": "id_sumbawa_scar_reef",
-   "name": "Scar Reef",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.8625,
-   "lon": 116.75555,
-   "type": "reef",
-   "dir": "left",
-   "facing": 336,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/scar_reef/index.html",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Scar-Reef",
-    "https://www.surfindonesia.com/sumbawa-surf-spots/"
-   ]
-  },
-  {
-   "id": "id_sumbawa_little_bingin",
-   "name": "Little Bingin",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.84765,
-   "lon": 116.75975,
-   "type": "reef",
-   "dir": "both",
-   "facing": 280,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Little_Bingin/index.html"
-   ]
-  },
-  {
-   "id": "id_sumbawa_tropical_s",
-   "name": "Tropical's",
-   "alt_names": [
-    "Pantai Pisin",
-    "Tropical"
-   ],
-   "island": "Sumbawa",
-   "lat": -9.00173,
-   "lon": 116.73867,
-   "type": "reef",
-   "dir": "left",
-   "facing": 176,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Tropical_s/index.html",
-    "https://sites.google.com/view/amangatihotellakey/surf-spots",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Pantai-Pisin",
-    "https://www.surf-forecast.com/breaks/Tropicals"
-   ]
-  },
-  {
-   "id": "id_sumbawa_benete",
-   "name": "Benete",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.89077,
-   "lon": 116.73577,
-   "type": "reef",
-   "dir": "left",
-   "facing": 350,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/benete/index.html",
-    "https://www.surf-forecast.com/breaks/Benete"
-   ]
-  },
-  {
-   "id": "id_sumbawa_cement_factory",
-   "name": "Cement Factory",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.72718,
-   "lon": 116.76573,
-   "type": "reef",
-   "dir": "left",
-   "facing": 280,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Cement_Factory/index.html",
-    "https://www.surf-forecast.com/breaks/Cement-Factory"
-   ]
-  },
-  {
-   "id": "id_sumbawa_northern_rights",
-   "name": "Northern Rights",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.675448,
-   "lon": 116.767579,
-   "type": "reef",
-   "dir": "right",
-   "facing": 194,
-   "facing_confidence": "high",
-   "facing_is_estimate": true,
-   "pin_precision": "precise",
-   "sources": [
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.openstreetmap.org/node/13200036470",
-    "https://www.surf-forecast.com/breaks/Northern-Rights"
-   ]
-  },
-  {
-   "id": "id_sumbawa_downtowns",
-   "name": "Downtowns",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.8451,
-   "lon": 116.7605,
-   "type": "reef",
-   "dir": "right",
-   "facing": 265,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.surf-forecast.com/breaks/Downtowns"
-   ]
-  },
-  {
-   "id": "id_sumbawa_flies",
-   "name": "Flies",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.781,
-   "lon": 116.8041,
-   "type": "beach",
-   "dir": "right",
-   "facing": 241,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://www.surf-forecast.com/breaks/Flies"
-   ]
-  },
-  {
-   "id": "id_sumbawa_sejorong",
-   "name": "Sejorong",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -9.0418,
-   "lon": 116.8015,
-   "type": "reef",
-   "dir": "right",
-   "facing": 190,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://www.surf-forecast.com/breaks/Sejorong"
-   ]
-  },
-  {
-   "id": "id_sumbawa_donuts",
-   "name": "Donuts",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.91898,
-   "lon": 116.7377,
-   "type": "reef",
-   "dir": "right",
-   "facing": 205,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/Donuts/index.html"
-   ]
-  },
-  {
-   "id": "id_sumbawa_lakey_peak",
-   "name": "Lakey Peak",
-   "alt_names": [
-    "Lakai Peak",
-    "Lakeys"
-   ],
-   "island": "Sumbawa",
-   "lat": -8.804934,
-   "lon": 118.378861,
-   "type": "reef",
-   "dir": "both",
-   "facing": 294,
-   "facing_confidence": "high",
-   "facing_is_estimate": true,
-   "pin_precision": "precise",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/lakey_peak/index.html",
-    "https://kite-and-windsurfing-guide.com/en/continents/countries/regions/sumbawa",
-    "https://sites.google.com/view/amangatihotellakey/surf-spots",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.openstreetmap.org/node/7165342284",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Lakai-Peak",
-    "https://www.surfindonesia.com/sumbawa-surf-spots/"
-   ]
-  },
-  {
-   "id": "id_sumbawa_lakey_pipe",
-   "name": "Lakey Pipe",
-   "alt_names": [
-    "Lakai Pipe"
-   ],
-   "island": "Sumbawa",
-   "lat": -8.808712,
-   "lon": 118.377438,
-   "type": "reef",
-   "dir": "left",
-   "facing": 274,
-   "facing_confidence": "high",
-   "facing_is_estimate": true,
-   "pin_precision": "precise",
-   "sources": [
-    "https://kite-and-windsurfing-guide.com/en/continents/countries/regions/sumbawa",
-    "https://sites.google.com/view/amangatihotellakey/surf-spots",
-    "https://www.openstreetmap.org/node/7165351746",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Lakai-Pipe"
-   ]
-  },
-  {
-   "id": "id_sumbawa_periscopes",
-   "name": "Periscopes",
-   "alt_names": [
-    "Periscope Point"
-   ],
-   "island": "Sumbawa",
-   "lat": -8.78422,
-   "lon": 118.375067,
-   "type": "reef",
-   "dir": "right",
-   "facing": 220,
-   "facing_confidence": "high",
-   "facing_is_estimate": true,
-   "pin_precision": "precise",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/periscopes/index.html",
-    "https://sites.google.com/view/amangatihotellakey/surf-spots",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.openstreetmap.org/node/7165325850",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Periscope-Point"
-   ]
-  },
-  {
-   "id": "id_sumbawa_nungas",
-   "name": "Nungas",
-   "alt_names": [
-    "Nunggas",
-    "Nangas",
-    "Nungas Point"
-   ],
-   "island": "Sumbawa",
-   "lat": -8.794531,
-   "lon": 118.375344,
-   "type": "reef",
-   "dir": "left",
-   "facing": 243,
-   "facing_confidence": "high",
-   "facing_is_estimate": true,
-   "pin_precision": "precise",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/nungas/index.html",
-    "https://kite-and-windsurfing-guide.com/en/continents/countries/regions/sumbawa",
-    "https://sites.google.com/view/amangatihotellakey/surf-spots",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.openstreetmap.org/node/7165363873",
-    "https://www.perfectwavetravel.com/sumbawa-surf-guide/",
-    "https://www.surf-forecast.com/breaks/Nungas"
-   ]
-  },
-  {
-   "id": "id_sumbawa_cobblestones",
-   "name": "Cobblestones",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.8278,
-   "lon": 118.3708,
-   "type": "reef",
-   "dir": "right",
-   "facing": 242,
-   "facing_confidence": "medium",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://en.wannasurf.com/spot/Asia/Indonesia/Sumbawa/cobblestones/index.html",
-    "https://sites.google.com/view/amangatihotellakey/surf-spots",
-    "https://thesurfatlas.com/surfing-in-indonesia/sumbawa/",
-    "https://www.surf-forecast.com/breaks/Cobblestones-Sumbawa"
-   ]
-  },
-  {
-   "id": "id_sumbawa_playground",
-   "name": "Playground",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.926189,
-   "lon": 116.744999,
-   "type": null,
-   "dir": null,
-   "facing": 305,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://www.openstreetmap.org/node/7157559113"
-   ]
-  },
-  {
-   "id": "id_sumbawa_supershit",
-   "name": "Supershit",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.983596,
-   "lon": 116.735084,
-   "type": null,
-   "dir": null,
-   "facing": 267,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://www.openstreetmap.org/node/7157560010"
-   ]
-  },
-  {
-   "id": "id_sumbawa_dirty_hippies",
-   "name": "Dirty Hippies",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.675054,
-   "lon": 116.772356,
-   "type": null,
-   "dir": null,
-   "facing": 236,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://www.openstreetmap.org/node/13200036469"
-   ]
-  },
-  {
-   "id": "id_sumbawa_middle_reef",
-   "name": "Middle Reef",
-   "alt_names": [],
-   "island": "Sumbawa",
-   "lat": -8.674975,
-   "lon": 116.769906,
-   "type": null,
-   "dir": null,
-   "facing": 190,
-   "facing_confidence": "low",
-   "facing_is_estimate": true,
-   "pin_precision": "approx",
-   "sources": [
-    "https://www.openstreetmap.org/node/13200036471"
-   ]
-  },
-  {
    "id": "id_mentawai_kandui_left",
    "name": "Kandui Left",
    "alt_names": [
@@ -9569,7 +9598,7 @@
   },
   {
    "id": "id_mentawai_playgrounds_wannasurf_spot",
-   "name": "Playgrounds (wannasurf spot)",
+   "name": "Playgrounds",
    "alt_names": [],
    "island": "Mentawai",
    "lat": -1.90635,
@@ -10578,9 +10607,8 @@
   },
   {
    "id": "id_telo_islands_coconuts_le_ba",
-   "name": "Coconuts – Le Ba",
+   "name": "Coconuts",
    "alt_names": [
-    "Coconuts",
     "Le Ba"
    ],
    "island": "Telo Islands",
@@ -10685,7 +10713,7 @@
   },
   {
    "id": "id_telo_islands_telos_island_wannasurf_spot",
-   "name": "Telos Island (wannasurf spot)",
+   "name": "Telos Island",
    "alt_names": [],
    "island": "Telo Islands",
    "lat": -0.0659,
@@ -11101,8 +11129,10 @@
   },
   {
    "id": "id_simeulue_last_rites_thailand_rights",
-   "name": "Last Rites – Thailand rights",
-   "alt_names": [],
+   "name": "Last Rites",
+   "alt_names": [
+    "Thailand rights"
+   ],
    "island": "Simeulue",
    "lat": 2.330347,
    "lon": 96.456185,
@@ -11687,7 +11717,7 @@
   },
   {
    "id": "id_sumatra_banana_island_wannasurf",
-   "name": "Banana Island (wannasurf)",
+   "name": "Banana Island",
    "alt_names": [],
    "island": "Sumatra",
    "lat": -5.12308,

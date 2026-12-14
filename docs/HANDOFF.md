@@ -40,8 +40,8 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
   Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 78/78.
   Search reads the spot database app/data/spot-db.json (T9 export shape; tracked and precached since the Gate B commit).
-  Snapshot 2026-12-14: 564 worldwide records (Indonesia plus about 20 countries and Sri Lanka; `island` holds a short place
-  label such as "Portugal, Ericeira"), 171 with a medium/high facing (rated, marked approximate), the rest unrated, 18 with
+  Snapshot 2026-12-15: 565 worldwide records (Indonesia plus about 20 countries and Sri Lanka; `island` holds a short place
+  label such as "Portugal, Ericeira"), 171 with a medium/high facing (rated, marked approximate), the rest unrated, 19 with
   facing null (reef passes). Each new snapshot is one command from the repo root, then a CACHE bump and the counts here and in
   README: `cp ../Waves/registry/export/surfcast_public.json app/data/spot-db.json` (the public export only; never the "all" one).
   The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
@@ -56,8 +56,9 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   the same scene re-centred or re-toned, replaces the old one);
   a picture that fails to load removes its card. The producer drops scenes that fail its cloud rules and pins that sit inland
   (bad_pins.json); a new snapshot follows those rejections. Each new snapshot is one command from the repo root, then a CACHE
-  bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date,v:require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8)};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`
-  (only pictures index.json lists; contact sheets in that folder are skipped).
+  bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const db={};for(const p of JSON.parse(fs.readFileSync('app/data/spot-db.json','utf8')).spots)db[p.id]=p;const out=(r,p)=>!p||Math.abs((p.lon-r.center_lon)*111.32*Math.cos(r.center_lat*Math.PI/180))>1.5||Math.abs((p.lat-r.center_lat)*110.57)>1;const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(out(r,db[r.id])){console.log('skipped, pin outside its frame or not in the database:',r.id);continue;}if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date,v:require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8)};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`
+  (only pictures index.json lists; contact sheets in that folder are skipped; so is a picture whose spot is not in
+  app/data/spot-db.json or whose pin, in the current database, lies outside its 3 x 2 km frame: copy the database first).
   Worldwide rules: a searched spot uses its own time zone (store.js spotNowIso, days and "Today" from its forecast); spots
   more than 250 km from the home base get no drive time (travel.js FAR_KM) and are never in "Best near"; database rows show
   the place label; search ranks match quality, score, built-in spots, then distance from the base; long dashes in names are
