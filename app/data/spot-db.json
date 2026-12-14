@@ -1,0 +1,2028 @@
+{
+ "note": "Documented surf spots, Indonesia. Facts only (name, position, type, direction) with source URLs. facing = estimated bearing the wave faces (offshore wind = facing + 180). All facings are estimates.",
+ "spots": [
+  {
+   "id": "id_lombok_desert_point",
+   "name": "Desert Point",
+   "alt_names": [
+    "Bangko Bangko",
+    "Bangko-Bangko"
+   ],
+   "island": "Lombok",
+   "lat": -8.73462,
+   "lon": 115.83631,
+   "type": "reef",
+   "dir": "left",
+   "facing": 278,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/desert-point/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/node/2967490402",
+    "https://www.openstreetmap.org/way/292730630",
+    "https://www.surf-forecast.com/breaks/Desert-Point-Bangko-Bangko",
+    "https://www.surfindonesia.com/lombok-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_lombok_safari_island",
+   "name": "Safari Island",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.74,
+   "lon": 115.89,
+   "type": "reef",
+   "dir": "left",
+   "facing": 65,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Safari-Island"
+   ]
+  },
+  {
+   "id": "id_lombok_belongas",
+   "name": "Belongas",
+   "alt_names": [
+    "Belongas Bay",
+    "Blongas"
+   ],
+   "island": "Lombok",
+   "lat": -8.87,
+   "lon": 116.02,
+   "type": "reef",
+   "dir": "both",
+   "facing": 142,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/surf-spot/belongas/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.surf-forecast.com/breaks/Belongas"
+   ]
+  },
+  {
+   "id": "id_lombok_selong_belanak",
+   "name": "Selong Belanak",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.8715,
+   "lon": 116.161,
+   "type": "beach",
+   "dir": null,
+   "facing": 256,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/relation/3898338",
+    "https://www.surfindonesia.com/lombok-surf-spots/selong-belanak/"
+   ]
+  },
+  {
+   "id": "id_lombok_serangan_lombok",
+   "name": "Serangan (Lombok)",
+   "alt_names": [
+    "Serangan Beach"
+   ],
+   "island": "Lombok",
+   "lat": -8.87,
+   "lon": 116.14,
+   "type": "reef",
+   "dir": "both",
+   "facing": 162,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.surf-forecast.com/breaks/Serangan-Beach"
+   ]
+  },
+  {
+   "id": "id_lombok_mawi",
+   "name": "Mawi",
+   "alt_names": [
+    "Pantai Mawi",
+    "Semeti"
+   ],
+   "island": "Lombok",
+   "lat": -8.876845,
+   "lon": 116.156902,
+   "type": "reef",
+   "dir": "both",
+   "facing": 262,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/mawi/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/node/1412916674",
+    "https://www.openstreetmap.org/relation/3899706",
+    "https://www.surf-forecast.com/breaks/Mawi",
+    "https://www.surfindonesia.com/lombok-surf-spots/mawi/"
+   ]
+  },
+  {
+   "id": "id_lombok_mawun",
+   "name": "Mawun",
+   "alt_names": [
+    "Mawan",
+    "Pantai Mawun"
+   ],
+   "island": "Lombok",
+   "lat": -8.9061,
+   "lon": 116.2334,
+   "type": "reef",
+   "dir": "both",
+   "facing": 245,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/mawan/",
+    "https://www.openstreetmap.org/relation/3899712",
+    "https://www.surf-forecast.com/breaks/Mawun",
+    "https://www.surfindonesia.com/lombok-surf-spots/kuta-lombok/"
+   ]
+  },
+  {
+   "id": "id_lombok_are_guling_right",
+   "name": "Are Guling Right",
+   "alt_names": [
+    "Air Guling",
+    "Are Guling",
+    "Areguling"
+   ],
+   "island": "Lombok",
+   "lat": -8.90507,
+   "lon": 116.24735,
+   "type": "reef",
+   "dir": "right",
+   "facing": 168,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/are-guling/",
+    "https://rri.co.id/voice-of-indonesia/tourism/2770593/air-guling-pairs-fast-barrels-with-long-right-hand-rides-for-surfers",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/relation/3899714",
+    "https://www.surf-forecast.com/breaks/Air-Guling",
+    "https://www.surfindonesia.com/lombok-surf-spots/kuta-lombok/"
+   ]
+  },
+  {
+   "id": "id_lombok_kuta_reef",
+   "name": "Kuta Reef",
+   "alt_names": [
+    "Kuta Bay",
+    "Kuta Bay (Lombok)",
+    "Kuta Lombok",
+    "Kuta Lombok bay reef"
+   ],
+   "island": "Lombok",
+   "lat": -8.91,
+   "lon": 116.29,
+   "type": "reef",
+   "dir": "left",
+   "facing": 175,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/surf-spot/kuta/",
+    "https://www.surf-forecast.com/breaks/Kuta-Bay-Lombok",
+    "https://www.surfindonesia.com/lombok-surf-spots/kuta-lombok/"
+   ]
+  },
+  {
+   "id": "id_lombok_seger",
+   "name": "Seger",
+   "alt_names": [
+    "Novotel Seger",
+    "Segar",
+    "Seger Beach",
+    "Seger Reef",
+    "Sigar"
+   ],
+   "island": "Lombok",
+   "lat": -8.9077,
+   "lon": 116.308,
+   "type": "reef",
+   "dir": "right",
+   "facing": 184,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/segar/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/relation/3899722",
+    "https://www.surf-forecast.com/breaks/Seger-Reef",
+    "https://www.surf-forecast.com/breaks/Sigar",
+    "https://www.surfindonesia.com/lombok-surf-spots/kuta-lombok/"
+   ]
+  },
+  {
+   "id": "id_lombok_aan",
+   "name": "Aan",
+   "alt_names": [
+    "Pantai Aan"
+   ],
+   "island": "Lombok",
+   "lat": -8.9101,
+   "lon": 116.3242,
+   "type": "reef",
+   "dir": "right",
+   "facing": 173,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/relation/3899724",
+    "https://www.surf-forecast.com/breaks/Aan"
+   ]
+  },
+  {
+   "id": "id_lombok_tanjung_a_an",
+   "name": "Tanjung A'an",
+   "alt_names": [
+    "Aan Point"
+   ],
+   "island": "Lombok",
+   "lat": -8.93,
+   "lon": 116.33,
+   "type": "reef",
+   "dir": "right",
+   "facing": 171,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/tanjung-aan/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.surf-forecast.com/breaks/Tanjung-Aan"
+   ]
+  },
+  {
+   "id": "id_lombok_gerupuk_inside",
+   "name": "Gerupuk Inside",
+   "alt_names": [
+    "Gerpuk Bay Inside",
+    "Grupuk",
+    "Grupuk Inside",
+    "Inside Gerupuk",
+    "Inside Right"
+   ],
+   "island": "Lombok",
+   "lat": -8.91526,
+   "lon": 116.36551,
+   "type": "reef",
+   "dir": "right",
+   "facing": 187,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/inside-gerupuk/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/node/1411422107",
+    "https://www.surf-forecast.com/breaks/Grupuk",
+    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/"
+   ]
+  },
+  {
+   "id": "id_lombok_don_don",
+   "name": "Don Don",
+   "alt_names": [
+    "Don Don's",
+    "Gerupuk Don Don"
+   ],
+   "island": "Lombok",
+   "lat": -8.91091,
+   "lon": 116.35482,
+   "type": "reef",
+   "dir": "both",
+   "facing": 170,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/don-don/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/node/1411423406",
+    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/"
+   ]
+  },
+  {
+   "id": "id_lombok_kid_s_point",
+   "name": "Kid's Point",
+   "alt_names": [
+    "Kiddies"
+   ],
+   "island": "Lombok",
+   "lat": -8.91744,
+   "lon": 116.35101,
+   "type": "reef",
+   "dir": "right",
+   "facing": 165,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://discoverlombok.guide/surfing-in-lombok/",
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://www.openstreetmap.org/node/5211326522",
+    "https://www.surfindonesia.com/lombok-surf-spots/ekas-bay/"
+   ]
+  },
+  {
+   "id": "id_lombok_gerupuk_outside_right",
+   "name": "Gerupuk Outside Right",
+   "alt_names": [
+    "Outside Gerupuk",
+    "Outside Right"
+   ],
+   "island": "Lombok",
+   "lat": -8.92558,
+   "lon": 116.35199,
+   "type": "reef",
+   "dir": "right",
+   "facing": 155,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/outside-gerupuk/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/node/1412857481",
+    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/"
+   ]
+  },
+  {
+   "id": "id_lombok_gerupuk_outside_left",
+   "name": "Gerupuk Outside Left",
+   "alt_names": [
+    "Outside Left"
+   ],
+   "island": "Lombok",
+   "lat": -8.92693,
+   "lon": 116.36495,
+   "type": "reef",
+   "dir": "left",
+   "facing": 250,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://indonesiansurfguide.com/surf-spot/outside-left/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.openstreetmap.org/node/5211326422",
+    "https://www.openstreetmap.org/node/7143631439"
+   ]
+  },
+  {
+   "id": "id_lombok_ampang",
+   "name": "Ampang",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.91,
+   "lon": 116.4,
+   "type": "reef",
+   "dir": "right",
+   "facing": 100,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Ampang"
+   ]
+  },
+  {
+   "id": "id_lombok_ekas_inside",
+   "name": "Ekas Inside",
+   "alt_names": [
+    "Ekas Bay",
+    "Inside Ekas"
+   ],
+   "island": "Lombok",
+   "lat": -8.87,
+   "lon": 116.46,
+   "type": "reef",
+   "dir": "left",
+   "facing": 280,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.surf-forecast.com/breaks/Ekas-Inside",
+    "https://www.surfindonesia.com/lombok-surf-spots/ekas-bay/"
+   ]
+  },
+  {
+   "id": "id_lombok_ekas_outside",
+   "name": "Ekas Outside",
+   "alt_names": [
+    "Outside Ekas"
+   ],
+   "island": "Lombok",
+   "lat": -8.89,
+   "lon": 116.45,
+   "type": "reef",
+   "dir": "left",
+   "facing": 289,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://thesurfatlas.com/?p=4363",
+    "https://www.surf-forecast.com/breaks/Ekas-Outside",
+    "https://www.surfindonesia.com/lombok-surf-spots/ekas-bay/"
+   ]
+  },
+  {
+   "id": "id_lombok_sereweh",
+   "name": "Sereweh",
+   "alt_names": [
+    "Serewe"
+   ],
+   "island": "Lombok",
+   "lat": -8.92,
+   "lon": 116.52,
+   "type": "reef",
+   "dir": "right",
+   "facing": 146,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Sereweh"
+   ]
+  },
+  {
+   "id": "id_lombok_upper_sereweh",
+   "name": "Upper Sereweh",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.92,
+   "lon": 116.52,
+   "type": "reef",
+   "dir": "right",
+   "facing": 146,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Upper-Sereweh"
+   ]
+  },
+  {
+   "id": "id_lombok_labuhan_haji",
+   "name": "Labuhan Haji",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.74,
+   "lon": 116.55,
+   "type": "reef",
+   "dir": "both",
+   "facing": 101,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Labuhan-Haji"
+   ]
+  },
+  {
+   "id": "id_lombok_senggigi",
+   "name": "Senggigi",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.5,
+   "lon": 116.04,
+   "type": "reef",
+   "dir": "left",
+   "facing": 244,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://eternalsurfer.com/how-to-score-the-best-waves-lombok-surf-guide/",
+    "https://www.surf-forecast.com/breaks/Senggigi"
+   ]
+  },
+  {
+   "id": "id_lombok_gili_air_pertama",
+   "name": "Gili Air Pertama",
+   "alt_names": [
+    "Perama",
+    "Gili Air"
+   ],
+   "island": "Lombok",
+   "lat": -8.37,
+   "lon": 116.09,
+   "type": "reef",
+   "dir": "right",
+   "facing": 274,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Gili-Air-Pertama",
+    "https://www.surfindonesia.com/lombok-surf-spots/gili-air/"
+   ]
+  },
+  {
+   "id": "id_lombok_gili_trawangan",
+   "name": "Gili Trawangan",
+   "alt_names": [
+    "Gili T"
+   ],
+   "island": "Lombok",
+   "lat": -8.361763,
+   "lon": 116.040426,
+   "type": "reef",
+   "dir": "right",
+   "facing": 142,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://www.openstreetmap.org/node/2490688543",
+    "https://www.surfindonesia.com/lombok-surf-spots/gili-trawangan-2/"
+   ]
+  },
+  {
+   "id": "id_nusa_lembongan_ceningan_point",
+   "name": "Ceningan Point",
+   "alt_names": [
+    "Mahana Point",
+    "Ceningan"
+   ],
+   "island": "Nusa Lembongan",
+   "lat": -8.7,
+   "lon": 115.44,
+   "type": "point",
+   "dir": "left",
+   "facing": 256,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://balisurfingcamp.com/?p=8150",
+    "https://www.surf-forecast.com/breaks/Ceningan-Point",
+    "https://www.surfindonesia.com/nusa-lembongan-surf-spots/",
+    "https://www.surfindonesia.com/nusa-lembongan-surf-spots/ceningan/"
+   ]
+  },
+  {
+   "id": "id_nusa_lembongan_mushroom_beach",
+   "name": "Mushroom Beach",
+   "alt_names": [
+    "Mushroom Bay"
+   ],
+   "island": "Nusa Lembongan",
+   "lat": -8.68,
+   "lon": 115.43,
+   "type": "reef",
+   "dir": null,
+   "facing": 330,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Mushroom-Beach-Nusa-Lembongan"
+   ]
+  },
+  {
+   "id": "id_nusa_lembongan_shipwrecks",
+   "name": "Shipwrecks",
+   "alt_names": [
+    "Shipwrecks (Nusa Lembongan)"
+   ],
+   "island": "Nusa Lembongan",
+   "lat": -8.669274,
+   "lon": 115.442633,
+   "type": "reef",
+   "dir": "right",
+   "facing": 293,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://balisurfingcamp.com/?p=8150",
+    "https://www.openstreetmap.org/way/299142648",
+    "https://www.surf-forecast.com/breaks/Shipwrecks",
+    "https://www.surfindonesia.com/nusa-lembongan-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_nusa_lembongan_lacerations",
+   "name": "Lacerations",
+   "alt_names": [
+    "Lacs"
+   ],
+   "island": "Nusa Lembongan",
+   "lat": -8.68,
+   "lon": 115.44,
+   "type": "reef",
+   "dir": "right",
+   "facing": 325,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://balisurfingcamp.com/?p=8150",
+    "https://www.surf-forecast.com/breaks/Lacerations",
+    "https://www.surfindonesia.com/nusa-lembongan-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_nusa_lembongan_playgrounds",
+   "name": "Playgrounds",
+   "alt_names": [
+    "Playground"
+   ],
+   "island": "Nusa Lembongan",
+   "lat": -8.68,
+   "lon": 115.43,
+   "type": "reef",
+   "dir": "both",
+   "facing": 344,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://balisurfingcamp.com/?p=8150",
+    "https://www.surf-forecast.com/breaks/Playgrounds",
+    "https://www.surfindonesia.com/nusa-lembongan-surf-spots/"
+   ]
+  },
+  {
+   "id": "id_bali_uluwatu",
+   "name": "Uluwatu",
+   "alt_names": [
+    "Blue Point area",
+    "Inside Corner",
+    "Suluban",
+    "Ulu",
+    "Ulus"
+   ],
+   "island": "Bali",
+   "lat": -8.81663,
+   "lon": 115.08625,
+   "type": "reef",
+   "dir": "left",
+   "facing": 309,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.live/places/surf-spot-uluwatu",
+    "https://en.wikipedia.org/wiki/Uluwatu",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-temples",
+    "https://indosurf.com.au/bali-west-coast/uluwatu/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/468508102",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Uluwatu",
+    "https://www.surfindonesia.com/bali-surf-spots/uluwatu/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/Uluwatu/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_temples",
+   "name": "Temples",
+   "alt_names": [
+    "Lower Temples",
+    "Uluwatu Temples"
+   ],
+   "island": "Bali",
+   "lat": -8.82,
+   "lon": 115.08,
+   "type": "point",
+   "dir": "left",
+   "facing": 290,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.live/places/surf-spot-uluwatu",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-temples",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-temples/",
+    "https://indosurf.com.au/bali-west-coast/uluwatu/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Temples",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/Lower_Temples/index.html",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/temples/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_the_bombie",
+   "name": "The Bombie",
+   "alt_names": [
+    "Bombie"
+   ],
+   "island": "Bali",
+   "lat": -8.82,
+   "lon": 115.08,
+   "type": "reef",
+   "dir": "left",
+   "facing": 294,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Uluwatu",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-the-bombie",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-the-bombie/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/The-Bombie"
+   ]
+  },
+  {
+   "id": "id_bali_the_peak",
+   "name": "The Peak",
+   "alt_names": [
+    "Ulu Peak"
+   ],
+   "island": "Bali",
+   "lat": -8.82,
+   "lon": 115.08,
+   "type": "point",
+   "dir": "left",
+   "facing": 294,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Uluwatu",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-the-peak",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-the-peak/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/The-Peak_2"
+   ]
+  },
+  {
+   "id": "id_bali_outside_corner",
+   "name": "Outside Corner",
+   "alt_names": [
+    "Outside Corners"
+   ],
+   "island": "Bali",
+   "lat": -8.83,
+   "lon": 115.08,
+   "type": "point",
+   "dir": "left",
+   "facing": 270,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Uluwatu",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-outside-corner",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-outside-corner/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Outside-Corner"
+   ]
+  },
+  {
+   "id": "id_bali_racetracks",
+   "name": "Racetracks",
+   "alt_names": [
+    "Racetrack"
+   ],
+   "island": "Bali",
+   "lat": -8.83,
+   "lon": 115.08,
+   "type": "point",
+   "dir": "left",
+   "facing": 270,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Uluwatu",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-racetracks",
+    "https://indonesiansurfguide.com/surf-spot/uluwatu-racetracks/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Racetrack"
+   ]
+  },
+  {
+   "id": "id_bali_thomas_beach",
+   "name": "Thomas Beach",
+   "alt_names": [
+    "Pantai Thomas"
+   ],
+   "island": "Bali",
+   "lat": -8.8123,
+   "lon": 115.0974,
+   "type": "reef",
+   "dir": null,
+   "facing": 338,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/156791355"
+   ]
+  },
+  {
+   "id": "id_bali_padang_padang",
+   "name": "Padang Padang",
+   "alt_names": [
+    "Labuan Sait",
+    "Labuhan Sait",
+    "Labyrinth",
+    "Padang",
+    "Padang Padang Left",
+    "Padang Padang Lefts"
+   ],
+   "island": "Bali",
+   "lat": -8.81047,
+   "lon": 115.0994,
+   "type": "reef",
+   "dir": "left",
+   "facing": 328,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Padang_Padang_Beach",
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/padang-padang",
+    "https://indonesiansurfguide.com/surf-spot/padang-padang/",
+    "https://indosurf.com.au/bali-west-coast/padang-padang/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/156791354",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Padang-Padang",
+    "https://www.surfindonesia.com/bali-surf-spots/padang-padang/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/Padang-Padang/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_padang_padang_rights",
+   "name": "Padang Padang Rights",
+   "alt_names": [
+    "Baby Padang",
+    "Padang Padang Right",
+    "Padang inside right"
+   ],
+   "island": "Bali",
+   "lat": -8.8112,
+   "lon": 115.1038,
+   "type": "reef",
+   "dir": "right",
+   "facing": 345,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/padang-padang-rights",
+    "https://indonesiansurfguide.com/surf-spot/padang-padang-rights/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/156791354",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots"
+   ]
+  },
+  {
+   "id": "id_bali_impossibles",
+   "name": "Impossibles",
+   "alt_names": [
+    "Impossible"
+   ],
+   "island": "Bali",
+   "lat": -8.80745,
+   "lon": 115.1085,
+   "type": "reef",
+   "dir": "left",
+   "facing": 313,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/impossibles",
+    "https://indonesiansurfguide.com/surf-spot/impossibles/",
+    "https://indosurf.com.au/bali-west-coast/impossibles/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/relation/9849151",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Impossibles",
+    "https://www.surfindonesia.com/bali-surf-spots/impossibles/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/Impossibles/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_bingin",
+   "name": "Bingin",
+   "alt_names": [
+    "Bingin Beach",
+    "Bingin Rights"
+   ],
+   "island": "Bali",
+   "lat": -8.80407,
+   "lon": 115.11333,
+   "type": "reef",
+   "dir": "left",
+   "facing": 318,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/bingin",
+    "https://indonesiansurfguide.com/surf-spot/bingin/",
+    "https://indosurf.com.au/bali-west-coast/bingin/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/node/4534758210",
+    "https://www.openstreetmap.org/relation/9845879",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Bingin",
+    "https://www.surfindonesia.com/bali-surf-spots/bingin-beach/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/Bingin/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_dreamland",
+   "name": "Dreamland",
+   "alt_names": [
+    "Dreamlands",
+    "New Kuta Beach"
+   ],
+   "island": "Bali",
+   "lat": -8.79908,
+   "lon": 115.11708,
+   "type": "beach",
+   "dir": "both",
+   "facing": 277,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/dreamlands",
+    "https://indonesiansurfguide.com/surf-spot/dreamlands/",
+    "https://indosurf.com.au/bali-west-coast/dreamland/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/relation/9848424",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Dreamland",
+    "https://www.surfindonesia.com/bali-surf-spots/dreamland-beach/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/dreamland/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_balangan",
+   "name": "Balangan",
+   "alt_names": [
+    "Balangan Beach",
+    "Ballangan"
+   ],
+   "island": "Bali",
+   "lat": -8.79225,
+   "lon": 115.11982,
+   "type": "reef",
+   "dir": "left",
+   "facing": 300,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/balangan",
+    "https://indonesiansurfguide.com/surf-spot/balangan/",
+    "https://indosurf.com.au/bali-west-coast/balangan/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/128027878",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Balangan",
+    "https://www.surfindonesia.com/bali-surf-spots/balangan-beach/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/ballangan/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_nyang_nyang",
+   "name": "Nyang Nyang",
+   "alt_names": [],
+   "island": "Bali",
+   "lat": -8.8398,
+   "lon": 115.0959,
+   "type": "reef",
+   "dir": "right",
+   "facing": 189,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/nyang-nyang",
+    "https://indonesiansurfguide.com/surf-spot/nyang-nyang/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/404236273",
+    "https://www.surf-forecast.com/breaks/Nyang-Nyang"
+   ]
+  },
+  {
+   "id": "id_bali_nunggalan",
+   "name": "Nunggalan",
+   "alt_names": [
+    "Pantai Nunggalan"
+   ],
+   "island": "Bali",
+   "lat": -8.8443,
+   "lon": 115.111,
+   "type": "reef",
+   "dir": "left",
+   "facing": 194,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/409075927"
+   ]
+  },
+  {
+   "id": "id_bali_melasti",
+   "name": "Melasti",
+   "alt_names": [
+    "Pantai Melasti"
+   ],
+   "island": "Bali",
+   "lat": -8.8482,
+   "lon": 115.1576,
+   "type": "reef",
+   "dir": "both",
+   "facing": 190,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/relation/9754137"
+   ]
+  },
+  {
+   "id": "id_bali_green_bowl",
+   "name": "Green Bowl",
+   "alt_names": [
+    "Green Ball",
+    "Green Bowl Beach",
+    "Green Bowls"
+   ],
+   "island": "Bali",
+   "lat": -8.8486,
+   "lon": 115.1711,
+   "type": "reef",
+   "dir": "both",
+   "facing": 176,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/green-bowls",
+    "https://indonesiansurfguide.com/surf-spot/green-bowls/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/node/4279662490",
+    "https://www.surf-forecast.com/breaks/Green-Ball",
+    "https://www.surfindonesia.com/bali-surf-spots/green-bowl-beach/"
+   ]
+  },
+  {
+   "id": "id_bali_pandawa",
+   "name": "Pandawa",
+   "alt_names": [
+    "Pantai Pandawa",
+    "Timbers"
+   ],
+   "island": "Bali",
+   "lat": -8.8459,
+   "lon": 115.1842,
+   "type": "reef",
+   "dir": "left",
+   "facing": 165,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/way/284984714"
+   ]
+  },
+  {
+   "id": "id_bali_gunung_payung",
+   "name": "Gunung Payung",
+   "alt_names": [],
+   "island": "Bali",
+   "lat": -8.8459,
+   "lon": 115.1873,
+   "type": "reef",
+   "dir": "right",
+   "facing": 158,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast"
+   ]
+  },
+  {
+   "id": "id_bali_nikko",
+   "name": "Nikko",
+   "alt_names": [
+    "Nikko Beach"
+   ],
+   "island": "Bali",
+   "lat": -8.8264,
+   "lon": 115.2203,
+   "type": "reef",
+   "dir": null,
+   "facing": 107,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/node/5725101121"
+   ]
+  },
+  {
+   "id": "id_bali_sri_lanka",
+   "name": "Sri Lanka",
+   "alt_names": [
+    "Sri Lanka (Nusa Dua)"
+   ],
+   "island": "Bali",
+   "lat": -8.79,
+   "lon": 115.23,
+   "type": "reef",
+   "dir": "right",
+   "facing": 75,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/sri-lanka",
+    "https://indonesiansurfguide.com/surf-spot/sri-lanka/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Sri-Lanka"
+   ]
+  },
+  {
+   "id": "id_bali_nusa_dua",
+   "name": "Nusa Dua",
+   "alt_names": [
+    "Nusadua"
+   ],
+   "island": "Bali",
+   "lat": -8.7963,
+   "lon": 115.2311,
+   "type": "reef",
+   "dir": "both",
+   "facing": 74,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/nusa-dua",
+    "https://indonesiansurfguide.com/surf-spot/nusa-dua/",
+    "https://www.openstreetmap.org/relation/3498598",
+    "https://www.surf-forecast.com/breaks/Nusadua",
+    "https://www.surfindonesia.com/bali-surf-spots/nusa-dua-surf/"
+   ]
+  },
+  {
+   "id": "id_bali_bali_tropic",
+   "name": "Bali Tropic",
+   "alt_names": [
+    "Tropic"
+   ],
+   "island": "Bali",
+   "lat": -8.78,
+   "lon": 115.23,
+   "type": "reef",
+   "dir": null,
+   "facing": 86,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Bali-Tropic"
+   ]
+  },
+  {
+   "id": "id_bali_jimbaran",
+   "name": "Jimbaran",
+   "alt_names": [
+    "Honeymoons",
+    "Jimbaran Beach",
+    "Muaya"
+   ],
+   "island": "Bali",
+   "lat": -8.7809,
+   "lon": 115.1639,
+   "type": "beach",
+   "dir": "both",
+   "facing": 305,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/jimbaran",
+    "https://indonesiansurfguide.com/surf-spot/jimbaran/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/node/986320558",
+    "https://www.surf-forecast.com/breaks/Jimbaran-Beach"
+   ]
+  },
+  {
+   "id": "id_bali_airport_lefts",
+   "name": "Airport Lefts",
+   "alt_names": [
+    "Airport Left",
+    "Airport Reef"
+   ],
+   "island": "Bali",
+   "lat": -8.74836,
+   "lon": 115.1501,
+   "type": "reef",
+   "dir": "left",
+   "facing": 247,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.com/places/airport-lefts/",
+    "https://indonesiansurfguide.com/surf-spot/airport-lefts",
+    "https://indonesiansurfguide.com/surf-spot/airport-lefts/",
+    "https://indosurf.com.au/bali-west-coast/jimbaran-airport-lefts-rights/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Airport-Lefts",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/airports/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_airport_rights",
+   "name": "Airport Rights",
+   "alt_names": [
+    "Airport Right"
+   ],
+   "island": "Bali",
+   "lat": -8.75328,
+   "lon": 115.14478,
+   "type": "reef",
+   "dir": "right",
+   "facing": 271,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.com/places/airport-rights/",
+    "https://indonesiansurfguide.com/surf-spot/airport-rights",
+    "https://indonesiansurfguide.com/surf-spot/airport-rights/",
+    "https://indosurf.com.au/bali-west-coast/jimbaran-airport-lefts-rights/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Airport-Rights_2"
+   ]
+  },
+  {
+   "id": "id_bali_kuta_reef",
+   "name": "Kuta Reef",
+   "alt_names": [
+    "Kuta Reefs"
+   ],
+   "island": "Bali",
+   "lat": -8.73048,
+   "lon": 115.15588,
+   "type": "reef",
+   "dir": "left",
+   "facing": 289,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/surf-spot/kuta-reef",
+    "https://indonesiansurfguide.com/surf-spot/kuta-reef/",
+    "https://indosurf.com.au/bali-west-coast/kuta-reef/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Kuta-Reef",
+    "https://www.surfindonesia.com/bali-surf-spots/kuta-reef/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/kuta_reef/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_kuta_beach",
+   "name": "Kuta Beach",
+   "alt_names": [
+    "Halfway Kuta",
+    "Pantai Kuta"
+   ],
+   "island": "Bali",
+   "lat": -8.71637,
+   "lon": 115.16693,
+   "type": "beach",
+   "dir": "both",
+   "facing": 268,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/bukit-peninsula-surf/",
+    "https://indonesiansurfguide.com/surf-spot/kuta-beach",
+    "https://indonesiansurfguide.com/surf-spot/kuta-beach/",
+    "https://indosurf.com.au/bali-west-coast/kuta-beach-breaks/",
+    "https://www.openstreetmap.org/way/260605192",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Kuta-Beach",
+    "https://www.surfindonesia.com/bali-surf-spots/kuta-beach/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/kuta_beach/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_halfway",
+   "name": "Halfway",
+   "alt_names": [
+    "Halfway Kuta"
+   ],
+   "island": "Bali",
+   "lat": -8.71,
+   "lon": 115.17,
+   "type": "beach",
+   "dir": "both",
+   "facing": 262,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Halfway"
+   ]
+  },
+  {
+   "id": "id_bali_legian_beach",
+   "name": "Legian Beach",
+   "alt_names": [
+    "Legian"
+   ],
+   "island": "Bali",
+   "lat": -8.7035,
+   "lon": 115.1641,
+   "type": "beach",
+   "dir": "both",
+   "facing": 247,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/surf-spot/legian-beach",
+    "https://indonesiansurfguide.com/surf-spot/legian-beach/",
+    "https://indosurf.com.au/bali-west-coast/kuta-beach-breaks/",
+    "https://www.openstreetmap.org/way/30904902",
+    "https://www.surf-forecast.com/breaks/Legian-Beach"
+   ]
+  },
+  {
+   "id": "id_bali_blue_ocean",
+   "name": "Blue Ocean",
+   "alt_names": [],
+   "island": "Bali",
+   "lat": -8.69,
+   "lon": 115.15,
+   "type": "beach",
+   "dir": "both",
+   "facing": 247,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Blue-Ocean"
+   ]
+  },
+  {
+   "id": "id_bali_padma",
+   "name": "Padma",
+   "alt_names": [
+    "Padma Beach"
+   ],
+   "island": "Bali",
+   "lat": -8.69,
+   "lon": 115.16,
+   "type": "beach",
+   "dir": "both",
+   "facing": 241,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Padma"
+   ]
+  },
+  {
+   "id": "id_bali_double_six",
+   "name": "Double Six",
+   "alt_names": [
+    "Pantai Double Six"
+   ],
+   "island": "Bali",
+   "lat": -8.6974,
+   "lon": 115.1619,
+   "type": "beach",
+   "dir": null,
+   "facing": 241,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/node/9916910377"
+   ]
+  },
+  {
+   "id": "id_bali_sanur_reef",
+   "name": "Sanur Reef",
+   "alt_names": [
+    "Baby Reef"
+   ],
+   "island": "Bali",
+   "lat": -8.68,
+   "lon": 115.26,
+   "type": "reef",
+   "dir": "right",
+   "facing": 91,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/sanur-reef",
+    "https://indonesiansurfguide.com/surf-spot/sanur-reef/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Sanur-Reef"
+   ]
+  },
+  {
+   "id": "id_bali_hyatt_reef",
+   "name": "Hyatt Reef",
+   "alt_names": [
+    "Hyatt",
+    "Sanur Grand Hyatt"
+   ],
+   "island": "Bali",
+   "lat": -8.71,
+   "lon": 115.26,
+   "type": "reef",
+   "dir": "right",
+   "facing": 131,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/hyatt-reef",
+    "https://indonesiansurfguide.com/surf-spot/hyatt-reef/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Sanur-Grand-Hyatt",
+    "https://www.surfindonesia.com/bali-surf-spots/hyatt-reef/"
+   ]
+  },
+  {
+   "id": "id_bali_tanjung_sari_left",
+   "name": "Tanjung Sari Left",
+   "alt_names": [
+    "Sindhu Left",
+    "Tandjung Lefts"
+   ],
+   "island": "Bali",
+   "lat": -8.69,
+   "lon": 115.27,
+   "type": "reef",
+   "dir": "left",
+   "facing": 84,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/tanjung-sari",
+    "https://indonesiansurfguide.com/surf-spot/tanjung-sari/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Tandjung-Lefts"
+   ]
+  },
+  {
+   "id": "id_bali_tanjung_sari_right",
+   "name": "Tanjung Sari Right",
+   "alt_names": [
+    "Sindhu Right",
+    "Tandjung Rights"
+   ],
+   "island": "Bali",
+   "lat": -8.7,
+   "lon": 115.27,
+   "type": "reef",
+   "dir": "right",
+   "facing": 105,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/tanjung-sari",
+    "https://indonesiansurfguide.com/surf-spot/tanjung-sari/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Tandjung-Rights"
+   ]
+  },
+  {
+   "id": "id_bali_serangan",
+   "name": "Serangan",
+   "alt_names": [
+    "Serangan (Bali)",
+    "Serangan Island",
+    "Serangan Surf"
+   ],
+   "island": "Bali",
+   "lat": -8.74,
+   "lon": 115.24,
+   "type": "reef",
+   "dir": "both",
+   "facing": 137,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/serangan-surf",
+    "https://indonesiansurfguide.com/surf-spot/serangan-surf/",
+    "https://indonesiansurfguide.com/surf-spot/serangan/",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Serangan-Bali"
+   ]
+  },
+  {
+   "id": "id_bali_ketewel",
+   "name": "Ketewel",
+   "alt_names": [
+    "KFC",
+    "Ketewel (Saba)",
+    "Saba"
+   ],
+   "island": "Bali",
+   "lat": -8.64,
+   "lon": 115.28,
+   "type": "reef",
+   "dir": "right",
+   "facing": 152,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/blog/the-complete-guide-to-surfing-balis-east-coast",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Ketewel"
+   ]
+  },
+  {
+   "id": "id_bali_keramas",
+   "name": "Keramas",
+   "alt_names": [
+    "Keramas Beach",
+    "Komune"
+   ],
+   "island": "Bali",
+   "lat": -8.6,
+   "lon": 115.34,
+   "type": "reef",
+   "dir": "right",
+   "facing": 153,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/east-bali-surf/",
+    "https://indonesiansurfguide.com/surf-spot/keramas",
+    "https://indonesiansurfguide.com/surf-spot/keramas/",
+    "https://www.balisurfingcamp.com/blog/the-complete-guide-to-surfing-balis-east-coast",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.surf-forecast.com/breaks/Keramas-Beach",
+    "https://www.surfindonesia.com/bali-surf-spots/keramas/"
+   ]
+  },
+  {
+   "id": "id_bali_masceti",
+   "name": "Masceti",
+   "alt_names": [
+    "Pantai Masceti"
+   ],
+   "island": "Bali",
+   "lat": -8.5942,
+   "lon": 115.3466,
+   "type": "other",
+   "dir": "both",
+   "facing": 144,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/blog/the-complete-guide-to-surfing-balis-east-coast",
+    "https://www.openstreetmap.org/node/10168091216"
+   ]
+  },
+  {
+   "id": "id_bali_cucukan",
+   "name": "Cucukan",
+   "alt_names": [
+    "Cucukan Beach"
+   ],
+   "island": "Bali",
+   "lat": -8.5889,
+   "lon": 115.3498,
+   "type": "reef",
+   "dir": null,
+   "facing": 118,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/blog/the-complete-guide-to-surfing-balis-east-coast",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.openstreetmap.org/node/4274721290"
+   ]
+  },
+  {
+   "id": "id_bali_padangbai",
+   "name": "Padangbai",
+   "alt_names": [
+    "Padang Bai Harbour"
+   ],
+   "island": "Bali",
+   "lat": -8.53,
+   "lon": 115.52,
+   "type": "point",
+   "dir": "left",
+   "facing": 96,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/blog/the-complete-guide-to-surfing-balis-east-coast",
+    "https://www.surf-forecast.com/breaks/Padangbai"
+   ]
+  },
+  {
+   "id": "id_bali_seminyak_beach",
+   "name": "Seminyak Beach",
+   "alt_names": [
+    "Pantai Seminyak",
+    "Petitenget"
+   ],
+   "island": "Bali",
+   "lat": -8.691289,
+   "lon": 115.168165,
+   "type": "beach",
+   "dir": "both",
+   "facing": 231,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "town",
+   "sources": [
+    "https://thesurfatlas.com/bali-surf/",
+    "https://www.openstreetmap.org/relation/17822273",
+    "https://www.surfindonesia.com/bali-surf-spots/seminyak-beach/"
+   ]
+  },
+  {
+   "id": "id_bali_berawa",
+   "name": "Berawa",
+   "alt_names": [
+    "Berawa Beach",
+    "Berawa Bombie",
+    "Berawa Peak",
+    "The Ledge"
+   ],
+   "island": "Bali",
+   "lat": -8.6655,
+   "lon": 115.1373,
+   "type": "beach",
+   "dir": "both",
+   "facing": 235,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.com/bali/destinations/canggu/surfing-canggu/",
+    "https://indonesiansurfguide.com/surf-spot/berawa/",
+    "https://www.balisurfingcamp.com/blog/canggu-surfing-guide",
+    "https://www.openstreetmap.org/node/6300284586",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Canggu",
+    "https://www.surfindonesia.com/bali-surf-spots/berawa-beach/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/berawa/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_batu_bolong",
+   "name": "Batu Bolong",
+   "alt_names": [
+    "Batu Bolong / Old Man's",
+    "Canggu",
+    "Canggu main",
+    "Old Man's"
+   ],
+   "island": "Bali",
+   "lat": -8.6607,
+   "lon": 115.13028,
+   "type": "reef",
+   "dir": "both",
+   "facing": 215,
+   "facing_confidence": "high",
+   "facing_is_estimate": true,
+   "pin_precision": "precise",
+   "sources": [
+    "https://bali.com/bali/destinations/canggu/surfing-canggu/",
+    "https://indonesiansurfguide.com/surf-spot/batu-bolong/",
+    "https://indonesiansurfguide.com/surf-spot/old-mans/",
+    "https://thesurfatlas.com/bali-surf/",
+    "https://www.balisurfingcamp.com/blog/canggu-surfing-guide",
+    "https://www.openstreetmap.org/node/4179507789",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Canggu",
+    "https://www.surfindonesia.com/bali-surf-spots/canggu-surf/",
+    "https://www.wannasurf.com/spot/Asia/Indonesia/Bali/canngu/index.html"
+   ]
+  },
+  {
+   "id": "id_bali_echo_beach",
+   "name": "Echo Beach",
+   "alt_names": [
+    "Batu Mejan",
+    "Echo",
+    "Echo Beach (beach)",
+    "Echo Beach Left",
+    "Echo Left",
+    "River Mouth"
+   ],
+   "island": "Bali",
+   "lat": -8.6548,
+   "lon": 115.1249,
+   "type": "beach",
+   "dir": "both",
+   "facing": 224,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.com/bali/destinations/canggu/surfing-canggu/",
+    "https://indonesiansurfguide.com/surf-spot/echo-beach/",
+    "https://indonesiansurfguide.com/surf-spot/echo-reef/",
+    "https://www.balisurfingcamp.com/blog/canggu-surfing-guide",
+    "https://www.openstreetmap.org/node/4179399790",
+    "https://www.openstreetmap.org/node/6618235488",
+    "https://www.openstreetmap.org/relation/17840124",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surfindonesia.com/bali-surf-spots/canggu-surf/"
+   ]
+  },
+  {
+   "id": "id_bali_pererenan",
+   "name": "Pererenan",
+   "alt_names": [
+    "Pererenan Beach",
+    "Pererenan Rivermouth",
+    "Pererenan reef"
+   ],
+   "island": "Bali",
+   "lat": -8.6516,
+   "lon": 115.1211,
+   "type": "reef",
+   "dir": "both",
+   "facing": 222,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://bali.com/bali/destinations/canggu/surfing-canggu/",
+    "https://indonesiansurfguide.com/surf-spot/pererenan-rivermouth/",
+    "https://indosurf.com.au/bali-west-coast/canggu-pererenan-berawa-tugu/",
+    "https://www.balisurfingcamp.com/blog/canggu-surfing-guide",
+    "https://www.openstreetmap.org/way/260664583",
+    "https://www.rapturecamps.com/surfcamp/bali/surf-spots",
+    "https://www.surf-forecast.com/breaks/Pererenan",
+    "https://www.surfindonesia.com/bali-surf-spots/canggu-surf/"
+   ]
+  },
+  {
+   "id": "id_bali_kedungu",
+   "name": "Kedungu",
+   "alt_names": [
+    "Kedungu Headland Peak",
+    "Kedungu Middle Peak",
+    "Kedungu West Peak",
+    "Pantai Kedungu"
+   ],
+   "island": "Bali",
+   "lat": -8.6083,
+   "lon": 115.0834,
+   "type": "reef",
+   "dir": "both",
+   "facing": 247,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast",
+    "https://www.openstreetmap.org/node/5204202721"
+   ]
+  },
+  {
+   "id": "id_bali_yeh_gangga",
+   "name": "Yeh Gangga",
+   "alt_names": [
+    "Yeh Gangga Beach"
+   ],
+   "island": "Bali",
+   "lat": -8.5908,
+   "lon": 115.0681,
+   "type": "beach",
+   "dir": "both",
+   "facing": 227,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast",
+    "https://www.openstreetmap.org/node/9926482017"
+   ]
+  },
+  {
+   "id": "id_bali_balian",
+   "name": "Balian",
+   "alt_names": [
+    "Balian Beach",
+    "Balian Rivermouth"
+   ],
+   "island": "Bali",
+   "lat": -8.503113,
+   "lon": 114.96556,
+   "type": "rivermouth",
+   "dir": "both",
+   "facing": 207,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/surf-spot/balian/",
+    "https://thesurfatlas.com/bali-surf/",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast",
+    "https://www.openstreetmap.org/node/2952600162",
+    "https://www.surf-forecast.com/breaks/Balian",
+    "https://www.surfindonesia.com/bali-surf-spots/balian/"
+   ]
+  },
+  {
+   "id": "id_bali_pulukan",
+   "name": "Pulukan",
+   "alt_names": [
+    "Pulukan Beach"
+   ],
+   "island": "Bali",
+   "lat": -8.3802,
+   "lon": 114.8497,
+   "type": "beach",
+   "dir": "both",
+   "facing": 218,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "town",
+   "sources": [
+    "https://kimasurf.com/surf-spots-on-west-bali",
+    "https://www.balisurfingcamp.com/?p=15447",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast",
+    "https://www.openstreetmap.org/node/13716726353"
+   ]
+  },
+  {
+   "id": "id_bali_medewi",
+   "name": "Medewi",
+   "alt_names": [
+    "Medewi Beach",
+    "Medewi Point"
+   ],
+   "island": "Bali",
+   "lat": -8.419826,
+   "lon": 114.80521,
+   "type": "point",
+   "dir": "left",
+   "facing": 231,
+   "facing_confidence": "medium",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://indonesiansurfguide.com/surf-spot/medewi/",
+    "https://kimasurf.com/surf-spots-on-west-bali",
+    "https://thesurfatlas.com/bali-surf/",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast",
+    "https://www.openstreetmap.org/node/429570887",
+    "https://www.surf-forecast.com/breaks/Medewi",
+    "https://www.surfindonesia.com/bali-surf-spots/medewi/"
+   ]
+  },
+  {
+   "id": "id_bali_yeh_sumbul",
+   "name": "Yeh Sumbul",
+   "alt_names": [],
+   "island": "Bali",
+   "lat": -8.3752,
+   "lon": 114.8025,
+   "type": "beach",
+   "dir": "both",
+   "facing": 197,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "town",
+   "sources": [
+    "https://www.balisurfingcamp.com/?p=15255",
+    "https://www.balisurfingcamp.com/surf-spots/south-coast",
+    "https://www.balisurfingcamp.com/surf-spots/west-coast",
+    "https://www.openstreetmap.org/node/13716722442"
+   ]
+  },
+  {
+   "id": "id_lombok_mangsit_beach",
+   "name": "Mangsit Beach",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.47858,
+   "lon": 116.037569,
+   "type": null,
+   "dir": null,
+   "facing": 274,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/node/2678338969"
+   ]
+  },
+  {
+   "id": "id_lombok_montong",
+   "name": "Montong",
+   "alt_names": [],
+   "island": "Lombok",
+   "lat": -8.551783,
+   "lon": 116.067748,
+   "type": null,
+   "dir": null,
+   "facing": 263,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.openstreetmap.org/node/2678339185"
+   ]
+  }
+ ]
+}

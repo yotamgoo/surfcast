@@ -51,9 +51,9 @@ export function buildDb(recs, seeds = SEED) {
   return list.map(r => ({ ...r, _keys: [r.name, ...(r.alt_names || [])].map(norm), group: r.island || r.region || 'Other' }));
 }
 
-// The database file is not public yet (owner has not approved it). On the public site it is not requested at all, so there is
-// no 404 in the console; on a local dev host it is read when present. Set SPOT_DB_PUBLIC = true when it is approved and shipped.
-export const SPOT_DB_PUBLIC = false;
+// The database ships with the app (owner's yes at Gate B): it is read on every host and precached by the service worker for
+// offline search. Set SPOT_DB_PUBLIC = false to keep it off the public host again (then only a local dev host reads it).
+export const SPOT_DB_PUBLIC = true;
 const isDevHost = () => typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 export const dbEnabled = () => SPOT_DB_PUBLIC || isDevHost();
 

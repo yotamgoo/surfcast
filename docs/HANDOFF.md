@@ -39,8 +39,8 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
   Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
   Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 77/77.
-  Search reads an optional spot database in the T9 export shape from app/data/spot-db.json (local only, excluded from
-  git; not requested on the public host). Default ships the 17 seed spots. Add-spot stays removed.
+  Search reads the spot database app/data/spot-db.json (T9 export shape, 87 records; tracked and precached since the
+  Gate B commit). The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
 - **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,
   spot hero and the time-of-day tabs use the same rule (store.js `meanOf`). rating.js is unchanged.
 - **Refresh:** data older than 60 min (`MAX_AGE_MS`) is refetched quietly on open, on return to the foreground and on a
@@ -81,9 +81,9 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
 1. DONE 2026-12-14: validator passed, owner said yes at Gate A, V10 pushed and checked live (shell cache v7, 23 files,
    SW controlling, 17 seed spots, no spot-db request). Returning visitors see the old UI once, then V10 on the next load
    (cache-first shell refreshed in the background).
-2. Gate B: spot database public or not (default no). Prepared but not applied: one separate commit on top of `v16-ui`
-   ("Spot database: prepare for publishing") tracks app/data/spot-db.json, sets SPOT_DB_PUBLIC, precaches it and bumps the
-   shell cache. Release without it = deploy the commit below it.
+2. Gate B: spot database public. This commit ("Spot database: prepare for publishing") tracks app/data/spot-db.json,
+   sets SPOT_DB_PUBLIC, precaches it and bumps the shell cache to v12. It is the top commit of `v16-ui` and goes out only
+   with the owner's yes; release without it = deploy the commit below it (shell v11, database off the public host).
 3. Gate C: owner installs on iPhone and tests airplane mode. Not verified on a real phone so far.
 4. V16 follow-ups on branch `v16-ui`: owner reviews the screenshots in design/v16/app-shots/; on yes, merge into `public` and push.
 

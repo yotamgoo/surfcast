@@ -29,6 +29,7 @@ Offline, the service worker serves the app files and the last fetched forecast c
 | Model agreement, waves | `meteofrance_wave`, `ncep_gfswave025` ([ensemble.js](app/js/ensemble.js)) |
 | Model agreement, wind | `ecmwf_ifs025`, `gfs_seamless`, `icon_seamless` ([ensemble.js](app/js/ensemble.js)) |
 | Spot facts | Listed per spot in the `sources` field of [spots.js](app/js/spots.js): surf-forecast.com, surfindonesia.com, thesurfatlas.com, OpenStreetMap / Nominatim, indonesiansurfguide.com, rri.co.id |
+| Spot database (search) | [spot-db.json](app/data/spot-db.json): 87 documented spots in Bali, Lombok and Nusa Lembongan (name, position, type, direction, estimated facing), each with its source URLs. Pins and facings are approximate and marked so in the app; a spot with an unknown facing gets no rating |
 
 ## Measured, modelled, estimated
 

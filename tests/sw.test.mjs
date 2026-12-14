@@ -17,7 +17,7 @@ test('every app JS and CSS file is precached', () => {
   const files = walk(APP).map(p => p.slice(APP.length)).filter(f => /\.(js|css)$/.test(f) && f !== 'sw.js');
   for (const f of files) assert.ok(SHELL.includes(f), `${f} missing from sw.js SHELL`);
 });
-test('spot database is not precached; cache version is v6+', () => {
-  assert.ok(!SHELL.some(f => f.includes('spot-db')));
-  assert.ok(+sw.match(/surfcast-shell-v(\d+)/)[1] >= 6);
+test('spot database is precached once published; cache version is v12+', () => {
+  assert.ok(SHELL.includes('data/spot-db.json'));
+  assert.ok(+sw.match(/surfcast-shell-v(\d+)/)[1] >= 12);
 });

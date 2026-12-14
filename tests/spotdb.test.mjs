@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDb, searchSpots, setDb, dbSpot, facingOf, pinOf, ratable, norm } from '../app/js/spotdb.js';
@@ -68,11 +69,16 @@ test('search order: match quality first, displayed score breaks ties, caption co
   assert.equal(searchSpots('ekas', { limit: 2 }).shown, 2);
 });
 
-test('loadSpotDb on a non-dev host does not request the file', async () => {
-  const { loadSpotDb, dbSource } = await import('../app/js/spotdb.js');
-  let called = 0; const f = globalThis.fetch; globalThis.fetch = async () => { called++; throw new Error('x'); };
+test('published: loadSpotDb reads the file on the public host too; the shipped file gives 17 seed + 67 database-only entries', async () => {
+  const { loadSpotDb, dbSource, SPOT_DB_PUBLIC, dbList } = await import('../app/js/spotdb.js');
+  assert.equal(SPOT_DB_PUBLIC, true);
+  const body = readFileSync(new URL('../app/data/spot-db.json', import.meta.url), 'utf8');
+  let called = 0; const f = globalThis.fetch;
+  globalThis.fetch = async () => { called++; return { ok: true, headers: { get: () => 'application/json' }, json: async () => JSON.parse(body) }; };
   globalThis.location = { hostname: 'example.github.io' };
   await loadSpotDb();
   globalThis.fetch = f; delete globalThis.location;
-  assert.equal(called, 0); assert.equal(dbSource(), 'seed');
+  assert.equal(called, 1); assert.equal(dbSource(), 'db');
+  assert.equal(JSON.parse(body).spots.length, 87);
+  assert.equal(dbList().length, 84, '17 seed spots + 67 database-only; the other 20 records are seed spots');
 });
