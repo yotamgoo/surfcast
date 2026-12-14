@@ -30,6 +30,7 @@ Offline, the service worker serves the app files and the last fetched forecast c
 | Model agreement, wind | `ecmwf_ifs025`, `gfs_seamless`, `icon_seamless` ([ensemble.js](app/js/ensemble.js)) |
 | Spot facts | Listed per spot in the `sources` field of [spots.js](app/js/spots.js): surf-forecast.com, surfindonesia.com, thesurfatlas.com, OpenStreetMap / Nominatim, indonesiansurfguide.com, rri.co.id |
 | Spot database (search) | [spot-db.json](app/data/spot-db.json): 565 documented spots, most in Indonesia, the rest in about 20 other countries and Sri Lanka (name, place, position, type, direction, estimated facing), each with its source URLs. Pins and facings are approximate and marked so in the app; a spot with an unknown facing gets no rating |
+| Satellite pictures (spot screen) | Copernicus Sentinel-2 L2A, true colour (bands B04/B03/B02, 10 m), read from Earth Search (Element 84) on AWS Open Data; north up, about 3 x 2 km, in [app/img/sat](app/img/sat) with the scene dates in [sat.json](app/data/sat.json). Each card says "Contains modified Copernicus Sentinel data" and the scene year |
 
 ## Measured, modelled, estimated
 
