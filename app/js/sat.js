@@ -1,5 +1,5 @@
 // S: the satellite card. A Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) for spots that
-// have one. data/sat.json is the manifest, { <database id>: { date } }; the pictures are img/sat/<database id>.jpg, not precached
+// have one. data/sat.json is the manifest, { <database id>: { date, v } } (v: the first 8 hex of the file's SHA-1); the pictures are img/sat/<database id>.jpg, not precached
 // (the service worker keeps each one after its first view). A database spot uses its own id; a built-in spot uses the database
 // ids that fold into it (spotdb.js buildDb, dbIds), the first one with a picture. No manifest entry: no card, no empty frame.
 // Pure lookups (tested in tests/sat.test.mjs); the fetch is in loadSat().
@@ -19,9 +19,10 @@ export function satIds(spotId, list = []) {
 // -> { id, date, src } for the spot's picture, or null
 export function satFor(spotId, list = [], man = MAN) {
   const id = satIds(spotId, list).find(x => man[x] && man[x].date);
-  // the scene date in the address: a picture replaced under the same id (a newer scene) is a new address, so a phone that kept the
-  // old one does not show it under the new date (the service worker keeps one picture per id)
-  return id ? { id, date: man[id].date, src: `img/sat/${encodeURIComponent(id)}.jpg?d=${encodeURIComponent(man[id].date)}` } : null;
+  // the scene date and a hash of the file (v) in the address: a picture replaced under the same id (a newer scene, or the same scene
+  // re-centred or re-toned) is a new address, so a phone never keeps the old one (the service worker keeps one picture per id)
+  const v = man[id] && man[id].v ? `&v=${encodeURIComponent(man[id].v)}` : '';
+  return id ? { id, date: man[id].date, src: `img/sat/${encodeURIComponent(id)}.jpg?d=${encodeURIComponent(man[id].date)}${v}` } : null;
 }
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const satDate = iso => { const [y, m, d] = String(iso).split('-').map(Number); return y && m && d ? `${d} ${MON[m - 1]} ${y}` : ''; };

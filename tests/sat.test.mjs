@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { satIds, satFor, satDate, satCaption, satCredit } from '../app/js/sat.js';
 import { buildDb } from '../app/js/spotdb.js';
 
@@ -13,6 +14,7 @@ test('manifest lookup: a database spot by its own id, nothing without an entry',
   const m = { id_bali_medewi: { date: '2024-07-08' } };
   assert.deepEqual(satFor('db-id_bali_medewi', [], m), { id: 'id_bali_medewi', date: '2024-07-08', src: 'img/sat/id_bali_medewi.jpg?d=2024-07-08' });
   assert.equal(satFor('db-id_bali_nowhere', [], m), null, 'no entry: no card');
+  assert.equal(satFor('db-id_bali_medewi', [], { id_bali_medewi: { date: '2024-07-08', v: '0a1b2c3d' } }).src, 'img/sat/id_bali_medewi.jpg?d=2024-07-08&v=0a1b2c3d', 'the file hash is in the address');
   assert.equal(satFor('db-id_bali_medewi', [], {}), null);
   assert.equal(satFor('db-id_bali_medewi', [], { id_bali_medewi: {} }), null, 'an entry without a date is not shown');
   assert.equal(satFor(null, [], m), null);
@@ -28,7 +30,12 @@ test('built-in spots use every database record folded into them, the first with 
   assert.equal(satFor('medewi', list, { [med.dbIds[med.dbIds.length - 1]]: { date: '2025-05-01' } })?.id, med.dbIds[med.dbIds.length - 1], 'any folded record with a picture');
   assert.deepEqual(satIds('no-such-spot', list), []);
   // every picture in the shipped manifest exists, and every spot with a card has a file
-  for (const id of Object.keys(man)) { assert.ok(fs.existsSync(new URL(`../app/img/sat/${id}.jpg`, import.meta.url)), id); assert.match(man[id].date, /^\d{4}-\d\d-\d\d$/); }
+  // every picture in the shipped manifest exists and its hash matches the file (a changed picture is a new address)
+  for (const id of Object.keys(man)) {
+    const f = new URL(`../app/img/sat/${id}.jpg`, import.meta.url); assert.ok(fs.existsSync(f), id); assert.match(man[id].date, /^\d{4}-\d\d-\d\d$/);
+    assert.equal(man[id].v, createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8), id + ' hash');
+  }
+  assert.deepEqual(fs.readdirSync(new URL('../app/img/sat/', import.meta.url)).map(f => f.replace(/\.jpg$/, '')).sort(), Object.keys(man).sort(), 'no picture without an entry');
 });
 
 test('caption and credit: the app\'s date format, the scene year, no long dashes', () => {
