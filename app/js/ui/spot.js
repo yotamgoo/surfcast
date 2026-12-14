@@ -119,7 +119,7 @@ function stackHtml(v, s, isToday) {
     const fill = !h.light ? 'var(--rn)' : rr !== 'n' && rr >= cFrom ? `var(--r${rr})` : 'var(--c-mark)';
     return `<path d="${barPath(X(h.hr) - bw / 2, y(val(h)), bw, BH - y(val(h)), 4)}" fill="${fill}"${!h.light ? ' class="night"' : ''}/>`;
   }).join('');
-  const plabel = peak ? `<text x="${Math.min(W - 24, Math.max(24, X(peak.hr)))}" y="${y(val(peak)) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--t1)" ${HALO}>${rated ? fmtRange(peak.hb, tier(ui.day) === 'trend') : peak.swH.toFixed(1)}</text>` : '';
+  const plabel = peak ? `<text id="plab" data-px="${Math.min(W - 24, Math.max(24, X(peak.hr)))}" x="${Math.min(W - 24, Math.max(24, X(peak.hr)))}" y="${y(val(peak)) - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--t1)" ${HALO}>${rated ? fmtRange(peak.hb, tier(ui.day) === 'trend') : peak.swH.toFixed(1)}</text>` : '';
   const surf = `${best}${grid}<line x1="0" x2="${W}" y1="${BH + .5}" y2="${BH + .5}" stroke="var(--c-base)"/>${bars}`;
   const over = `${blabel}${plabel}`;   // labels sit in a second svg above the cursor line, with a page-colour halo
   const WH = 34;
@@ -212,6 +212,13 @@ function placeLabel(cx) {
   let lx = Math.max(0, Math.min(bx, W - lw));
   if (cx > lx - 6 && cx < lx + lw + 6) lx = cx + 8 + lw <= W ? cx + 8 : Math.max(0, cx - 8 - lw);
   lab.setAttribute('x', lx);
+  // the peak-height label also steps aside when the cursor is on it
+  const pl = document.getElementById('plab'); if (!pl) return;
+  const px = +pl.dataset.px, pw = pl.getComputedTextLength();
+  if (cx > px - pw / 2 - 5 && cx < px + pw / 2 + 5) {
+    if (cx + 7 + pw <= W) { pl.setAttribute('text-anchor', 'start'); pl.setAttribute('x', cx + 7); }
+    else { pl.setAttribute('text-anchor', 'end'); pl.setAttribute('x', cx - 7); }
+  } else { pl.setAttribute('text-anchor', 'middle'); pl.setAttribute('x', px); }
 }
 function factsSheet(v) {
   const s = v.spot, f = k => (s.conf[k] === 's' ? 'sourced' : 'assumption');

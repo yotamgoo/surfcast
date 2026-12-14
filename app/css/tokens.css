@@ -52,8 +52,8 @@
   --strip-peek: 28px; /* horizontal scrollers: width of the next item that peeks in at the right edge (it fades out) */
   --strip-fade: 24px; /* right fade over that peek */
   --strip-mask: linear-gradient(90deg, #000 calc(100% - var(--strip-fade)), transparent);                                /* at rest: fade at the right */
-  --strip-mask-mid: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x), #000 calc(100% - var(--strip-fade)), transparent); /* scrolled: both sides */
-  --strip-mask-end: linear-gradient(90deg, transparent calc(var(--page-x) - 6px), #000 var(--page-x));                                              /* at the end: fade at the left */
+  --strip-mask-mid: linear-gradient(90deg, transparent calc(var(--page-x) - 4px), #000 var(--page-x), #000 calc(100% - var(--strip-fade)), transparent); /* scrolled: both sides */
+  --strip-mask-end: linear-gradient(90deg, transparent calc(var(--page-x) - 4px), #000 var(--page-x));                                              /* at the end: fade at the left */
   /* type sizes (px) */
   --fs-10_5: 10.5px;
   --fs-11: 11px;

@@ -9,7 +9,7 @@
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none; background: var(--white); }
 /* grounds: one quiet vertical ramp + one soft light around the hero's height (fixed, so it stays behind the glass) */
 body { color: var(--t1); font: 400 var(--fs-15)/1.3 var(--sans); font-variant-numeric: tabular-nums; min-height: 100dvh; max-width: 480px; margin: 0 auto;
-  padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-font-smoothing: antialiased; background-attachment: fixed; }
+  padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-font-smoothing: antialiased; background-attachment: fixed; overflow-x: clip; /* last guard only: nothing should reach it */ }
 /* one flat page colour, no gradients (owner, V8) */
 /* white page + one soft bloom behind the hero (scrolls with the page), so the hero glass has something to blur */
 body { background: var(--bloom-bg); background-repeat: no-repeat; }
@@ -58,7 +58,7 @@ a { color: inherit; text-decoration: none; }
 .strip::-webkit-scrollbar { display: none; }
 .dc { flex: 0 0 calc((100% - var(--page-x) - var(--strip-peek)) / 6); min-width: 0; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); scroll-snap-align: start; border-radius: var(--rad-12); }
 .dc .dn { font-size: var(--fs-12_5); font-weight: 500; color: var(--t3); white-space: nowrap; }
-.dc .dr { font-size: var(--fs-11_5); font-weight: 600; color: var(--t2); white-space: nowrap; letter-spacing: -.02em; }
+.dc .dr { font-size: var(--fs-11); font-weight: 600; color: var(--t2); white-space: nowrap; letter-spacing: -.02em; }
 .dc .wms { display: flex; gap: var(--sp-2); }
 .dc .wm { width: 8px; height: 4px; border-radius: var(--rad-2); }
 .dc .wm.tr { width: 38px; background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--r1); }
@@ -108,7 +108,8 @@ a { color: inherit; text-decoration: none; }
 
   html[data-route="board"] { --bloom-y: 230px; }
   html[data-route="board"] .top { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-8) calc(var(--page-x) - var(--sp-6)) var(--sp-8) var(--page-x); }
-  html[data-route="board"] .search { flex: 1; display: flex; align-items: center; gap: var(--sp-7); height: 38px; padding: 0 var(--sp-2) 0 var(--sp-10); border-radius: var(--rad-11); color: var(--t3); background: transparent; box-shadow: inset 0 0 0 1px var(--ink-a14); }
+  html[data-route="board"] .top .tb { flex: none; }
+  html[data-route="board"] .search { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-7); height: 38px; padding: 0 var(--sp-2) 0 var(--sp-10); border-radius: var(--rad-11); color: var(--t3); background: transparent; box-shadow: inset 0 0 0 1px var(--ink-a14); }
   html[data-route="board"] .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--t1); font: 400 var(--fs-16) var(--sans); outline: none; }
   html[data-route="board"] .search input::placeholder { color: var(--t3); }
   html[data-route="board"] .search .clear { width: 38px; height: 38px; font-size: var(--fs-20); color: var(--t3); display: none; text-align: center; }
@@ -142,7 +143,7 @@ a { color: inherit; text-decoration: none; }
   html[data-route="board"] .row { display: grid; grid-template-columns: 1fr auto 56px; align-items: center; gap: 0 var(--sp-14); min-height: 62px; padding: var(--sp-8) var(--page-x); position: relative; }
   html[data-route="board"] .row::after { content: ''; position: absolute; left: var(--page-x); right: var(--page-x); bottom: 0; height: 1px; background: var(--hair); }
   html[data-route="board"] li:last-child .row::after { display: none; }
-  html[data-route="board"] .row .nm { font-size: var(--fs-17); font-weight: 600; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t1); }
+  html[data-route="board"] .row .nm { font-size: var(--fs-17); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--t1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   html[data-route="board"] .row .meta { display: flex; align-items: center; gap: var(--sp-5); font-size: var(--fs-14); color: var(--t3); white-space: nowrap; margin-top: var(--sp-3); }
   html[data-route="board"] .row .meta b { color: var(--t2); font-weight: 500; }
   html[data-route="board"] .row .meta .gap { width: 8px; }
@@ -175,7 +176,7 @@ a { color: inherit; text-decoration: none; }
   html[data-route="spot"] .hero .go::after { content: ''; position: absolute; inset: -7px -2px; }
   html[data-route="spot"] .hero .go i { width: 7px; height: 7px; border-radius: 50%; background: var(--r2); }
   html[data-route="spot"] .hero .go i[data-r="3"] { background: var(--r3); } html[data-route="spot"] .hero .go i[data-r="4"] { background: var(--r4); }
-  html[data-route="spot"] .hero .main { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 var(--sp-12); margin-top: var(--sp-2); }
+  html[data-route="spot"] .hero .main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--sp-12); margin-top: var(--sp-2); }
   html[data-route="spot"] .hero .hv { font: 700 var(--fs-52)/1 var(--disp); letter-spacing: -.045em; white-space: nowrap; color: var(--t1); }
   html[data-route="spot"] .hero .hv .u { font-size: var(--fs-20); font-weight: 600; letter-spacing: 0; margin-left: var(--sp-4); color: var(--t2); }
   html[data-route="spot"] .hero .hv button { font: 500 var(--fs-12) var(--sans); color: var(--t3); letter-spacing: 0; vertical-align: 6px; margin-left: var(--sp-4); min-height: 44px; margin-block: calc(var(--sp-14) * -1); text-decoration: underline dotted; text-underline-offset: 3px; }
@@ -352,6 +353,8 @@ html[data-route="long"] .pl .lights a .chip i { width: 10px; height: 10px; borde
 html[data-route="long"] .pl .lights a .chip[data-r="1"] i { background: var(--r1); } html[data-route="long"] .pl .lights a .chip[data-r="2"] i { background: var(--r2); }
 html[data-route="long"] .pl .lights a .chip[data-r="3"] i { background: var(--r3); } html[data-route="long"] .pl .lights a .chip[data-r="4"] i { background: var(--r4); }
 html[data-route="long"] .note b { color: var(--t1); }
+/* narrow phones (360): the big height numeral steps down so the score stays inside the card text edge */
+@media (max-width: 380px) { html[data-route="spot"] .hero .hv { font-size: var(--fs-46); } }
 /* empty / error states on every screen */
 .empty { padding: var(--sp-32) var(--sp-24); text-align: center; color: var(--t3); }
 .empty b { display: block; font-size: var(--fs-17); color: var(--t1); margin-bottom: var(--sp-4); }

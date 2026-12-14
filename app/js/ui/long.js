@@ -64,7 +64,7 @@ function regionHtml(r, dates, daySum) {
   return `<section>
     <h2>${esc(r.region)}<span>open-ocean swell, daily max · ${r.pulses.length} pulse${r.pulses.length === 1 ? '' : 's'}</span></h2>
     <div class="chart"><div class="k" style="margin-bottom:6px">Swell m · period</div>${chart}</div>
-    <div class="mx"><div class="mxh"><span>Spot · best/day</span>${dates.map((d, i) => `<span class="${i === TREND_FROM ? 't0' : ''}">${dow(d)[0]}<br>${dnum(d)}</span>`).join('')}</div>
+    <div class="mx"><div class="mxh"><span>Spot · best/day</span>${dates.map((d, i) => `<span class="${i === TREND_FROM ? 't0' : ''}">${dow(d)[0]}<br>${i % 2 === 0 ? dnum(d) : '&nbsp;'}</span>`).join('')}</div>
       ${ents.map(e => `<a class="mxr press ${e.spot.id === me ? 'me' : ''}" href="#/spot/${e.spot.id}"><span class="nm">${esc(short(e.spot.name))}</span>${dates.map((d, i) => {
         const ds = daySum(e.spot.id, i), s = ds?.best, rr = rid(s, ds?.bestSize), t = tier(i);
         return `<i class="c ${t}${i === TREND_FROM ? ' t0' : ''}" data-r="${rr}" title="${s == null ? 'no score' : rate(s, ds?.bestSize).word}"></i>`;
