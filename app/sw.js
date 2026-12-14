@@ -1,6 +1,6 @@
 // App shell: cache-first, refreshed in the background. Forecast data lives in localStorage (see js/data.js),
 // so the app opens offline with the last fetch.
-const CACHE = 'surfcast-shell-v11';   // v11: V16 owner feedback (board tracks with numbers, ?tracks=1|2 trial; spot list collapsed to 5); v10: V16 design (sea band, glass cards, tracks; new js/ui/draw.js); v9: native search clear hidden; v8: tightening (page margin, scroller fades, no em dashes); v7: label/band/strip fixes; v6: V10 redesign (new file set)
+const CACHE = 'surfcast-shell-v11';   // v11: V16 owner feedback (board tracks with numbers, ?tracks=1|2 trial; spot list collapsed to 5; hourly refresh; home base sheet); v10: V16 design (sea band, glass cards, tracks; new js/ui/draw.js); v9: native search clear hidden; v8: tightening (page margin, scroller fades, no em dashes); v7: label/band/strip fixes; v6: V10 redesign (new file set)
 // Every file the app needs to open offline. data/spot-db.json is NOT listed: it is optional (absent on the public site);
 // when present it is cached on first use by the fetch handler below.
 const SHELL = ['./', 'index.html', 'css/tokens.css', 'css/app.css', 'js/app.js', 'js/data.js', 'js/score.js', 'js/spots.js', 'js/spotdb.js',

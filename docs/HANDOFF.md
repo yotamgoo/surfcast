@@ -1,6 +1,6 @@
 # SurfCast — handoff (keep current)
 
-Updated: 2026-12-14 (V16 build). Repo: SurfCast (git). Live: https://yotamgoo.github.io/surfcast/ (see "Publishing" below).
+Updated: 2026-12-14 (V16 live; follow-ups on v16-ui). Repo: SurfCast (git). Live: https://yotamgoo.github.io/surfcast/ (see "Publishing" below).
 
 ## What it is
 A personal surf-forecast PWA for the owner's December 2026 trip to Lombok (via Bali). Free open data only
@@ -33,11 +33,23 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     - store.js: selectors boardView / spotView / bestSessions / todayTomorrow / pulsesView / dataStatus.
   - Offline: the service worker was verified in the owner's Chrome. It installs, and the app renders from cache with the server down.
     The in-app browser pane cannot run service workers. Not yet seen in a browser: the age display with the internet itself off.
-- **UI: V16, built on branch `v16-ui`, awaiting the owner's approval (not pushed, not deployed).** The live site still runs V10.
-  Board, spot (graph + table), search, three sheets (height estimate, rating words, spot facts) and the 16-day page on store.js.
-  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 71/71. Shell cache `surfcast-shell-v10`.
+- **UI: V16 baseline live 2026-12-14 19:53 IST at 6452392; Gate A for V16 passed; the spot database is still not published.**
+  Live shell cache `surfcast-shell-v10`. Later work on branch `v16-ui` (not pushed, not deployed, shell cache v11):
+  board list shows the top 5 with "All N spots"; day card as four tracks with numbers (`?tracks=2` trial: four separate cards);
+  time-of-day tabs show their hours; hourly quiet refresh; home base switch; database honesty fixes.
+  Board, spot (graph + table), search, four sheets (height estimate, rating words, spot facts, home base) and the 16-day page on store.js.
+  Data runs to 16 days (best-match marine + NCEP GFS-Wave for days 11-16, wind to 16 days). Tests: 75/75.
   Search reads an optional spot database in the T9 export shape from app/data/spot-db.json (local only, excluded from
   git; not requested on the public host). Default ships the 17 seed spots. Add-spot stays removed.
+- **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,
+  spot hero and the time-of-day tabs use the same rule (store.js `meanOf`). rating.js is unchanged.
+- **Refresh:** data older than 60 min (`MAX_AGE_MS`) is refetched quietly on open, on return to the foreground and on a
+  1-minute timer while open; no banner while that runs. The stale (>3 h) and old (>24 h) banners show only when a refetch
+  fails or the phone is offline. One refresh = 5 Open-Meteo requests for all 17 seed spots (forecast: marine, GFS-Wave,
+  weather; ensemble: marine, weather), about 140 weighted calls by Open-Meteo's counting (estimate). Database spots are
+  never fetched in bulk: only one that is opened, which then refreshes on its own 60-minute clock while held this visit.
+- **Home base:** the hero label "Best near Kuta" opens a sheet of the three bases (Kuta Lombok, Canggu, Bukit); the choice
+  is kept in prefs (localStorage); no location prompt. "In reach" = drive <= 75 min by the travel.js rule.
 - **V16 design rules** (approved mock-ups in the private folder design/v16/; they replace V10's look and the old no-gradient, no-glass rule):
   - One blue sea band at the top of each screen (gradient `--band-top` to `--band-low`, wave edge in the page colour) holding
     search or nav, the status banner and the hero. The page under it is white; the first card overlaps the band.
@@ -69,9 +81,11 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
 1. DONE 2026-12-14: validator passed, owner said yes at Gate A, V10 pushed and checked live (shell cache v7, 23 files,
    SW controlling, 17 seed spots, no spot-db request). Returning visitors see the old UI once, then V10 on the next load
    (cache-first shell refreshed in the background).
-2. Gate B: spot database public or not (default no).
+2. Gate B: spot database public or not (default no). Prepared but not applied: one separate commit on top of `v16-ui`
+   ("Spot database: prepare for publishing") tracks app/data/spot-db.json, sets SPOT_DB_PUBLIC, precaches it and bumps the
+   shell cache. Release without it = deploy the commit below it.
 3. Gate C: owner installs on iPhone and tests airplane mode. Not verified on a real phone so far.
-4. V16 on branch `v16-ui`: owner reviews the screenshots in design/v16/app-shots/; on yes, merge into `public` and push.
+4. V16 follow-ups on branch `v16-ui`: owner reviews the screenshots in design/v16/app-shots/; on yes, merge into `public` and push.
 
 ## Known caveats
 - Spot "facing" is an estimate for every spot. The wind kind depends on it (Uluwatu SE = cross).
