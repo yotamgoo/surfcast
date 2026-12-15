@@ -10,7 +10,6 @@ import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
-import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, travelDeg, framePos, coverView, waterMask, placeArrows } from '../sat.js';
 import { dbList } from '../spotdb.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C } from './draw.js';
@@ -261,8 +260,6 @@ function draw(v, isToday, s) {
   el.innerHTML = nowCard(v, isToday, s);
   el.querySelector('[data-est]')?.addEventListener('click', () => estSheet(v, isToday));
   satArrows(v);   // a picture already loaded: its arrows replace the dials before this paints
-  // N: the band follows the spot's local time today, the best window's first hour on another day
-  applySky(skyAt(isToday ? nowH() : ui.nowHr, v.sun));
   const gw = document.getElementById('gw'); if (!gw) return;
   const weak = weakSess(v, s), rated = v.spot.ratable, { h0, h1 } = span(v);
   // about 1.8 screens for the daylight hours (owner: "bigger, with scrolling"), never under 36 px an hour

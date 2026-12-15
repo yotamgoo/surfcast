@@ -29,7 +29,6 @@
   --band-glass-strong: rgba(255, 255, 255, .92);
   --band-banner: rgba(14, 23, 48, .24);
   --theme: #1B5CD0;          /* meta theme-color: the band's top */
-  --band-glow: rgba(255, 238, 220, 0);   /* N: the pale warm light low in the band at dawn and dusk (js/sky.js sets the alpha) */
 
   /* ---- data marks (SVG) ---- */
   --c-deep: #0F3FB8;
@@ -101,12 +100,3 @@
   color-scheme: light;
 }
 @media (max-width: 374px) { :root { --page-x: 16px; } }
-
-
-/* N: the band's colours follow the hour (js/sky.js). Registered, so a change of hour fades instead of jumping. */
-@property --band-top { syntax: '<color>'; inherits: true; initial-value: #1B5CD0; }
-@property --band-mid { syntax: '<color>'; inherits: true; initial-value: #1E64D4; }
-@property --band-low { syntax: '<color>'; inherits: true; initial-value: #3CB2EA; }
-@property --band-glow { syntax: '<color>'; inherits: true; initial-value: rgba(255, 238, 220, 0); }
-:root { transition: --band-top .6s ease, --band-mid .6s ease, --band-low .6s ease, --band-glow .6s ease; }
-@media (prefers-reduced-motion: reduce) { :root { transition: none; } }

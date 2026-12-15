@@ -134,13 +134,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   - Dial sizes (owner: "enlarge the dials"): the "now" card's wind and swell dials 62 px (54 below 375 px wide), the board
     band's 36, list rows 28, 16-day rows 20. Above 30 px every stroke, the hatch pitch, the arrow head, the north tick and the
     swell window arc scale with the size (draw.js dk); the text beside the big dials may wrap to short lines.
-  - Time-of-day band (N, js/sky.js): the band's three colours (and the body and theme-color behind Safari's status bar) follow
-    the hour at the spot: on the board the best window's hour for the picked day (now, on a day with no window), on the spot
-    screen now today and the best window's first hour another day (since P); the long range keeps the day band. Stops on the day's own sun times: night navy, dawn and dusk
-    deeper with a faint pale-warm light low in the band (behind the first card, never behind the white text), the V16 band
-    by day; blended linearly, and the registered custom properties fade over .6 s (none with reduced motion). White on every
-    blend is 4.5:1 or more (tests/sky.test.mjs). The card glass thickens as the band darkens (.44 by day, .70 at night) so
-    grey text on the first card keeps 4.5:1.
+  - Always the light look (owner, v37): the band, the body and theme-color behind Safari's status bar and toolbar, and the
+    card glass are the day values (tokens.css) at every hour, on every screen. The time-of-day band (N, js/sky.js, v23-v36) is
+    removed; git keeps it. color-scheme stays light, so the phone's dark mode changes nothing. Night shading inside the track
+    charts is data and stays.
   - Safari edges: Safari tints its status-bar and toolbar areas from the body colour and paints it past the page's ends,
     so body is band blue at rest (the band is under the status bar) and the page colour once scrolled (body.scrolled), when
     the title bar or the board's glass strip is at the top. Checked in the iOS simulator: no band blue above the title bar
