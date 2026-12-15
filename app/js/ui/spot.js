@@ -11,7 +11,7 @@ import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
-import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discSvg } from '../sat.js';
+import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discHtml } from '../sat.js';
 import { dbList } from '../spotdb.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
@@ -153,13 +153,11 @@ function wxStrip(h) {
 const satAlt = sp => `Satellite picture of the coast at ${esc(sp.name)}`;
 const arrowWhen = (v, isToday) => (isToday ? `now, ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)}, ${hh(ui.nowHr)}:00`);
 // the sheet's one line about the disc (the card has no text under its picture)
-const arrowCap = (v, isToday) => `<p class="satc satx">Blue: swell. Thin: wind. The way each goes ${arrowWhen(v, isToday)}</p>`;
-// four compass marks on the frame: a letter centred on each edge, just inside it, with a short tick on the edge; N a little stronger
-const satMarks = () => `<div class="satm" aria-hidden="true"><i class="n"><u></u>N</i><i class="e">E<u></u></i><i class="s">S<u></u></i><i class="w"><u></u>W</i></div>`;
+const arrowCap = (v, isToday) => `<p class="satc satx">Markers sit where swell (blue) and wind (white) come from, ${arrowWhen(v, isToday)}</p>`;
 function satCard(v, isToday) {
   const sp = v.spot, s = satFor(ui.id, dbList()); if (!s) return '';
   return `<section class="card sat" id="sat"><button class="satb press" type="button" data-sat aria-label="${satAlt(sp)}, open larger">
-    <img src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}">${satMarks()}<div class="sato" aria-hidden="true"></div></button></section>`;
+    <img src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><div class="sato" aria-hidden="true"></div></button></section>`;
 }
 // the water mask of a loaded picture, read once from a small canvas (same-origin); null if the browser will not give the pixels
 const MASKS = new Map();
@@ -177,12 +175,11 @@ function arrowsOn(box, img, v, h, full) {
   const W = img.clientWidth, H = img.clientHeight; if (!W || !H) return false;
   const blocked = sp.ratable && h.swD != null && outsideWindow(h.dominantSwD ?? h.swD, sp.swell) > 0;
   if (h.swD == null && h.windD == null) return false;
-  box.classList.remove('on'); box.innerHTML = `<div class="satd">${discSvg(h.swD, h.windD, blocked)}</div>`;
-  const el = box.firstChild, bb = box.getBoundingClientRect();
-  const avoid = [...box.parentNode.querySelectorAll('.satm i')].map(e => { const r = e.getBoundingClientRect(); return { x: r.left - bb.left, y: r.top - bb.top, w: r.width, h: r.height }; });
+  box.classList.remove('on'); box.innerHTML = discHtml({ swellFrom: h.swD, windFrom: h.windD, blocked, swell: h.swD != null && h.swH != null ? `${h.swH.toFixed(1)} m` : '', wind: h.windD != null && h.wind != null ? `${kn(h.wind)} kn` : '' });
+  const el = box.firstChild;
   const view = full ? { x0: 0, x1: 1, y0: 0, y1: 1 } : coverView(W, H), pinR = PIN_M * W / ((view.x1 - view.x0) * 3000);
   const pin = framePos(s.c, sp.lat, sp.lon);
-  const pos = placeArrows({ W, H, view, mask: maskOf(img), pin, facing: sp.ratable ? sp.facing ?? null : null, chips: [{ w: el.offsetWidth, h: el.offsetHeight }], avoid, round: true, pinR });
+  const pos = placeArrows({ W, H, view, mask: maskOf(img), pin, facing: sp.ratable ? sp.facing ?? null : null, chips: [{ w: el.offsetWidth, h: el.offsetHeight }], round: true, pinR });
   if (!pos) { box.innerHTML = ''; return false; }
   el.style.left = pos[0].x + 'px'; el.style.top = pos[0].y + 'px';
   if (pin) box.dataset.pin = [(pin[0] - view.x0) / (view.x1 - view.x0) * W, (pin[1] - view.y0) / (view.y1 - view.y0) * H, pinR].map(x => x.toFixed(1)).join();   // for the checks
@@ -201,7 +198,7 @@ function satArrows(v) {
 }
 function satSheet(v, isToday) {
   const sp = v.spot, s = satFor(ui.id, dbList()); if (!s) return;
-  sheet('From above', `<div class="satw"><img class="satfull" src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}">${satMarks()}<div class="sato" aria-hidden="true"></div></div>
+  sheet('From above', `<div class="satw"><img class="satfull" src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><div class="sato" aria-hidden="true"></div></div>
     ${arrowCap(v, isToday)}<p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p>`);
   const root = document.getElementById('sheet-root'), img = root.querySelector('.satfull'), h = v.hours.find(x => x.hr === ui.nowHr);
   const put = () => { if (arrowsOn(root.querySelector('.sato'), img, v, h, true)) root.querySelector('.satx')?.classList.add('on'); };

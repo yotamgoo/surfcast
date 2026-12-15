@@ -500,29 +500,20 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .satc { margin-top: var(--sp-8); font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); text-wrap: pretty; }
 .satl { margin-top: var(--sp-2); font-size: var(--fs-12_5); font-weight: 600; color: var(--ink3); }
 .satfull { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; background: var(--fill); }
-/* wind and swell on the picture: one round glass compass (swell: heavy blue arrow, wind: thin ink arrow beside it, both at true bearing, the
-   way they travel). Frosted glass: blur and a little saturation, a 1 px light rim, a soft highlight inside the top edge, a gentle shadow.
-   It never takes a tap (the picture opens larger). Until it is placed, the now card keeps its dials. */
+/* wind and swell on the picture: one round HUD of smoked clear glass, a hairline ring with fine ticks, a marker on the ring for each
+   (swell light blue, wind white) at the bearing it comes from, pointing inward, and the two figures in the middle. It never takes a
+   tap (the picture opens larger). Until it is placed, the now card keeps its dials. */
 .satb, .satw { position: relative; }
 .sato { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
 .sato.on { visibility: visible; }
-.satd { position: absolute; left: 0; top: 0; width: 88px; height: 88px; border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .58));
-  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), inset 0 2px 3px rgba(255, 255, 255, .9), 0 0 0 .5px rgba(14, 23, 48, .14), 0 6px 18px rgba(15, 40, 110, .28); }
-.satd svg { display: block; width: 100%; height: 100%; }
-.satw .satd { width: 104px; height: 104px; }
-@media (max-width: 374px) { .satd { width: 80px; height: 80px; } .satw .satd { width: 96px; height: 96px; } }
-/* compass marks on the frame: N, E, S, W centred on the edges, just inside, each with a short tick on the edge (N longer); white with a soft dark edge */
-.satm { position: absolute; inset: 0; pointer-events: none; }
-.satm i { position: absolute; display: flex; align-items: center; gap: 2px; font-style: normal; font-size: var(--fs-12_5); font-weight: 700; line-height: 14px; color: #fff;
-  text-shadow: 0 0 2px rgba(8, 18, 40, .85), 0 0 5px rgba(8, 18, 40, .55), 0 1px 2px rgba(8, 18, 40, .5); }
-.satm u { display: block; background: #fff; border-radius: 1px; box-shadow: 0 0 2px rgba(8, 18, 40, .8), 0 0 4px rgba(8, 18, 40, .4); }
-.satm .n, .satm .s { left: 50%; transform: translateX(-50%); flex-direction: column; gap: 1px; }
-.satm .e, .satm .w { top: 50%; transform: translateY(-50%); }
-.satm .n { top: 4px; } .satm .s { bottom: 4px; flex-direction: column-reverse; } .satm .w { left: 4px; } .satm .e { right: 4px; }
-.satm .n u, .satm .s u { width: 1.5px; height: 5px; } .satm .e u, .satm .w u { width: 5px; height: 1.5px; }
-.satm .n u { height: 7px; width: 2px; }
+.satd { position: absolute; left: 0; top: 0; width: 80px; height: 80px; border-radius: 50%; background: rgba(8, 20, 44, .34);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .22); }
+.satd svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.satf { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.satf b { display: block; font-size: var(--fs-12_5); font-weight: 700; line-height: 14px; white-space: nowrap; color: #6db6ff; text-shadow: 0 0 3px rgba(8, 20, 44, .8), 0 1px 2px rgba(8, 20, 44, .6); }
+.satf b.g { color: #c4cbd9; } .satf b.w { color: #fff; }
+.satw .satd { width: 92px; height: 92px; }
+@media (max-width: 374px) { .satd { width: 78px; height: 78px; } .satw .satd { width: 88px; height: 88px; } }
 .satx { visibility: hidden; }
 .satx.on { visibility: visible; }
 .hero2 .facts.nod .f { gap: 0; }

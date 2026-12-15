@@ -96,28 +96,29 @@ export function placeArrows({ W, H, view = { x0: 0, x1: 1, y0: 0, y1: 1 }, mask 
   return best ? best.p : null;
 }
 
-// ---------- the round glass compass: swell and wind in one disc ----------
-// Both at true bearing on the north-up picture, pointing the way they travel. The swell is the main arrow, heavy and deep blue, through
-// the centre (grey, ink3, when the spot's window blocks it). The wind is a thin ink arrow, much shorter, set beside the swell's shaft
-// on the side it is blowing towards (23 units off the shaft, with a white halo), so it never lies on the swell however close the two
-// bearings are, and at right angles it points out towards the rim. No swell: the wind alone, centred. viewBox -44..44; colours from
-// the tokens (style, not attributes: var() needs CSS). Figures stay out: they sit in the now card.
-export const WIND_OFF = 23;
-export function windSpot(swellFrom, windFrom) {   // the wind arrow's centre in the disc (x right, y down) and its rotation
-  const wt = travelDeg(windFrom);
-  if (swellFrom == null) return { x: 0, y: 0, rot: wt };
-  const st = travelDeg(swellFrom), side = Math.sin((wt - st) * Math.PI / 180) >= -0.001 ? 1 : -1, a = st * Math.PI / 180;
-  return { x: +(side * WIND_OFF * Math.cos(a)).toFixed(2), y: +(side * WIND_OFF * Math.sin(a)).toFixed(2), rot: wt };
-}
+// ---------- the round smoked-glass HUD: swell and wind in one disc ----------
+// A ring with 12 fine ticks (the four cardinal ones longer). Each of swell and wind is a marker ON the ring at the bearing it comes FROM
+// (north up: from 180 sits at the bottom, from 90 at the right) pointing inward. Swell: a solid light-blue triangle on a short thick
+// arc of the ring (grey when the spot's window blocks it). Wind: a smaller, narrower white triangle drawn on top with a hairline dark
+// edge, so when the two bearings are close the blue shows on both sides of it and the swell's tip still shows inside it.
+// The figures (wave height in light blue, wind speed in white) are HTML in the middle (discHtml). viewBox -40..40, ring r 37.5.
+export const RING = 37.5;
+export const SWELL_M = { base: 37.5, tip: 23.5, hw: 6.5 }, WIND_M = { base: 37.5, tip: 25, hw: 3.4 };   // triangles: radii and half width at the base
+export const markerHalfWidth = (m, r) => (r < m.tip || r > m.base ? 0 : m.hw * (r - m.tip) / (m.base - m.tip));
+export const ringVec = from => { const t = +from * Math.PI / 180; return [+Math.sin(t).toFixed(9) || 0, +(-Math.cos(t)).toFixed(9) || 0]; };   // where on the ring (x right, y down)
+const BLUE = '#6db6ff', GREY = '#9aa5ba';
+const tri = m => `M0 ${-m.tip}L${-m.hw} ${-m.base}L${m.hw} ${-m.base}Z`;
 export function discSvg(swellFrom, windFrom, blocked = false) {
-  const f = n => +n.toFixed(2);
+  const f = n => +n.toFixed(2), P = (r, a) => [f(r * Math.sin(a * Math.PI / 180)), f(-r * Math.cos(a * Math.PI / 180))];
   let ticks = '';
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, s = Math.sin(a), c = Math.cos(a); ticks += `M${f(s * 36)},${f(-c * 36)}L${f(s * 40.5)},${f(-c * 40.5)}`; }
-  const swell = swellFrom == null ? '' : `<g transform="rotate(${travelDeg(swellFrom).toFixed(1)})" style="fill:${blocked ? 'var(--ink3)' : 'var(--deep)'};stroke:${blocked ? 'var(--ink3)' : 'var(--deep)'}">
-    <line x1="0" y1="25" x2="0" y2="-19" stroke-width="5" stroke-linecap="round"/><path d="M0,-31 L10.5,-15 L-10.5,-15Z" stroke-width="2" stroke-linejoin="round"/></g>`;
-  const W = windFrom == null ? null : windSpot(swellFrom, windFrom), L = swellFrom == null ? 1.5 : 1;
-  const arrow = `<line x1="0" y1="${f(13 * L)}" x2="0" y2="${f(-8 * L)}"/><path d="M0,${f(-16 * L)} L5,${f(-7 * L)} L-5,${f(-7 * L)}Z"/>`;
-  const wind = !W ? '' : `<g transform="translate(${W.x},${W.y}) rotate(${W.rot.toFixed(1)})" stroke-linecap="round" stroke-linejoin="round">
-    <g style="stroke:#fff;fill:#fff" stroke-width="4.6" opacity=".85">${arrow}</g><g style="stroke:var(--ink);fill:var(--ink)" stroke-width="2.2">${arrow}</g></g>`;
-  return `<svg viewBox="-44 -44 88 88" aria-hidden="true"><path d="${ticks}" style="stroke:var(--ink)" stroke-opacity=".26" stroke-width="1" stroke-linecap="round" fill="none"/>${swell}${wind}</svg>`;
+  for (let a = 0; a < 360; a += 30) { const c = a % 90 === 0, [x0, y0] = P(RING, a), [x1, y1] = P(RING - (c ? 5 : 3), a);
+    ticks += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke-opacity="${c ? .95 : .6}" stroke-width="${c ? 1.1 : .8}"/>`; }
+  const col = blocked ? GREY : BLUE, [ax, ay] = P(RING, -16), [bx, by] = P(RING, 16);
+  const swell = swellFrom == null ? '' : `<g transform="rotate(${(((+swellFrom) % 360 + 360) % 360).toFixed(1)})" fill="${col}" stroke="${col}"><path d="M${ax} ${ay}A${RING} ${RING} 0 0 1 ${bx} ${by}" fill="none" stroke-width="3.4" stroke-linecap="round"/><path d="${tri(SWELL_M)}" stroke="none"/></g>`;
+  const wind = windFrom == null ? '' : `<g transform="rotate(${(((+windFrom) % 360 + 360) % 360).toFixed(1)})"><path d="${tri(WIND_M)}" fill="#fff" stroke="rgba(8,20,44,.55)" stroke-width=".6" stroke-linejoin="round"/></g>`;
+  return `<svg viewBox="-40 -40 80 80" aria-hidden="true"><g stroke="#fff"><circle r="${RING}" fill="none" stroke-opacity=".85" stroke-width="1"/>${ticks}</g>${swell}${wind}</svg>`;
+}
+// the disc's markup: the ring and markers, and the two figures (as the app prints them) in the middle
+export function discHtml({ swellFrom, windFrom, blocked = false, swell = '', wind = '' }) {
+  return `<div class="satd">${discSvg(swellFrom, windFrom, blocked)}<span class="satf"><b class="${blocked ? 'g' : ''}">${swell}</b><b class="w">${wind}</b></span></div>`;
 }

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { satIds, satFor, satDate, satCaption, satCredit, travelDeg, travelVec, framePos, coverView, pxKind, waterMask, placeArrows, discSvg, windSpot, WIND_OFF } from '../app/js/sat.js';
+import { satIds, satFor, satDate, satCaption, satCredit, travelDeg, travelVec, framePos, coverView, pxKind, waterMask, placeArrows, discSvg, discHtml, ringVec, SWELL_M, WIND_M, markerHalfWidth, RING } from '../app/js/sat.js';
 import { buildDb } from '../app/js/spotdb.js';
 
 const db = JSON.parse(fs.readFileSync(new URL('../app/data/spot-db.json', import.meta.url))).spots;
@@ -46,12 +46,16 @@ test('caption and credit: the app\'s date format, the scene year, no long dashes
   assert.ok(!/[–—]/.test(satCaption(s) + satCredit(s)));
 });
 
-// wind and swell on the picture: north up, true bearings, the arrow points the way it travels
-test('arrows: from + 180, on a north-up picture', () => {
-  assert.deepEqual(travelVec(180), [0, -1], 'swell from the south points straight up');
-  assert.deepEqual(travelVec(90), [-1, 0], 'wind from the east points left');
-  assert.deepEqual(travelVec(0), [0, 1]); assert.deepEqual(travelVec(270), [1, 0]);
-  assert.equal(travelDeg(210), 30, 'from 210 (Bingin swell): up and a little right'); assert.equal(travelDeg(-90), 90); assert.equal(travelDeg(540), 0);
+// wind and swell on the picture: north up, true bearings; a marker sits on the ring at the bearing it comes FROM, pointing inward
+test('markers: at the source bearing on a north-up ring, pointing in', () => {
+  assert.deepEqual(ringVec(180), [0, 1], 'swell from the south sits at the bottom');
+  assert.deepEqual(ringVec(90), [1, 0], 'wind from the east sits on the right');
+  assert.deepEqual(ringVec(0), [0, -1]); assert.deepEqual(ringVec(270), [-1, 0]);
+  assert.equal(travelDeg(210), 30); assert.equal(travelDeg(-90), 90);   // (the travel helpers stay for other uses)
+  assert.deepEqual(travelVec(180), [0, -1]);
+  const svg = discSvg(180, 90);
+  assert.ok(svg.includes('rotate(180.0)') && svg.includes('rotate(90.0)'), 'the markers are drawn at the from bearing');
+  assert.ok(SWELL_M.tip < SWELL_M.base && SWELL_M.base === RING && WIND_M.base === RING && SWELL_M.base - SWELL_M.tip > 2 * SWELL_M.hw && WIND_M.base - WIND_M.tip > 2 * WIND_M.hw && WIND_M.tip < WIND_M.base, 'tips point inward, on the ring side');
 });
 
 test('frame geometry: pin place, the cover crop keeps the aspect', () => {
@@ -101,22 +105,34 @@ test('arrow placement: in the water, off the break, apart, inside the picture', 
   assert.equal(placeArrows({ W, H, mask, pin, chips: [chips[0]], pinR }).length, 1, 'one arrow when the other is missing');
 });
 
-test('the disc: both arrows at true bearing, wind beside the swell, blocked swell grey, no text', () => {
-  const svg = discSvg(180, 90);
-  assert.ok(svg.includes('rotate(0.0)') && svg.includes('rotate(270.0)'), 'swell from 180 points up, wind from 90 points left');
-  assert.ok(!/<text/.test(svg), 'no figures in the disc');
-  assert.ok(!discSvg(180, 180).includes('translate(0,0)'), 'wind offset from the swell shaft even at the same bearing');
-  for (let sep = 0; sep < 360; sep += 5) {   // the wind arrow's body stays off the swell's shaft (swell from 180 travels up: the shaft is the y axis)
-    const w = windSpot(180, (180 + sep) % 360), r = w.rot * Math.PI / 180;
-    for (const t of [-15, -7, 0, 7, 13]) assert.ok(Math.abs(w.x + t * Math.sin(r)) >= 7, `sep ${sep} t ${t}`);
-    assert.ok(Math.abs(Math.hypot(w.x, w.y) - WIND_OFF) < .02);
-  }
-  assert.deepEqual(windSpot(null, 90), { x: 0, y: 0, rot: 270 }, 'wind alone is centred');
-  assert.ok(discSvg(180, 90, true).includes('var(--ink3)') && !discSvg(180, 90, false).includes('var(--ink3)'));
-  assert.ok(!discSvg(null, 90).includes('var(--deep)') && !discSvg(180, null).includes('translate'));
+test('the disc: no text in the svg, blocked swell grey, figures as given, missing parts left out', () => {
+  assert.ok(!/<text/.test(discSvg(180, 90)), 'the figures are HTML, not svg');
+  assert.ok(discSvg(180, 90, true).includes('#9aa5ba') && !discSvg(180, 90, false).includes('#9aa5ba'));
+  assert.ok(!discSvg(null, 90).includes('#6db6ff') && !discSvg(180, null).includes('#fff" stroke="rgba'));
+  const h = discHtml({ swellFrom: 200, windFrom: 90, swell: '1.4 m', wind: '5 kn' });
+  assert.ok(h.includes('1.4 m') && h.includes('5 kn') && h.includes('satd'));
 });
 
-test('placement keeps clear of the compass letters', () => {
+test('close bearings: wind on top, narrower and shorter than the swell marker, so neither is hidden (0, 10, 20 degrees)', () => {
+  // wind drawn after (on top); the swell's tip lies deeper in than the wind's (never covered); at every radius the wind is narrower than the swell
+  assert.ok(SWELL_M.tip < WIND_M.tip && SWELL_M.hw > WIND_M.hw);
+  for (let r = WIND_M.tip; r <= WIND_M.base; r += .25) assert.ok(markerHalfWidth(SWELL_M, r) > markerHalfWidth(WIND_M, r) + .3, 'blue shows beside the wind at r ' + r);
+  const svg = discSvg(200, 200);
+  assert.ok(svg.indexOf('#6db6ff') < svg.lastIndexOf('#fff"'), 'wind after swell');
+  for (const sep of [0, 10, 20]) {   // sample the swell triangle: the share not under the wind triangle (angle sep, drawn on top)
+    let free = 0, n = 0;
+    for (let r = SWELL_M.tip + .2; r < SWELL_M.base; r += .5) for (let d = -SWELL_M.hw; d <= SWELL_M.hw; d += .5) {
+      if (Math.abs(d) > markerHalfWidth(SWELL_M, r)) continue; n++;
+      // swell point (r, d) in a frame with the swell on the y axis; the wind's axis is turned by sep about the centre
+      const a = sep * Math.PI / 180;
+      const wr = r * Math.cos(a) - d * Math.sin(a), wd = r * Math.sin(a) + d * Math.cos(a);   // the point in the wind's frame: radius along its axis, offset across
+      if (!(Math.abs(wd) <= markerHalfWidth(WIND_M, wr))) free++;
+    }
+    assert.ok(free / n > .5, `sep ${sep}: the swell marker stays mostly visible (${(free / n).toFixed(2)})`);
+  }
+});
+
+test('placement keeps clear of a box it is told to avoid', () => {
   const W = 330, H = 150, avoid = [{ x: 155, y: 4, w: 20, h: 20 }, { x: 155, y: 126, w: 20, h: 20 }, { x: 4, y: 65, w: 20, h: 20 }, { x: 306, y: 65, w: 20, h: 20 }];
   const p = placeArrows({ W, H, chips: [{ w: 88, h: 88 }], avoid, pin: [.5, .5], pinR: 25 });
   assert.ok(p && p.length === 1);
