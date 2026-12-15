@@ -11,9 +11,9 @@ import { outsideWindow } from '../score.js';
 import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
-import { satFor, satCaption, satCredit } from '../sat.js';
+import { satFor, satCaption, satCredit, travelDeg, framePos, coverView, waterMask, placeArrows } from '../sat.js';
 import { dbList } from '../spotdb.js';
-import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW } from './draw.js';
+import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
@@ -53,7 +53,7 @@ function render() {
   ${band(`${nav(true)}${statusBanner(ctx.state)}<h1>${esc(sp.name)}</h1><div class="sub">${sub}</div>${sp.db ? `<div class="sub tags">${approxTags(sp)}</div>` : ''}${heroHtml(v, sess, rated)}`)}
   <main class="page">
     <section class="card hero2" id="now"></section>
-    ${satCard(sp)}
+    ${satCard(v, isToday)}
     ${daysCard()}
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
     ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
@@ -114,7 +114,7 @@ function nowCard(v, isToday, s) {
   const conf = !trend && h.conf ? ` · ${({ medium: 'med.', high: 'high', low: 'low' })[h.conf.label] ?? h.conf.label} conf.` : '';
   // a dark hour: just "dark", no lone dash over it (manager review)
   const right = !rated ? '<b class="nil">-</b><span>no rating</span>' : dark ? '<span class="dk">dark</span>' : `<b>${p.num}</b><span>${wordHtml(p)}</span>`;
-  const blocked = rated && outsideWindow(h.dominantSwD, v.spot.swell) > 0;
+  const blocked = rated && outsideWindow(h.dominantSwD, v.spot.swell) > 0, pic = !!satFor(ui.id, dbList());
   const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, isToday ? nowH() : ui.nowHr);
   return `<div class="hl">${label}${trend ? ' · trend' : ''}</div>
     <div class="hm"><div class="hh"><div class="hv">${rated ? `<b>${rangeFor(h.hb, ui.day)}</b><u>m</u><button class="est press" data-est aria-label="Height is an estimate">est.</button>` : `<b>${h.swH?.toFixed(1) ?? '-'}</b><u>m swell</u>`}</div>
@@ -122,7 +122,7 @@ function nowCard(v, isToday, s) {
       <div class="hs">${right}</div></div>
     <div class="facts">
       <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
-      <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
+      <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}${(!blocked || pic) && sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
     </div>
     <div class="tline"><span>Tide</span><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
 }
@@ -144,24 +144,79 @@ function wxStrip(h) {
 
 // ---------- S: the coast from above (a Sentinel-2 picture), only for spots that have one ----------
 // No marker on the picture: most pins are approximate, a dot would claim more than we know. A picture that fails to load takes
-// its card with it.
+// its card with it. Wind and swell at the "now" card's hour are drawn on it as two labelled arrows (true bearing, the way each
+// travels); once they are placed the now card drops its two dials. Until then (loading, a failed picture, no room) the dials stay,
+// so a direction is always on screen; the facts row keeps its height, so nothing below moves.
 const satAlt = sp => `Satellite picture of the coast at ${esc(sp.name)}`;
-function satCard(sp) {
-  const s = satFor(ui.id, dbList()); if (!s) return '';
+const arrowWhen = (v, isToday) => (isToday ? `now, ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)}, ${hh(ui.nowHr)}:00`);
+const arrowCap = (v, isToday) => `<p class="satc satx">Arrows: the way wind and swell go ${arrowWhen(v, isToday)}</p>`;
+function satCard(v, isToday) {
+  const sp = v.spot, s = satFor(ui.id, dbList()); if (!s) return '';
   return `<section class="card sat" id="sat"><button class="satb press" type="button" data-sat aria-label="${satAlt(sp)}, open larger">
-    <img src="${s.src}" width="780" height="520" loading="lazy" decoding="async" alt="${satAlt(sp)}"></button>
-    <p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p></section>`;
+    <img src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><div class="sato" aria-hidden="true"></div></button>
+    ${arrowCap(v, isToday)}<p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p></section>`;
 }
-function satSheet(sp) {
-  const s = satFor(ui.id, dbList()); if (!s) return;
-  sheet('From above', `<img class="satfull" src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p>`);
+// the arrow drawn pointing up and turned the way it travels; the swell's heavier and deep blue (grey when the spot's window blocks it)
+function chipSvg(from, swell, grey) {
+  const c = grey ? C.ink4 : swell ? C.deep : C.ink, w = swell ? 3.4 : 2.1, hw = swell ? 6.2 : 4.8, hl = swell ? 8.5 : 6.8;
+  return `<svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true"><g transform="rotate(${travelDeg(from).toFixed(1)})">
+    <line x1="0" y1="10.5" x2="0" y2="${(-11 + hl - 1).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>
+    <path d="M0,-11.5 L${hw},${(-11.5 + hl).toFixed(1)} L${-hw},${(-11.5 + hl).toFixed(1)}Z" fill="${c}" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/></g></svg>`;
 }
-function bindSat(sp) {
+// the water mask of a loaded picture, read once from a small canvas (same-origin); null if the browser will not give the pixels
+const MASKS = new Map();
+function maskOf(img) {
+  if (MASKS.has(img.src)) return MASKS.get(img.src);
+  let m = null;
+  try { const w = 78, h = 52, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h); m = waterMask(g.getImageData(0, 0, w, h).data, w, h); } catch { m = null; }
+  MASKS.set(img.src, m); return m;
+}
+const PIN_M = 300;   // the break: no arrow within 300 m of the pin
+// put the two labelled arrows in `box` (over `img`): the card shows the middle of the frame (object-fit: cover), the sheet all of it
+function arrowsOn(box, img, v, h, full) {
+  const s = satFor(ui.id, dbList()), sp = v.spot;
+  if (!s || !box || !h || !img.complete || !img.naturalWidth) return false;
+  const W = img.clientWidth, H = img.clientHeight; if (!W || !H) return false;
+  const blocked = sp.ratable && h.swD != null && outsideWindow(h.dominantSwD ?? h.swD, sp.swell) > 0;
+  const chips = [];
+  if (h.swD != null && h.swH != null) chips.push(`<div class="sata sw">${chipSvg(h.swD, true, blocked)}<div><span>Swell</span><b>${h.swH.toFixed(1)} m${h.swT == null ? '' : ` ${Math.round(h.swT)} s`}</b></div></div>`);
+  if (h.windD != null && h.wind != null) chips.push(`<div class="sata wi">${chipSvg(h.windD, false, false)}<div><span>Wind</span><b>${kn(h.wind)} kn</b></div></div>`);
+  if (!chips.length) return false;
+  box.classList.remove('on'); box.innerHTML = chips.join('');
+  const els = [...box.children], view = full ? { x0: 0, x1: 1, y0: 0, y1: 1 } : coverView(W, H), pinR = PIN_M * W / ((view.x1 - view.x0) * 3000);
+  const pin = framePos(s.c, sp.lat, sp.lon);
+  const pos = placeArrows({ W, H, view, mask: maskOf(img), pin, facing: sp.ratable ? sp.facing ?? null : null, chips: els.map(e => ({ w: e.offsetWidth, h: e.offsetHeight })), pinR });
+  if (!pos) { box.innerHTML = ''; return false; }
+  els.forEach((e, i) => { e.style.left = pos[i].x + 'px'; e.style.top = pos[i].y + 'px'; });
+  if (pin) box.dataset.pin = [(pin[0] - view.x0) / (view.x1 - view.x0) * W, (pin[1] - view.y0) / (view.y1 - view.y0) * H, pinR].map(x => x.toFixed(1)).join();   // for the checks
+  box.classList.add('on'); return true;
+}
+const arrowLabel = h => [h.windD != null ? `wind from ${compass(h.windD)}` : '', h.swD != null ? `swell from ${compass(h.swD)}` : ''].filter(Boolean).join(' and ');
+// the card: arrows on, dials off (the facts row keeps the height it had with them)
+function satArrows(v) {
+  const card = document.getElementById('sat'), facts = document.querySelector('#now .facts'); if (!card || !facts) return;
+  const img = card.querySelector('img'), h = v.hours.find(x => x.hr === ui.nowHr);
+  if (!arrowsOn(card.querySelector('.sato'), img, v, h, false)) return;
+  const was = facts.getBoundingClientRect().height;   // fractional: not even a pixel moves
+  facts.querySelectorAll('.dial').forEach(d => d.remove()); facts.classList.add('nod'); facts.style.minHeight = was + 'px';
+  card.querySelector('.satx')?.classList.add('on');
+  card.querySelector('[data-sat]').setAttribute('aria-label', `${satAlt(v.spot)}, arrows show ${arrowLabel(h)}, open larger`);
+}
+function satSheet(v, isToday) {
+  const sp = v.spot, s = satFor(ui.id, dbList()); if (!s) return;
+  sheet('From above', `<div class="satw"><img class="satfull" src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><div class="sato" aria-hidden="true"></div></div>
+    ${arrowCap(v, isToday)}<p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p>`);
+  const root = document.getElementById('sheet-root'), img = root.querySelector('.satfull'), h = v.hours.find(x => x.hr === ui.nowHr);
+  const put = () => { if (arrowsOn(root.querySelector('.sato'), img, v, h, true)) root.querySelector('.satx')?.classList.add('on'); };
+  if (img.complete) put(); else img.addEventListener('load', put, { once: true });
+}
+function bindSat(v, isToday) {
   const card = document.getElementById('sat'); if (!card) return;
   const img = card.querySelector('img'), gone = () => card.remove();
   img.addEventListener('error', gone);
   if (img.complete && img.naturalWidth === 0 && img.currentSrc) gone();   // failed before this ran
-  card.querySelector('[data-sat]').onclick = () => satSheet(sp);
+  else if (!img.complete) img.addEventListener('load', () => { if (card.isConnected) satArrows(v); }, { once: true });   // a card already replaced (another day) is left alone
+  card.querySelector('[data-sat]').onclick = () => satSheet(v, isToday);
 }
 
 // ---------- 16 days: a day list ----------
@@ -198,6 +253,7 @@ function draw(v, isToday, s) {
   const el = document.getElementById('now');
   el.innerHTML = nowCard(v, isToday, s);
   el.querySelector('[data-est]')?.addEventListener('click', () => estSheet(v, isToday));
+  satArrows(v);   // a picture already loaded: its arrows replace the dials before this paints
   // N: the band follows the spot's local time today, the best window's first hour on another day
   applySky(skyAt(isToday ? nowH() : ui.nowHr, v.sun));
   const gw = document.getElementById('gw'); if (!gw) return;
@@ -334,7 +390,7 @@ function bind(v, isToday, s) {
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
   app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.sx = {}; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
-  bindSat(v.spot);
+  bindSat(v, isToday);
   app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
   app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));

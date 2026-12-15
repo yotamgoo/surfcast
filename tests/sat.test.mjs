@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { satIds, satFor, satDate, satCaption, satCredit } from '../app/js/sat.js';
+import { satIds, satFor, satDate, satCaption, satCredit, travelDeg, travelVec, framePos, coverView, pxKind, waterMask, placeArrows } from '../app/js/sat.js';
 import { buildDb } from '../app/js/spotdb.js';
 
 const db = JSON.parse(fs.readFileSync(new URL('../app/data/spot-db.json', import.meta.url))).spots;
@@ -44,4 +44,59 @@ test('caption and credit: the app\'s date format, the scene year, no long dashes
   assert.equal(satCaption(s), 'From above · 8 Jul 2024 · about 3 km wide · north up');
   assert.equal(satCredit(s), 'Contains modified Copernicus Sentinel data 2024');
   assert.ok(!/[–—]/.test(satCaption(s) + satCredit(s)));
+});
+
+// wind and swell on the picture: north up, true bearings, the arrow points the way it travels
+test('arrows: from + 180, on a north-up picture', () => {
+  assert.deepEqual(travelVec(180), [0, -1], 'swell from the south points straight up');
+  assert.deepEqual(travelVec(90), [-1, 0], 'wind from the east points left');
+  assert.deepEqual(travelVec(0), [0, 1]); assert.deepEqual(travelVec(270), [1, 0]);
+  assert.equal(travelDeg(210), 30, 'from 210 (Bingin swell): up and a little right'); assert.equal(travelDeg(-90), 90); assert.equal(travelDeg(540), 0);
+});
+
+test('frame geometry: pin place, the cover crop keeps the aspect', () => {
+  const c = [-8.8, 115.1];
+  assert.deepEqual(framePos(c, -8.8, 115.1), [.5, .5]);
+  const e = framePos(c, -8.8, 115.1 + 1.5 / (111.32 * Math.cos(-8.8 * Math.PI / 180)));
+  assert.ok(Math.abs(e[0] - 1) < 1e-9 && Math.abs(e[1] - .5) < 1e-9, '1.5 km east is the right edge');
+  assert.ok(Math.abs(framePos(c, -8.8 + 1 / 110.57, 115.1)[1]) < 1e-9, '1 km north is the top edge');
+  assert.equal(framePos(null, 1, 2), null);
+  const v = coverView(358, 150);
+  assert.deepEqual([v.x0, v.x1], [0, 1]); assert.ok(Math.abs((v.y1 - v.y0) - 1.5 / (358 / 150)) < 1e-9, 'the card shows the middle band, same scale both ways');
+  assert.deepEqual(coverView(300, 200), { x0: 0, x1: 1, y0: 0, y1: 1 }, 'the sheet (3:2) shows all of it');
+  // every shipped picture carries its frame centre, and the pin of its record lies inside the frame
+  const byId = Object.fromEntries(db.map(r => [r.id, r]));
+  for (const [id, m] of Object.entries(man)) {
+    assert.ok(Array.isArray(m.c) && m.c.length === 2 && m.c.every(Number.isFinite), id + ' centre');
+    const p = framePos(m.c, byId[id].lat, byId[id].lon); assert.ok(p.every(x => x >= 0 && x <= 1), id + ' pin in frame ' + p);
+  }
+});
+
+test('water and land from the picture\'s pixels', () => {
+  assert.equal(pxKind(46, 84, 122), 0, 'deep water'); assert.equal(pxKind(58, 151, 126), 0, 'turquoise shallows');
+  assert.equal(pxKind(128, 150, 135), 0, 'pale grey-green water (Yeh Sumbul)'); assert.equal(pxKind(71, 165, 187), 0);
+  assert.equal(pxKind(110, 137, 90), 1, 'fields'); assert.equal(pxKind(167, 156, 122), 1, 'roofs and soil'); assert.equal(pxKind(90, 150, 70), 1, 'forest');
+  assert.equal(pxKind(230, 235, 240), 2, 'foam or cloud');
+  const m = waterMask(new Uint8ClampedArray([46, 84, 122, 255, 110, 137, 90, 255]), 2, 1); assert.deepEqual([...m.m], [0, 1]);
+});
+
+test('arrow placement: in the water, off the break, apart, inside the picture', () => {
+  const w = 40, h = 20, mm = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = w / 2; x < w; x++) mm[y * w + x] = 1;   // sea left, land right
+  const mask = { w, h, m: mm }, chips = [{ w: 110, h: 38 }, { w: 74, h: 38 }], W = 330, H = 150, pinR = 30, pin = [.5, .5];
+  const ok = (pos, side) => {
+    assert.ok(pos && pos.length === 2);
+    pos.forEach((p, i) => {
+      const c = chips[i]; assert.ok(p.x >= 8 && p.y >= 8 && p.x + c.w <= W - 8 && p.y + c.h <= H - 8, 'off the edge');
+      if (side === 'left') assert.ok(p.x + c.w <= W / 2 + 4, 'over the water ' + JSON.stringify(p)); else assert.ok(p.x >= W / 2 - 4, 'seaward ' + JSON.stringify(p));
+      const cx = Math.max(p.x, Math.min(W / 2, p.x + c.w)), cy = Math.max(p.y, Math.min(H / 2, p.y + c.h)); assert.ok(Math.hypot(cx - W / 2, cy - H / 2) >= pinR, 'off the break');
+    });
+    const [a, b] = pos.map((p, i) => ({ ...p, ...chips[i] }));
+    assert.ok(a.x + a.w + 8 <= b.x || b.x + b.w + 8 <= a.x || a.y + a.h + 8 <= b.y || b.y + b.h + 8 <= a.y, 'apart');
+  };
+  ok(placeArrows({ W, H, mask, pin, facing: 270, chips, pinR }), 'left');
+  ok(placeArrows({ W, H, mask, pin, facing: 90, chips, pinR }), 'left');   // the picture outranks a wrong facing
+  ok(placeArrows({ W, H, pin, facing: 90, chips, pinR }), 'right');   // no pixels: the facing decides
+  assert.equal(placeArrows({ W: 120, H: 60, mask, pin, chips, pinR }), null, 'no room: the dials stay');
+  assert.equal(placeArrows({ W, H, chips: [] }), null);
+  assert.equal(placeArrows({ W, H, mask, pin, chips: [chips[0]], pinR }).length, 1, 'one arrow when the other is missing');
 });

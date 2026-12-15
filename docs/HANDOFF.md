@@ -45,18 +45,27 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   facing null (reef passes). Each new snapshot is one command from the repo root, then a CACHE bump and the counts here and in
   README: `cp ../Waves/registry/export/surfcast_public.json app/data/spot-db.json` (the public export only; never the "all" one).
   The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
-  Satellite card (S, v28-v33): a small card (the picture about 150 px tall at 390), a Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) in a glass
+  Satellite card (S, v28-v34): a small card (the picture about 150 px tall at 390), a Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) in a glass
   card after the "now" card, for spots that have one; tap opens the whole 3:2 frame in a sheet. No marker on the picture (most
   pins are approximate). The card carries its caption and the licence credit "Contains modified Copernicus Sentinel data <scene
-  year>". js/sat.js looks pictures up in app/data/sat.json ({ <database id>: { date, v } }, v the first 8 hex of the file's SHA-1); a database spot uses its own id, a
+  year>". js/sat.js looks pictures up in app/data/sat.json ({ <database id>: { date, c, v } }, c the frame's centre [lat, lon], v the first 8 hex of the file's SHA-1); a database spot uses its own id, a
   built-in spot the database records folded into it within 3 km (spotdb.js buildDb dbIds; alt names fold far records too, such
   as "The Peak" in Haifa into Uluwatu). No entry: no card. The pictures (app/img/sat/<id>.jpg, 780 x 520, 35-65 kB) are not
   precached: the service worker keeps each after its first view in its own cache (surfcast-sat-v1, at most 150, kept across
   releases, one per spot: the address carries the scene date and the file hash, img/sat/<id>.jpg?d=<date>&v=<hash>, so a newer scene, or
   the same scene re-centred or re-toned, replaces the old one);
-  a picture that fails to load removes its card. The producer drops scenes that fail its cloud rules and pins that sit inland
+  a picture that fails to load removes its card.
+  Wind and swell on the picture (v34): at the "now" card's hour, two small glass chips, each an arrow and its figure ("Swell 1.4 m
+  10 s", "Wind 6 kn"; the swell arrow heavier and deep blue, grey when the spot's window blocks it). True bearings on the north-up
+  picture, pointing the way each travels (from + 180; js/sat.js travelDeg). The chips go where the picture is water (a 78 x 52
+  sample of the loaded picture on a canvas, js/sat.js pxKind: less blue than red, or plainly green, is land), on the facing side
+  of the pin when the facing is rated, never within 300 m of the pin, 8 px clear of the edge and of each other (placeArrows). Once
+  they are placed the now card drops its two dials and keeps the figures and words; the facts row keeps its height, so nothing
+  moves. Until then (loading, a failed picture, no room) the dials stay, and spots without a picture never change. A line under
+  the picture names the hour. The sheet carries the arrows too (whole frame); the chips never take the tap.
+  The producer drops scenes that fail its cloud rules and pins that sit inland
   (bad_pins.json); a new snapshot follows those rejections. Each new snapshot is one command from the repo root, then a CACHE
-  bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const db={};for(const p of JSON.parse(fs.readFileSync('app/data/spot-db.json','utf8')).spots)db[p.id]=p;const out=(r,p)=>!p||Math.abs((p.lon-r.center_lon)*111.32*Math.cos(r.center_lat*Math.PI/180))>1.5||Math.abs((p.lat-r.center_lat)*110.57)>1;const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(out(r,db[r.id])){console.log('skipped, pin outside its frame or not in the database:',r.id);continue;}if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date,v:require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8)};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`
+  bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const db={};for(const p of JSON.parse(fs.readFileSync('app/data/spot-db.json','utf8')).spots)db[p.id]=p;const out=(r,p)=>!p||Math.abs((p.lon-r.center_lon)*111.32*Math.cos(r.center_lat*Math.PI/180))>1.5||Math.abs((p.lat-r.center_lat)*110.57)>1;const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(out(r,db[r.id])){console.log('skipped, pin outside its frame or not in the database:',r.id);continue;}if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date,c:[+(+r.center_lat).toFixed(6),+(+r.center_lon).toFixed(6)],v:require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8)};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`
   (only pictures index.json lists; contact sheets in that folder are skipped; so is a picture whose spot is not in
   app/data/spot-db.json or whose pin, in the current database, lies outside its 3 x 2 km frame: copy the database first).
   Worldwide rules: a searched spot uses its own time zone (store.js spotNowIso, days and "Today" from its forecast); spots
