@@ -79,12 +79,16 @@ export function placeArrows({ W, H, view = { x0: 0, x1: 1, y0: 0, y1: 1 }, mask 
       const sea = fv ? (cx * fv[0] + cy * fv[1]) / d : 0;
       out.push({ x, y, w, h, s: 2 * water(x, y, w, h) + .6 * sea - .5 * d / diag });
     }
-    return out.sort((a, b) => b.s - a.s).slice(0, 300);
+    return out.sort((a, b) => b.s - a.s);
   });
   if (cands.some(c => !c.length)) return null;
   if (chips.length === 1) return [{ x: cands[0][0].x, y: cands[0][0].y }];
   const apart = (a, b) => a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x || a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y;
+  // the best pair: each of the first chip's best places with the second chip's best place clear of it (the lists are sorted, so the
+  // first one clear is that chip's best), and the same the other way round
   let best = null;
-  for (const a of cands[0]) for (const b of cands[1]) if (apart(a, b) && (!best || a.s + b.s > best.s)) best = { s: a.s + b.s, p: [{ x: a.x, y: a.y }, { x: b.x, y: b.y }] };
+  const pair = (A, B, swap) => { for (const a of A.slice(0, 300)) { if (best && a.s + B[0].s <= best.s) break; const b = B.find(x => apart(a, x));
+    if (b && (!best || a.s + b.s > best.s)) best = { s: a.s + b.s, p: swap ? [{ x: b.x, y: b.y }, { x: a.x, y: a.y }] : [{ x: a.x, y: a.y }, { x: b.x, y: b.y }] }; } };
+  pair(cands[0], cands[1], false); pair(cands[1], cands[0], true);
   return best ? best.p : null;
 }

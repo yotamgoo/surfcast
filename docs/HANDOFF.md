@@ -56,10 +56,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   the same scene re-centred or re-toned, replaces the old one);
   a picture that fails to load removes its card.
   Wind and swell on the picture (v34): at the "now" card's hour, two small glass chips, each an arrow and its figure ("Swell 1.4 m
-  10 s", "Wind 6 kn"; the swell arrow heavier and deep blue, grey when the spot's window blocks it). True bearings on the north-up
+  10 s", "Wind 6 kn"; the swell arrow heavier and deep blue, grey (ink3) when the spot's window blocks it). True bearings on the north-up
   picture, pointing the way each travels (from + 180; js/sat.js travelDeg). The chips go where the picture is water (a 78 x 52
   sample of the loaded picture on a canvas, js/sat.js pxKind: less blue than red, or plainly green, is land), on the facing side
-  of the pin when the facing is rated, never within 300 m of the pin, 8 px clear of the edge and of each other (placeArrows). Once
+  of the pin when the facing is rated, never within 250 m of the pin, 8 px clear of the edge and of each other (placeArrows). Once
   they are placed the now card drops its two dials and keeps the figures and words; the facts row keeps its height, so nothing
   moves. Until then (loading, a failed picture, no room) the dials stay, and spots without a picture never change. A line under
   the picture names the hour. The sheet carries the arrows too (whole frame); the chips never take the tap.

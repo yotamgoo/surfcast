@@ -156,9 +156,10 @@ function satCard(v, isToday) {
     <img src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><div class="sato" aria-hidden="true"></div></button>
     ${arrowCap(v, isToday)}<p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p></section>`;
 }
-// the arrow drawn pointing up and turned the way it travels; the swell's heavier and deep blue (grey when the spot's window blocks it)
+// the arrow drawn pointing up and turned the way it travels; the swell's heavier and deep blue (grey, ink3, when the spot's window
+// blocks it: ink4 would fall under 3:1 on the chip)
 function chipSvg(from, swell, grey) {
-  const c = grey ? C.ink4 : swell ? C.deep : C.ink, w = swell ? 3.4 : 2.1, hw = swell ? 6.2 : 4.8, hl = swell ? 8.5 : 6.8;
+  const c = grey ? C.ink3 : swell ? C.deep : C.ink, w = swell ? 3.4 : 2.1, hw = swell ? 6.2 : 4.8, hl = swell ? 8.5 : 6.8;
   return `<svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true"><g transform="rotate(${travelDeg(from).toFixed(1)})">
     <line x1="0" y1="10.5" x2="0" y2="${(-11 + hl - 1).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>
     <path d="M0,-11.5 L${hw},${(-11.5 + hl).toFixed(1)} L${-hw},${(-11.5 + hl).toFixed(1)}Z" fill="${c}" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/></g></svg>`;
@@ -171,7 +172,7 @@ function maskOf(img) {
   try { const w = 78, h = 52, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h); m = waterMask(g.getImageData(0, 0, w, h).data, w, h); } catch { m = null; }
   MASKS.set(img.src, m); return m;
 }
-const PIN_M = 300;   // the break: no arrow within 300 m of the pin
+const PIN_M = 250;   // the break: no arrow within 250 m of the pin (300 m left no room at 360 when the pin is central)
 // put the two labelled arrows in `box` (over `img`): the card shows the middle of the frame (object-fit: cover), the sheet all of it
 function arrowsOn(box, img, v, h, full) {
   const s = satFor(ui.id, dbList()), sp = v.spot;
