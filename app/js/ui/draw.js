@@ -212,6 +212,16 @@ const tickTxt = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v))
 export const AXW = 34;   // the scale's gutter: "+1.5" at 12.5 px
 export const AXH = 26;   // a scrolling chart's own hour axis
 export const TRK_H = { score: 112, waves: 84, wind: 104, tide: 112 };
+// Zoom (v41): Detail (the default) scrolls; "Whole day" fits 00:00-24:00 in the plot (vw px) with a small pad at both ends and
+// moves the marker instead. Pure, so the tests can check the geometry the spot screen uses.
+export const zoomOf = prefs => (prefs && prefs.zoom === 'day' ? 'day' : 'detail');
+export const ZOOM_PAD = 10;
+export const dayZoom = vw => ({ pxh: (vw - 2 * ZOOM_PAD) / 24, pad: ZOOM_PAD });
+export const hourAtX = (x, { pxh, pad }, h0 = 0, h1 = 24) => Math.min(h1, Math.max(h0, Math.round(h0 + (x - pad) / pxh)));
+// the pills beside a moving marker at m in a card W wide: the time pill centred on it, the value pill right of it, or left
+// of it when it would not fit; both kept inside the card
+export const timePillX = (m, w, W) => Math.min(W - w / 2, Math.max(w / 2, m));
+export const valuePillX = (m, w, W) => (m + 8 + w <= W ? m + 8 : Math.max(0, m - 8 - w));
 export function boardTracks(o) {
   const { h0, h1, off = null, win = null, weak = false, trend = false, rated = true, marks = [], scroll = null } = o;
   const sc0 = o.scale || trackScale([{ hours: o.hours, rated }], trend ? 0 : 99);
@@ -242,8 +252,9 @@ export function boardTracks(o) {
   };
   const tv = (x, y, t, used) => {   // a value at a tick, centred on it, kept inside the plot and clear of earlier labels
     const tw = textW(t, 12.5, 650), cx = clampX(x, tw / 2, x0, w);
-    if (used.some(([a, b, c, d]) => cx - tw / 2 < b + 3 && cx + tw / 2 > a - 3 && y - 11 < d && y + 1 > c)) return '';
-    used.push([cx - tw / 2, cx + tw / 2, y - 11, y + 1]);
+    // the box is the glyphs' real extent (12.5 px: about 10 above the baseline, 3 below) plus a little air
+    if (used.some(([a, b, c, d]) => cx - tw / 2 < b + 3 && cx + tw / 2 > a - 3 && y - 13 < d && y + 3 > c)) return '';
+    used.push([cx - tw / 2, cx + tw / 2, y - 13, y + 3]);
     return `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="tv halo">${t}</text>`;
   };
   const ys = {};

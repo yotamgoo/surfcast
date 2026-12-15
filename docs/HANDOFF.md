@@ -162,6 +162,13 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   - Hero: best window as a large time range, spot, height range, period, wind dial and kn, score with "/10" and its word.
     Weak or Skip days say "Best hours" in grey with no window fill. Score words: Skip, Weak, Surfable, Fun, Firing; "Fun*" when
     the score is capped because the height is off the spot's ideal.
+  - Zoom (owner, v41: "an option to zoom out so the whole day is seen"): a "Detail | Whole day" switch beside Graph / Table
+    (graph view only), for all four cards at once, kept in prefs.zoom (draw.js zoomOf: only 'day' is Whole day), applied in
+    place, each card keeping its hour. Detail is the scrolling card above. Whole day fits 00:00-24:00 in the plot (10 px pad
+    each end, hour labels every 3 h, no run-on, no edge fades) and the marker moves instead: a tap puts it on the nearest
+    hour, a sideways drag moves it (touch-action pan-y, so a vertical swipe still scrolls the page and cancels the drag), the
+    arrow keys step it; the time pill stays centred on it and the value pill sits beside it, both kept inside the card
+    (draw.js dayZoom, hourAtX, timePillX, valuePillX). No pinch (it would fight the page zoom), no double tap.
   - Day tracks (draw.js boardTracks): four small glass cards, score, waves (break-height ranges), wind arrows drawn against
     the coast (down = offshore), tide relative to mean sea level; each a name and its number, values at the ticks (one label
     when all are the same), the best window carried through, the hour axis under the last card. Board: first light to last

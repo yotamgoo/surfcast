@@ -144,3 +144,29 @@ test('full day: the spot scale counts night hours; the board scale (daylight onl
   const hours = [{ hr: 2, light: false, hb: 2.4, wind: 30, sea: 1 }, { hr: 10, light: true, hb: .6, wind: 6, sea: .5 }];
   assert.equal(trackScale([{ hours, rated: true }]).kmax, 30); assert.equal(trackScale([{ hours, rated: true }], 99, { light: true }).kmax, 10);
 });
+
+// v41 (owner: "an option to zoom out so the whole day is seen"): Detail scrolls (the default), Whole day fits 24 h and moves the marker.
+import { zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from '../app/js/ui/draw.js';
+test('zoom: Detail is the default and only an explicit "day" turns Whole day on', () => {
+  assert.equal(zoomOf({}), 'detail'); assert.equal(zoomOf(null), 'detail'); assert.equal(zoomOf({ zoom: 'detail' }), 'detail'); assert.equal(zoomOf({ zoom: 'x' }), 'detail');
+  assert.equal(zoomOf({ zoom: 'day' }), 'day');
+});
+test('zoom: Whole day fits 00:00-24:00 in the plot, no sideways scroll; a tap or drag maps to the nearest hour, clamped', () => {
+  for (const vw of [262, 284, 324]) {   // the plot at 360, 390, 430
+    const g = dayZoom(vw), t = boardTracks({ hours: dayHours(0, 24), h0: 0, h1: 24, rated: true, off: 0, marks: [], scroll: { pxh: g.pxh, padL: g.pad, padR: g.pad } });
+    assert.ok(Math.abs(t.w - vw) < .5, `the chart is the plot's width at ${vw}`);
+    for (let h = 0; h <= 24; h++) assert.equal(hourAtX(t.X(h), g), h);
+    assert.equal(hourAtX(t.X(13) + g.pxh * .4, g), 13); assert.equal(hourAtX(t.X(13) + g.pxh * .6, g), 14);
+    assert.equal(hourAtX(-40, g), 0); assert.equal(hourAtX(vw + 40, g), 24);
+    const labs = [...t.wind.matchAll(/class="ax hx" data-h="(\d+)"/g)].map(m => +m[1]);
+    assert.deepEqual(labs, [0, 3, 6, 9, 12, 15, 18, 21, 24], 'hour labels every 3 h');
+  }
+});
+test('zoom: the pills beside a moving marker stay inside the card', () => {
+  const W = 318;
+  for (let m = 34; m <= W; m += 3) for (const w of [44, 86, 132]) {
+    const tc = timePillX(m, 52, W); assert.ok(tc - 26 >= 0 && tc + 26 <= W);
+    const vx = valuePillX(m, w, W); assert.ok(vx >= 0 && vx + w <= W, `value pill at ${m}`);
+    assert.ok(vx + w <= m - 8 + 1e-9 || vx >= m + 8 - 1e-9, 'it never covers the marker');
+  }
+});

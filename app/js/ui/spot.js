@@ -13,7 +13,7 @@ import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, travelDeg, framePos, coverView, waterMask, placeArrows } from '../sat.js';
 import { dbList } from '../spotdb.js';
-import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C } from './draw.js';
+import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
@@ -55,7 +55,7 @@ function render() {
     <section class="card hero2" id="now"></section>
     ${satCard(v, isToday)}
     ${daysCard()}
-    <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
+    <div class="views"><div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>${ui.view === 'graph' ? zoomSeg() : ''}</div>
     ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')} · ${buildTag()}</div>
       <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button><button class="press" type="button" data-look aria-haspopup="dialog">Appearance</button></div></footer>
@@ -269,6 +269,11 @@ function fullDay(v) {
   return { hours, tide, marks, prev: !!pv, next: !!nv };
 }
 let GR = null;   // the drawn graph: geometry and per-card values, read on scroll
+// zoom (owner, v41: "an option to zoom out so the whole day is seen"): Detail scrolls each card under a fixed marker (the
+// default); Day fits the 24 hours in the card and the marker moves instead (tap or drag along the plot, per card). Kept in
+// prefs.zoom; switching redraws the cards in place and keeps each card's hour.
+const zoomDay = () => zoomOf(S.prefs) === 'day';
+const zoomSeg = () => `<div class="seg zoom" role="group" aria-label="Zoom">${[['detail', 'Detail'], ['day', 'Whole day']].map(([z, n]) => `<button class="press" data-zoom="${z}" aria-pressed="${(z === 'day') === zoomDay()}">${n}</button>`).join('')}</div>`;
 function draw(v, isToday, s) {
   const el = document.getElementById('now');
   el.innerHTML = nowCard(v, isToday, s);
@@ -279,15 +284,15 @@ function draw(v, isToday, s) {
   const gw = document.getElementById('gw'); if (!gw) return;
   const weak = weakSess(v, s), rated = v.spot.ratable, { h0, h1 } = span(), F = fullDay(v);
   // about 1.8 screens for the daylight hours (owner: "bigger, with scrolling"), never under 36 px an hour
-  const vwS = cardW() - AXW, mx = Math.round(vwS * MARK), day = Math.max(6, (v.sun?.dusk ?? 19) - (v.sun?.dawn ?? 5));
-  const pxh = Math.max(36, Math.min(72, Math.round(vwS * 1.8 / day)));
+  const vwS = cardW() - AXW, mx = Math.round(vwS * MARK), day = Math.max(6, (v.sun?.dusk ?? 19) - (v.sun?.dawn ?? 5)), Z = zoomDay(), ZP = dayZoom(vwS).pad;
+  const pxh = Z ? dayZoom(vwS).pxh : Math.max(36, Math.min(72, Math.round(vwS * 1.8 / day)));
   // the marker runs from 00:00 to 24:00; beyond them the chart goes on into the neighbouring days' hours as far as the screen
   // shows, so the first and last positions are not empty; the first day's start and the last day's end are padding. The marker's
   // hour stays h0 + scrollLeft / pxh.
-  const d0 = F.prev ? h0 - Math.floor(mx / pxh) : h0, d1 = F.next ? h1 + Math.floor((vwS - mx) / pxh) : h1;
+  const d0 = F.prev && !Z ? h0 - Math.floor(mx / pxh) : h0, d1 = F.next && !Z ? h1 + Math.floor((vwS - mx) / pxh) : h1;
   const T = boardTracks({ hours: F.hours, h0: d0, h1: d1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
     win: s ? { from: s.from, to: s.to } : null, weak, tide: F.tide, marks: F.marks, trend: tier(ui.day) === 'trend',
-    scroll: { pxh, padL: mx - (h0 - d0) * pxh, padR: (vwS - mx) - (d1 - h1) * pxh } });
+    scroll: Z ? { pxh, padL: ZP, padR: ZP } : { pxh, padL: mx - (h0 - d0) * pxh, padR: (vwS - mx) - (d1 - h1) * pxh } });
   const val = (k, h) => {   // the value pill's text at an hour; past the forecast's ends (today's first tide hour, the last
     // day's evening) it says so rather than going blank
     if (!h) return k === 'score' ? 'night' : 'not forecast';
@@ -305,16 +310,16 @@ function draw(v, isToday, s) {
   gw.innerHTML = cards.map(([k, n, unit], i) => {
     const g = T[k], chart = g.startsWith('<svg');
     return `<div class="card trkc" data-k="${k}"><div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${chart
-      ? `<div class="tw" style="--mx:${AXW + mx}px"><div class="lane"><span class="vpill"></span></div><div class="trow">${T.gutters[k]}<div class="scr" tabindex="0" role="group" aria-label="${n} through the day: scroll sideways to read any hour">${g}</div></div><i class="mk"></i><span class="tpill"></span></div><p class="vh" aria-live="polite"></p>`
+      ? `<div class="tw${Z ? ' day' : ''}" style="--mx:${AXW + mx}px"><div class="lane"><span class="vpill"></span></div><div class="trow">${T.gutters[k]}<div class="scr" tabindex="0" role="group" aria-label="${n} through the day: ${Z ? 'tap or drag along the chart, or use the arrow keys, to read any hour' : 'scroll sideways to read any hour'}">${g}</div></div><i class="mk"></i><span class="tpill"></span></div><p class="vh" aria-live="polite"></p>`
       : g}${i === cards.length - 1 ? foot : ''}</div>`;
   }).join('');
-  GR = { h0, h1, pxh, mx, val, hours: F.hours, isToday, T };
+  GR = { h0, h1, pxh, mx, val, hours: F.hours, isToday, T, Z, ZP, vwS };
   // each card opens on its own last hour (kept across re-renders), else ?hr=, else now (today) or the best window's start
   const open = isToday ? Math.min(h1, Math.max(h0, nowH())) : (s?.from ?? bestW(v.days[ui.day])?.hr ?? 9);
   gw.querySelectorAll('.trkc[data-k]').forEach(c => {
     const scr = c.querySelector('.scr'); if (!scr) return;
     const k = c.dataset.k, hr = Math.min(h1, Math.max(h0, ui.sx[k] ?? ui.hr ?? open));
-    scr.scrollLeft = (hr - h0) * pxh;
+    if (Z) c._f = Math.round(hr); else scr.scrollLeft = (hr - h0) * pxh;
     // every chart label with its extent: hour labels hide under the time pill, any label hides in the edge fades
     c._vw = scr.clientWidth;
     c._lab = [...scr.querySelectorAll('.hx, .tv')].map(t => { const b = t.getBBox(); return [t, b.x, b.x + b.width, t.classList.contains('hx')]; });
@@ -323,13 +328,14 @@ function draw(v, isToday, s) {
 }
 // one card's pills from its scroll position: text only (and the hour labels under the time pill hidden), no layout work
 function upd(c, now = false) {
-  const scr = c.querySelector('.scr'), k = c.dataset.k, { h0, h1, pxh, mx, val, hours, isToday } = GR;
-  const f = Math.min(h1, Math.max(h0, h0 + scr.scrollLeft / pxh)), hr = Math.round(f), sl = scr.scrollLeft;
+  const scr = c.querySelector('.scr'), k = c.dataset.k, { h0, h1, pxh, val, hours, isToday, Z, T } = GR;
+  // Detail: the hour is under the fixed marker (scrollLeft); Day: the marker stands on the card's own hour (c._f)
+  const sl = Z ? 0 : scr.scrollLeft, f = Math.min(h1, Math.max(h0, Z ? c._f : h0 + sl / pxh)), hr = Math.round(f), mx = Z ? T.X(f) : GR.mx;
   ui.sx[k] = f;
   const t = isToday && hr === Math.round(nowH()) ? 'Now' : `${hh(hr)}:00`;
   // labels: none in the edge fades (nothing half shown beside the scale), no hour label under the time pill, no point label
   // on the marker line (every frame)
-  const half = textW(t, 12.5, 700) / 2 + 14, FADE = 18;
+  const half = textW(t, 12.5, 700) / 2 + 14, FADE = Z ? 0 : 18;   // Day zoom has no edge fades
   for (const L of c._lab) { const [el, a, b, isH] = L, l = a - sl, r = b - sl;
     const hide = l < FADE || r > c._vw - FADE || (isH ? r > mx - half && l < mx + half : r > mx - 6 && l < mx + 6);   // a point label under the marker: the pill says it
     if (el._h !== hide) { el._h = hide; el.style.visibility = hide ? 'hidden' : ''; } }
@@ -338,6 +344,11 @@ function upd(c, now = false) {
   const h = hours.find(x => x.hr === hr), vt = val(k, h);
   const vp = c.querySelector('.vpill'), tp = c.querySelector('.tpill');
   vp.textContent = vt; vp.hidden = !vt; tp.textContent = t;
+  if (Z) {   // the marker moves: the time pill centred on it and the value pill beside it, both kept inside the card
+    const tw = c.querySelector('.tw'), W = AXW + GR.vwS, m = AXW + mx, PW = s => textW(s, 12.5, 700) + 22;
+    tw.style.setProperty('--mx', m + 'px');
+    tp.style.left = timePillX(m, PW(t), W) + 'px'; vp.style.left = valuePillX(m, PW(vt), W) + 'px';
+  }
   clearTimeout(c._sum);
   c._sum = setTimeout(() => { const p = c.querySelector('p.vh'), name = c.querySelector('.th span').firstChild.textContent.trim(), s = `${name} at ${t}: ${vt || 'none'}`; if (p.textContent !== s) p.textContent = s; }, now ? 0 : 400);
 }
@@ -346,6 +357,7 @@ function bindGraph() {
   gw.querySelectorAll('.trkc[data-k]').forEach(c => {
     const scr = c.querySelector('.scr'); if (!scr) return;
     let raf = 0;
+    if (GR.Z) return dayZoomBind(c, scr);
     scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; upd(c); }); }, { passive: true });
     // a tap scrolls that hour under the marker
     scr.addEventListener('click', e => {
@@ -354,6 +366,24 @@ function bindGraph() {
       scr.scrollTo({ left: (hr - h0) * pxh, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   });
+}
+
+// Day zoom: a tap puts the marker on that hour; a sideways drag moves it (the card has touch-action pan-y, so a vertical swipe
+// still scrolls the page and cancels the drag); the arrow keys step it. One update per animation frame at most.
+function dayZoomBind(c, scr) {
+  const hourAt = e => hourAtX(e.clientX - scr.getBoundingClientRect().left, { pxh: GR.pxh, pad: GR.ZP }, GR.h0, GR.h1);
+  let raf = 0, want = null;
+  const go = hr => { want = hr; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (want !== c._f) { c._f = want; upd(c); } }); };
+  let st = null;
+  scr.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, drag: e.pointerType === 'mouse', id: e.pointerId }; if (st.drag) { scr.setPointerCapture(e.pointerId); go(hourAt(e)); } });
+  scr.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.drag) { const dx = Math.abs(e.clientX - st.x), dy = Math.abs(e.clientY - st.y); if (dx > 6 && dx > dy) { st.drag = true; scr.setPointerCapture(e.pointerId); } else return; }
+    go(hourAt(e));
+  });
+  scr.addEventListener('pointerup', e => { if (st && !st.drag) go(hourAt(e)); st = null; });
+  scr.addEventListener('pointercancel', () => { st = null; });
+  scr.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); go(Math.min(GR.h1, Math.max(GR.h0, c._f + d))); });
 }
 
 // ---------- table ----------
@@ -409,6 +439,12 @@ function bind(v, isToday, s) {
     ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; ui.sx = {}; if (ui.day >= SHOW) ui.more = true; ctx.setQ({ day: ui.day || null, hr: null }); render(); showDay(); });
   const mb = app.querySelector('[data-moredays]');
   if (mb) mb.onclick = () => { const y = scrollY; ui.more = !ui.more; render(); scrollTo(0, y); app.querySelector('[data-moredays]')?.focus({ preventScroll: true }); };
+  app.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+    if ((b.dataset.zoom === 'day') === zoomDay()) return;
+    S.prefs.zoom = b.dataset.zoom; S.savePrefs();
+    app.querySelectorAll('[data-zoom]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    draw(v, isToday, s); bindGraph();   // in place: each card keeps its hour (ui.sx)
+  });
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
   app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.sx = {}; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
