@@ -57,8 +57,8 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   The board shows the 17 seed spots; database spots appear in search and when opened. Add-spot stays removed.
   Satellite card (S, v28-v34): a small card (the picture about 150 px tall at 390), a Sentinel-2 picture of the coast (true colour, sea brightened, north up, about 3 km wide) in a glass
   card after the "now" card, for spots that have one; tap opens the whole 3:2 frame in a sheet. No marker on the picture (most
-  pins are approximate). The card carries its caption and the licence credit "Contains modified Copernicus Sentinel data <scene
-  year>". js/sat.js looks pictures up in app/data/sat.json ({ <database id>: { date, c, v } }, c the frame's centre [lat, lon], v the first 8 hex of the file's SHA-1); a database spot uses its own id, a
+  pins are approximate). The card is the picture alone: one round glass compass (swell: heavy blue arrow through the centre, wind: thin ink arrow beside it, true bearing, no figures) and N/E/S/W marks on the frame; the caption and the licence credit "Contains modified Copernicus Sentinel data <scene
+  year>" are in the full-size sheet, and the spot footer says the pictures contain modified Copernicus data (tools: tests/sat.test.mjs). js/sat.js looks pictures up in app/data/sat.json ({ <database id>: { date, c, v } }, c the frame's centre [lat, lon], v the first 8 hex of the file's SHA-1); a database spot uses its own id, a
   built-in spot the database records folded into it within 3 km (spotdb.js buildDb dbIds; alt names fold far records too, such
   as "The Peak" in Haifa into Uluwatu). No entry: no card. The pictures (app/img/sat/<id>.jpg, 780 x 520, 35-65 kB) are not
   precached: the service worker keeps each after its first view in its own cache (surfcast-sat-v1, at most 150, kept across

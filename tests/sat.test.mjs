@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { satIds, satFor, satDate, satCaption, satCredit, travelDeg, travelVec, framePos, coverView, pxKind, waterMask, placeArrows } from '../app/js/sat.js';
+import { satIds, satFor, satDate, satCaption, satCredit, travelDeg, travelVec, framePos, coverView, pxKind, waterMask, placeArrows, discSvg, windSpot, WIND_OFF } from '../app/js/sat.js';
 import { buildDb } from '../app/js/spotdb.js';
 
 const db = JSON.parse(fs.readFileSync(new URL('../app/data/spot-db.json', import.meta.url))).spots;
@@ -99,4 +99,35 @@ test('arrow placement: in the water, off the break, apart, inside the picture', 
   assert.equal(placeArrows({ W: 120, H: 60, mask, pin, chips, pinR }), null, 'no room: the dials stay');
   assert.equal(placeArrows({ W, H, chips: [] }), null);
   assert.equal(placeArrows({ W, H, mask, pin, chips: [chips[0]], pinR }).length, 1, 'one arrow when the other is missing');
+});
+
+test('the disc: both arrows at true bearing, wind beside the swell, blocked swell grey, no text', () => {
+  const svg = discSvg(180, 90);
+  assert.ok(svg.includes('rotate(0.0)') && svg.includes('rotate(270.0)'), 'swell from 180 points up, wind from 90 points left');
+  assert.ok(!/<text/.test(svg), 'no figures in the disc');
+  assert.ok(!discSvg(180, 180).includes('translate(0,0)'), 'wind offset from the swell shaft even at the same bearing');
+  for (let sep = 0; sep < 360; sep += 5) {   // the wind arrow's body stays off the swell's shaft (swell from 180 travels up: the shaft is the y axis)
+    const w = windSpot(180, (180 + sep) % 360), r = w.rot * Math.PI / 180;
+    for (const t of [-15, -7, 0, 7, 13]) assert.ok(Math.abs(w.x + t * Math.sin(r)) >= 7, `sep ${sep} t ${t}`);
+    assert.ok(Math.abs(Math.hypot(w.x, w.y) - WIND_OFF) < .02);
+  }
+  assert.deepEqual(windSpot(null, 90), { x: 0, y: 0, rot: 270 }, 'wind alone is centred');
+  assert.ok(discSvg(180, 90, true).includes('var(--ink3)') && !discSvg(180, 90, false).includes('var(--ink3)'));
+  assert.ok(!discSvg(null, 90).includes('var(--deep)') && !discSvg(180, null).includes('translate'));
+});
+
+test('placement keeps clear of the compass letters', () => {
+  const W = 330, H = 150, avoid = [{ x: 155, y: 4, w: 20, h: 20 }, { x: 155, y: 126, w: 20, h: 20 }, { x: 4, y: 65, w: 20, h: 20 }, { x: 306, y: 65, w: 20, h: 20 }];
+  const p = placeArrows({ W, H, chips: [{ w: 88, h: 88 }], avoid, pin: [.5, .5], pinR: 25 });
+  assert.ok(p && p.length === 1);
+  for (const a of avoid) assert.ok(p[0].x + 88 + 8 <= a.x || a.x + a.w + 8 <= p[0].x || p[0].y + 88 + 8 <= a.y || a.y + a.h + 8 <= p[0].y, 'clear of ' + JSON.stringify(a));
+});
+
+test('the Copernicus credit lives in the sheet and the footer, not under the card picture', () => {
+  const src = fs.readFileSync(new URL('../app/js/ui/spot.js', import.meta.url), 'utf8');
+  const card = src.slice(src.indexOf('function satCard'), src.indexOf('// the water mask'));
+  const sheet = src.slice(src.indexOf('function satSheet'), src.indexOf('function bindSat'));
+  assert.ok(!/<p|satCredit|satCaption/.test(card), 'no text under the card picture');
+  assert.ok(sheet.includes('satCredit(s)') && sheet.includes('satCaption(s)'), 'the sheet carries the credit, the date and the width');
+  assert.match(src, /Satellite pictures contain modified Copernicus Sentinel data/);
 });
