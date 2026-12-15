@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const { clock, hrsT, heroTime } = await import('../app/js/ui/kit.js');
+const { clock, hrsT, heroTime, boardHeroPx } = await import('../app/js/ui/kit.js');
 const src = f => fs.readFileSync(new URL(`../app/js/ui/${f}`, import.meta.url), 'utf8');
 
 test('clock time: "06:00-08:00" with a plain hyphen', () => {
@@ -18,6 +18,25 @@ test('the hero time: raised ":00" by default, sized to fit beside the score, nev
   assert.ok(r.size > f.size, 'the raised form keeps the larger scale');
   assert.equal(heroTime(6, 8, 2000, 72).size, 72); assert.equal(heroTime(6, 8, 2000, 58).size, 58); assert.equal(heroTime(6, 8, 10, 72).size, 28);
   for (const avail of [150, 202, 232, 270]) { const a = heroTime(10, 13, avail, 72), b = heroTime(10, 13, avail, 72, 'full'); assert.ok(a.size <= 72 && b.size <= 72 && a.size >= 28); }
+});
+test('the board hero time: no colon, hours 44-48 px by width, small raised minutes, still fits beside the score', async () => {
+  assert.equal(boardHeroPx(390), 48); assert.equal(boardHeroPx(360), 44); assert.equal(boardHeroPx(480), 48);
+  assert.ok(boardHeroPx(375) > 44 && boardHeroPx(375) < 48);
+  for (const [vw, avail] of [[390, 390 - 32 - 90 - 12], [360, 360 - 32 - 90 - 12]]) {
+    const r = heroTime(6, 8, avail, boardHeroPx(vw), 'board');
+    assert.equal(r.size, Math.round(boardHeroPx(vw)) === 48 ? 48 : r.size); assert.ok(r.size >= 44 && r.size <= 48, `${vw}: ${r.size}`);
+    assert.ok(r.min >= 12.5 && Math.abs(r.min - 15) < 1.6, `minutes ${r.min}`);
+    assert.ok(!r.html.replace(/<[^>]*>/g, '').includes(':'), 'no colon in the text'); assert.equal(r.aria, '06:00 to 08:00');
+    assert.match(r.html, /^06<sup style="font-size:[\d.]+px;vertical-align:[\d.]+px">00<\/sup>-08<sup [^>]+>00<\/sup>$/);
+    assert.ok(r.raise > 0 && Math.abs(r.raise - .72 * (r.size - r.min)) < .06, 'the top of 00 level with the hours');
+  }
+  assert.equal(heroTime(6, 8, 2000, boardHeroPx(390), 'board').size, 48); assert.equal(heroTime(6, 8, 2000, boardHeroPx(360), 'board').size, 44);
+  const tight = heroTime(10, 13, 120, 48, 'board'); assert.ok(tight.size < 48 && tight.size >= 28 && tight.min >= 12.5, 'shrinks when it will not fit');
+  // the spot hero is unchanged
+  assert.equal(heroTime(6, 8, 202, 58).html, '06<sup>:00</sup>-08<sup>:00</sup>');
+  const b = src('board.js'), s = src('spot.js');
+  assert.match(b, /heroTime\(s\.from, s\.to, bandW\(\) - scoreW\(p\) - 12, boardHeroPx\(vw\(\)\), 'board'\)/);
+  assert.match(s, /heroTime\(s\.from, s\.to, bandW\(\) - scoreW\(p\) - 12, 58\)/);
 });
 test('labels sit on what they name: "Best time <day>" over the time, the base on its own line', () => {
   const b = src('board.js'), s = src('spot.js');

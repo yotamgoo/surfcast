@@ -110,6 +110,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   the plain "06:00-08:00" form would fall to about 38 px at 360). Elsewhere "06:00-08:00" (kit.js hrsT): spot day rows, the
   16 days, the score card's header, the board caption and search. The board's time-of-day capsules show the window's word
   (Best, Dawn, Morning, Midday, Late) and the caption under them its hours; the table view keeps "06-09" under its word.
+  v53: the board hero's time has no colon: hours 48 px at 390 wide and 44 at 360 (kit.js boardHeroPx, 'board' form of heroTime),
+  the minutes "00" small (about 15 px, never under 12.5) and raised so their top meets the hours' top; the spot hero keeps
+  the ":00" form. The hero's wind dial is the minimal one (draw.js dial o.min, 24 px): a hairline ring, the land side a heavier
+  arc, the same arrow, no disc or hatching. The score chart's numbers have no white stroke (tv halo flag); tide labels keep it.
 - **V16 design rules** (approved mock-ups in the private folder design/v16/; they replace V10's look and the old no-gradient, no-glass rule):
   - One blue sea band at the top of each screen (gradient `--band-top` to `--band-low`, wave edge in the page colour) holding
     search or nav, the status banner and the hero. The page under it is white; the first card overlaps the band.

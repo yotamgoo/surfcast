@@ -104,7 +104,17 @@ function coast(s, r, d, ink, land, sea, hatchOp) {
       <line x1="${-r}" x2="${r}" y1="0" y2="0" stroke="${ink}" stroke-opacity=".55" stroke-width="${(1.1 * Math.min(k, 1.6)).toFixed(2)}"/>`;
 }
 const north = (r, k, fill, op) => `<path d="M0,${(-r + 1.5 * k).toFixed(2)} l${(-2.2 * k).toFixed(2)},${(3.4 * k).toFixed(2)} h${(4.4 * k).toFixed(2)}Z" fill="${fill}" fill-opacity="${op}"/>`;
+// o.min (the board hero's dial, owner: "even smaller and more minimalist"): no disc, no hatching; a hairline ring, the land side
+// (the top half, where coast() hatches) a heavier arc of the same ring, and the same arrow
+function minDial(rel, s) {
+  const r = s / 2 - 1.6, L = r - 2.6, head = 3.4, a = (r - .6).toFixed(2);
+  const arr = rel == null ? '' : `<g transform="rotate(${rel.toFixed(1)})"><line x1="0" y1="${(-L).toFixed(2)}" x2="0" y2="${(L - head).toFixed(2)}" stroke="${C.white}" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M0,${(L + .4).toFixed(2)} l${(-head * .8).toFixed(2)},${(-head * 1.3).toFixed(2)} l${(head * 1.6).toFixed(2)},0Z" fill="${C.white}"/></g>`;
+  return `<svg class="dial mdial" width="${s}" height="${s}" viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true"><circle r="${a}" fill="none" stroke="${C.white}" stroke-opacity=".55" stroke-width="1.25"/>
+    <path d="M${-a},0 A${a},${a} 0 0 1 ${a},0" fill="none" stroke="${C.white}" stroke-width="2" stroke-linecap="butt"/>${arr}</svg>`;
+}
 export function dial(rel, s, o = {}) {
+  if (o.min) return minDial(rel, s);
   const k = dk(s), r = s / 2 - 1, d = id('d'), big = s >= 30, L = r - (big ? 4 * k : 3), head = big ? 5 * k : 3.6;
   const ink = o.band ? C.white : C.ink, arrow = o.band ? C.white : C.ink;
   const land = o.band ? 'rgba(255,255,255,.14)' : C.land, sea = o.band ? 'rgba(170,236,255,.5)' : C.sea;
@@ -267,12 +277,12 @@ export function boardTracks(o) {
     if (scroll) gutters[k] = `<svg class="tracks gut" width="${AXW}" height="${H + AH}" viewBox="0 0 ${AXW} ${H + AH}" aria-hidden="true">${labels(vals, y, label)}</svg>`;
     return `<svg class="tracks" width="${w}" height="${H + AH}" viewBox="0 0 ${w} ${H + AH}" aria-hidden="true" data-track="${k}">${night(H)}${colW(H)}${grid(H)}${lines(vals, y, noLine)}${scroll ? '' : labels(vals, y, label)}${body}${hourAxis(H)}</svg>`;
   };
-  const tv = (x, y, t, used) => {   // a value at a tick, centred on it, kept inside the plot and clear of earlier labels
+  const tv = (x, y, t, used, halo = true) => {   // a value at a tick, centred on it, kept inside the plot and clear of earlier labels
     const tw = textW(t, 12.5, 650), cx = clampX(x, tw / 2, x0, w);
     // the box is the glyphs' real extent (12.5 px: about 10 above the baseline, 3 below) plus a little air
     if (used.some(([a, b, c, d]) => cx - tw / 2 < b + 3 && cx + tw / 2 > a - 3 && y - 13 < d && y + 3 > c)) return '';
     used.push([cx - tw / 2, cx + tw / 2, y - 13, y + 3]);
-    return `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="tv halo">${t}</text>`;
+    return `<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="tv${halo ? ' halo' : ''}">${t}</text>`;
   };
   const ys = {};
 
@@ -295,7 +305,7 @@ export function boardTracks(o) {
     });
     ticks.forEach(hr => { const h = at(hr); if (!h || !h.light || h.score == null) return;
       const y = sy(h.score);
-      b += `<circle cx="${X(hr)}" cy="${y.toFixed(1)}" r="3.6" fill="${C.white}" stroke="${C.deep}" stroke-width="2"/>` + tv(X(hr), Math.max(13, y - 9), n1(h.score), used); });
+      b += `<circle cx="${X(hr)}" cy="${y.toFixed(1)}" r="3.6" fill="${C.white}" stroke="${C.deep}" stroke-width="2"/>` + tv(X(hr), Math.max(13, y - 9), n1(h.score), used, false); });   // the score's numbers carry no white stroke (owner)
     score = svg('score', H, [0, 5, 10], sy, b);
   }
 

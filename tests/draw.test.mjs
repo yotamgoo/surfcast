@@ -50,7 +50,7 @@ test('board tracks (fitted): four svgs on one width and X, a vertical scale on e
   for (const w of [288, 318, 358]) {
     const T = boardTracks({ w, hours, h0: 6, h1: 18, off: 0, win: { from: 16, to: 18 }, tide });
     for (const k of ['score', 'waves', 'wind', 'tide', 'axis']) { assert.match(T[k], new RegExp(`width="${w}"`), `${k} ${w}`); assert.ok(!/NaN|undefined/.test(T[k]), k); }
-    const vals = k => [...T[k].matchAll(/class="tv halo">([^<]+)</g)].map(m => m[1]), yl = k => [...T[k].matchAll(/class="yl">([^<]+)</g)].map(m => m[1]);
+    const vals = k => [...T[k].matchAll(/class="tv(?: halo)?">([^<]+)</g)].map(m => m[1]), yl = k => [...T[k].matchAll(/class="yl">([^<]+)</g)].map(m => m[1]);
     assert.ok(vals('score').length >= 3 && vals('score').every(v => /^\d+\.\d$/.test(v)), 'score to one decimal');
     assert.deepEqual(yl('score'), ['0', '5', '10']);
     assert.deepEqual(yl('waves'), ['0', '0.5', '1', '1.5'], 'waves 1.2-1.5 m: the tightest round scale, 1.5 m');
@@ -58,6 +58,9 @@ test('board tracks (fitted): four svgs on one width and X, a vertical scale on e
     assert.deepEqual(yl('tide'), ['+1', '0', '-1'], 'tide around the mean');
     assert.equal(vals('waves').length + vals('wind').length, 0, 'waves and wind read off the scale');
     assert.ok(vals('tide').every(v => / m$/.test(v)), 'tide extremes in m');
+    // owner: no white stroke on the score's numbers; the tide labels keep theirs
+    assert.ok(!/tv halo/.test(T.score) && /class="tv">/.test(T.score), 'score values without the halo class');
+    assert.ok(/class="tv halo">/.test(T.tide), 'tide labels keep the halo');
     assert.equal(T.X(16), boardTracks({ w, hours, h0: 6, h1: 18, win: { from: 16, to: 18 } }).X(16), 'same X for every track');
     assert.ok(T.X(6) > AXW, 'the plot starts right of the scale');
   }
@@ -204,4 +207,13 @@ test('waves scale: daylight hours only (a night hour that is high is drawn clipp
   assert.equal(trackScale([{ rated: false, hours: [{ hr: 2, light: false, swH: 3 }, { hr: 9, light: true, swH: 1.2 }] }]).wmax, 1.5);
   const t = boardTracks({ w: 318, hours: [{ hr: 2, light: false, hb: 2.4, wind: 3, sea: 0 }, { hr: 3, light: false, hb: 2.4, wind: 3, sea: 0 }, { hr: 10, light: true, hb: .6, wind: 3, sea: 0 }], h0: 2, h1: 10, scale: trackScale([{ hours, rated: true }]) });
   assert.ok(ptsOf(t.waves.match(/<path d="(M[^"]+)" fill="none" stroke="var\(--c-deep\)"/)[1]).every(([, y]) => y >= 10 - 1e-9), 'night values clipped to the top of the scale');
+});
+
+test('the minimal dial (board hero): hairline ring, heavier land arc, the arrow; no disc, no hatching; other dials unchanged', () => {
+  const m = dial(40, 24, { band: true, min: true });
+  assert.ok(!/<pattern|hatch|clipPath|<defs/.test(m), 'no hatch pattern'); assert.ok(!/<rect/.test(m) && !/<circle[^>]*fill="(?!none)/.test(m), 'no filled disc');
+  assert.match(m, /width="24" height="24"/); assert.match(m, /stroke-opacity="\.55" stroke-width="1\.25"/); assert.match(m, /stroke-width="2" stroke-linecap="butt"/);
+  assert.match(m, /rotate\(40\.0\)/); assert.ok(/<path d="M0,[\d.]+ l/.test(m), 'arrow head'); assert.ok(!/NaN|undefined/.test(m));
+  assert.ok(!/rotate/.test(dial(null, 24, { band: true, min: true })), 'no arrow without a bearing');
+  const plain = dial(40, 36, { band: true }); assert.match(plain, /<pattern/); assert.match(plain, /<rect/);
 });

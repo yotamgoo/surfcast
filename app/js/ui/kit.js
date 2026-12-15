@@ -26,7 +26,21 @@ export const hrsT = (a, b) => `${clock(a)}${RANGE_SEP}${clock(b)}`;
 // the band's big time beside the score: the hours large with ":00" small and raised ('raised', the default), or the plain
 // clock form ('full'), its size the largest that fits `avail` px (at most `max`, at least 28)
 export const HERO_TIME = 'raised';
+// the board's hero time (owner: "Remove the colon, make it smaller, and put the minutes small in the same position"): the hours
+// 48 px at a 390 px viewport and 44 at 360 (linear between, at most 48), the minutes "00" small and raised so their top meets the
+// top of the hours (about 15 px, never under 12.5), no colon; heroTime(..., 'board') shrinks it only if it will not fit beside the score
+export const boardHeroPx = w => Math.min(48, Math.max(28, 44 + (w - 360) * 4 / 30));
+export const MIN_PX = 12.5, DIGIT_H = .72;   // DIGIT_H: a digit's height in em
+const boardMin = size => Math.max(MIN_PX, Math.round(size * .31 * 10) / 10);
+function boardTime(a, b, avail, max) {
+  const w = s => textW(`${hh(a)}${RANGE_SEP}${hh(b)}`, s, 700) * .96 + 2 * (textW('00', boardMin(s), 650) + .05 * boardMin(s));
+  let size = Math.max(28, Math.floor(max));
+  while (size > 28 && w(size) > avail) size--;
+  const m = boardMin(size), raise = Math.round(DIGIT_H * (size - m) * 10) / 10, sup = `<sup style="font-size:${m}px;vertical-align:${raise}px">00</sup>`;
+  return { html: `${hh(a)}${sup}${RANGE_SEP}${hh(b)}${sup}`, size, min: m, raise, aria: `${clock(a)} to ${clock(b)}` };
+}
 export function heroTime(a, b, avail, max, form = HERO_TIME) {
+  if (form === 'board') return boardTime(a, b, avail, max);
   const full = form === 'full', text = full ? hrsT(a, b) : `${hh(a)}${RANGE_SEP}${hh(b)}`;
   const per = (textW(text, 100, 700) * .96 + (full ? 0 : 2 * textW(':00', 42, 650))) / 100;   // .96: the -.04em tracking
   const size = Math.max(28, Math.min(max, Math.floor(avail / per)));
