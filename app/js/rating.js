@@ -4,6 +4,7 @@
 // daylight hours Skip 35.7% · Weak 17.0% · Surfable 31.0% · Fun 14.2% · Firing 2.0%).
 // "Firing" also needs the estimated height near the spot's ideal range: size factor >= TOP_SIZE. A score of 7.5+ without it
 // is "Fun", and its displayed number is capped to FUN_CAP so number, word, colour and list order always agree.
+import { hRange as hRangeU } from './units.js';
 export const RATING = [
   { id: 0, word: 'Skip', min: -Infinity },
   { id: 1, word: 'Weak', min: 2.5 },
@@ -42,7 +43,7 @@ export const fadeOp = i => (i < 3 ? 1 : i < TREND_FROM ? +(1 - (i - 2) * 0.06).t
 export const range = (hb, trend = false) => (hb == null ? null
   : trend ? [Math.max(0.1, Math.round(hb * 0.6 * 10) / 10), Math.round(hb * 1.4 * 10) / 10]
     : [Math.max(0.1, Math.round(hb * 0.8 * 10) / 10), Math.round(hb * 1.15 * 10) / 10]);
-export const fmtRange = (hb, trend = false) => { const r = range(hb, trend); return r ? `${trend ? '~' : ''}${r[0].toFixed(1)}${RANGE_SEP}${r[1].toFixed(1)}` : '-'; };
+export const fmtRange = (hb, trend = false) => { const r = range(hb, trend); return r ? hRangeU(r[0], r[1], trend, RANGE_SEP) : '-'; };
 // Body-scale words on hb (m): knee < 0.5 · waist < 0.8 · chest < 1.2 · head < 1.8 · overhead < 2.5 · double+.
 export const BODY = [[0.5, 'knee'], [0.8, 'waist'], [1.2, 'chest'], [1.8, 'head'], [2.5, 'overhead'], [Infinity, 'double+']];
 export const body = hb => (hb == null ? '' : BODY.find(([t]) => hb < t)[1]);

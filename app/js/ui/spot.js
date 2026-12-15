@@ -13,6 +13,7 @@ import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discHtml } from '../sat.js';
 import { dbList } from '../spotdb.js';
 import { icon, titleIcon } from './icons.js';
+import * as U from '../units.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
@@ -86,7 +87,7 @@ function heroHtml(v, s, rated) {
   const when = dayLong(v.date, ui.day);
   if (!rated) {
     const pk = v.hours.filter(h => h.light && h.swH != null).reduce((a, h) => (!a || h.swH > a.swH ? h : a), null);
-    return `<div class="hero sp"><div class="bw"><small>Open-ocean swell, ${esc(when)}</small><b class="mid">${pk ? `${pk.swH.toFixed(1)}<u>m</u>` : '-'}</b></div>
+    return `<div class="hero sp"><div class="bw"><small>Open-ocean swell, ${esc(when)}</small><b class="mid">${pk ? `${U.hv(pk.swH)}<u>${U.hUnit()}</u>` : '-'}</b></div>
       <div class="score"><span class="nr">no rating</span></div></div>`;
   }
   if (!s) return `<div class="hero sp"><div class="bw"><small>${ui.day === 0 ? 'Today' : esc(when)}</small><b class="msg">No daylight window left</b></div></div>`;
@@ -108,6 +109,9 @@ function tideNext(v, isToday, hr) {
   const m = Math.round((n.hr - (hr ?? nowH())) * 60);
   return `${n.k} in ${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 }
+// the two figures inside the satellite disc (swell height, wind speed) in the chosen units
+export const discFigures = h => ({ swell: h.swD != null && h.swH != null ? U.hu(h.swH) : '', wind: h.windD != null && h.wind != null ? `${kn(h.wind)} ${U.wUnit()}` : '' });
+export { nowCard, ui as _ui };   // for tests
 function nowCard(v, isToday, s) {
   const h = v.hours.find(x => x.hr === ui.nowHr), rated = v.spot.ratable, trend = tier(ui.day) === 'trend';
   if (!h) return '<p class="hl">No data for this hour.</p>';
@@ -119,12 +123,12 @@ function nowCard(v, isToday, s) {
   const blocked = rated && outsideWindow(h.dominantSwD, v.spot.swell) > 0, pic = !!satFor(ui.id, dbList());
   const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, isToday ? nowH() : ui.nowHr);
   return `<div class="hl">${label}${trend ? ' · trend' : ''}</div>
-    <div class="hm"><div class="hh"><div class="hv">${rated ? `<b>${rangeFor(h.hb, ui.day)}</b><u>m</u><button class="est press" data-est aria-label="Height is an estimate">est.</button>` : `<b>${h.swH?.toFixed(1) ?? '-'}</b><u>m swell</u>`}</div>
+    <div class="hm"><div class="hh"><div class="hv">${rated ? `<b>${rangeFor(h.hb, ui.day)}</b><u>${U.hUnit()}</u><button class="est press" data-est aria-label="Height is an estimate">est.</button>` : `<b>${U.hv(h.swH)}</b><u>${U.hUnit()} swell</u>`}</div>
       <div class="hc">${rated ? `${bodyHigh(h.hb)}${conf}` : 'open ocean · facing unknown, so no break height or rating'}</div></div>
       <div class="hs">${right}</div></div>
     <div class="facts">
-      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span data-windw="${esc(windLine(h, rated))}">${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
-      <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}${(!blocked || pic) && sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
+      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>${U.wUnit()}</u></b><span data-windw="${esc(windLine(h, rated))}">${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
+      <div class="f">${swDial(v, h)}<div><b>${U.hv(h.swH)}<u>${U.hUnit()}</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}${(!blocked || pic) && sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
     </div>
     <div class="tline">${icon('tide', 20, 'Tide')}<b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
 }
@@ -134,7 +138,7 @@ const windLine = (h, rated) => { const w = rated ? windWord(h.wind, h.windKind) 
 // M: the swell drawn as the wind is: from its direction against the coast, the spot's window as a pale arc, deep blue
 // inside it and grey outside (blocked); a secondary swell as a thinner arrow; facing unknown: a compass only
 const SEC_MIN = .3;   // a secondary swell under 0.3 m is left out
-const sec = h => (h.sw2H != null && h.sw2H >= SEC_MIN && h.sw2D != null ? `${h.sw2H.toFixed(1)} m ${h.sw2T == null ? '' : Math.round(h.sw2T) + ' s '}${compass(h.sw2D)}` : '');
+const sec = h => (h.sw2H != null && h.sw2H >= SEC_MIN && h.sw2D != null ? `${U.hu(h.sw2H)} ${h.sw2T == null ? '' : Math.round(h.sw2T) + ' s '}${compass(h.sw2D)}` : '');
 function swDial(v, h) {
   const sp = v.spot, rated = sp.ratable, two = sec(h) ? h.sw2D : null;
   if (!rated) return swellDial(h.swD, 62, { compass: true, rel2: two });
@@ -178,7 +182,7 @@ function arrowsOn(box, img, v, h, full) {
   const W = img.clientWidth, H = img.clientHeight; if (!W || !H) return false;
   const blocked = sp.ratable && h.swD != null && outsideWindow(h.dominantSwD ?? h.swD, sp.swell) > 0;
   if (h.swD == null && h.windD == null) return false;
-  box.classList.remove('on'); box.innerHTML = discHtml({ swellFrom: h.swD, windFrom: h.windD, blocked, swell: h.swD != null && h.swH != null ? `${h.swH.toFixed(1)} m` : '', wind: h.windD != null && h.wind != null ? `${kn(h.wind)} kn` : '' });
+  box.classList.remove('on'); box.innerHTML = discHtml({ swellFrom: h.swD, windFrom: h.windD, blocked, ...discFigures(h) });
   const el = box.firstChild;
   const view = full ? { x0: 0, x1: 1, y0: 0, y1: 1 } : coverView(W, H), pinR = PIN_M * W / ((view.x1 - view.x0) * 3000);
   const pin = framePos(s.c, sp.lat, sp.lon);
@@ -219,17 +223,17 @@ function bindSat(v, isToday) {
 // ---------- 16 days: a day list ----------
 function dayRow(r) {
   const on = r.i === ui.day, cls = `row drow press${on ? ' on' : ''}${r.trend ? ' tr' : ''}`, when = `${dayLong(r.date, r.i)}`;
-  const windHtml = (rel, compassMode) => r.wind == null ? '' : `<i></i>${dial(rel, 20, compassMode ? { compass: true } : {})}<span class="kn">${kn(r.wind)} kn</span>`;
+  const windHtml = (rel, compassMode) => r.wind == null ? '' : `<i></i>${dial(rel, 20, compassMode ? { compass: true } : {})}<span class="kn">${kn(r.wind)} ${U.wUnit()}</span>`;
   if (!r.rated) {   // facing unknown: open-ocean swell and wind only, no score, no break height
-    const sw = r.swH == null ? '-' : `${r.trend ? '~' : ''}${r.swH.toFixed(1)} m`;
+    const sw = r.swH == null ? '-' : `${r.trend ? '~' : ''}${U.hu(r.swH)}`;
     return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, swell ${sw}">${dayCol(r.date, r.i)}
       <div class="t"><div class="n">${sw}</div><div class="m"><span>open-ocean swell${windHtml(r.windD, true)}</span></div></div></button>`;
   }
   if (r.score == null) return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, no daylight window left">${dayCol(r.date, r.i)}
       <div class="t"><div class="n">No window</div><div class="m"><span>no daylight left</span></div></div><div class="sc"><b class="nil">-</b><span>night</span></div></button>`;
   const p = scoreParts(r.score, r.size);
-  return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, best ${clock(r.from)} to ${clock(r.to)}, ${rangeFor(r.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
-    <div class="t"><div class="n">${hrsT(r.from, r.to)}</div><div class="m"><span>${rangeFor(r.hb, r.i)} m${windHtml(relOf(r.windD, r.off), false)}</span></div></div>
+  return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, best ${clock(r.from)} to ${clock(r.to)}, ${rangeFor(r.hb, r.i)} ${U.hUnit()}, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
+    <div class="t"><div class="n">${hrsT(r.from, r.to)}</div><div class="m"><span>${rangeFor(r.hb, r.i)} ${U.hUnit()}${windHtml(relOf(r.windD, r.off), false)}</span></div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></button>`;
 }
 function daysCard() {
@@ -288,11 +292,11 @@ function draw(v, isToday, s) {
     if (!h) return k === 'score' ? 'night' : 'not forecast';
     if (k === 'score') { if (!h.light || h.score == null) return 'night'; const p = scoreParts(h.score, h.factors?.size); return `${p.num} ${p.word}`; }   // the score is daylight only
     const NF = 'not forecast';
-    if (k === 'waves') return rated ? (h.hb == null ? NF : `${rangeFor(h.hb, ui.day)} m`) : h.swH == null ? NF : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`;
-    if (k === 'wind') return h.wind == null ? NF : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`;
-    return h.sea == null ? NF : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`;
+    if (k === 'waves') return rated ? (h.hb == null ? NF : `${rangeFor(h.hb, ui.day)} ${U.hUnit()}`) : h.swH == null ? NF : `${U.hu(h.swH)} · ${Math.round(h.swT)} s`;
+    if (k === 'wind') return h.wind == null ? NF : `${kn(h.wind)} ${U.wUnit()} ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`;
+    return h.sea == null ? NF : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} ${U.hUnit()} ${h.rising ? '↑' : '↓'}`;
   };
-  const cards = [...(rated ? [['score', 'Score', '']] : []), ['waves', rated ? 'Waves' : 'Swell', rated ? 'm · estimate' : 'm'], ['wind', 'Wind', 'kn'], ['tide', 'Tide', 'm']];
+  const cards = [...(rated ? [['score', 'Score', '']] : []), ['waves', rated ? 'Waves' : 'Swell', rated ? `${U.hUnit()} · estimate` : U.hUnit()], ['wind', 'Wind', U.wUnit()], ['tide', 'Tide', U.hUnit()]];
   const rise = v.sun?.rise, set = v.sun?.set;
   // first light (civil dawn) beside sunrise, last light beside sunset (L); the swell is in the "now" card
   const lt = (k, x) => (x == null ? '' : `<span>${icon({ 'First light': 'firstlight', Sunrise: 'sunrise', Sunset: 'sunset', 'Last light': 'lastlight' }[k], 15)}<i>${k}</i> ${hhmm(x)}</span>`);
@@ -390,8 +394,8 @@ function tableHtml(v0) {
         const out = rated && outsideWindow(h.dominantSwD, v0.spot.swell) > 0, p = scoreParts(w.score, w.size);
         return `<button class="tr press" data-goday="${i}" data-gohr="${w.hr}" aria-label="${esc(W4[w.id] ?? w.label)}, open in the graph">
           <div class="c1"><b>${W4[w.id] ?? w.label.slice(0, 4)}</b><span>${hrs(w.from, w.to)}</span></div>
-          <div class="c2"><b>${rated ? `${rangeFor(h.hb, i)} m` : '-'}</b><span>${rated ? bodyHigh(h.hb) : 'no estimate'}</span></div>
-          <div class="c3${out ? ' dim' : ''}"><b>${h.swH.toFixed(1)} ${Math.round(h.swT)}s</b><span>${compass(h.swD)}${out ? ' · blocked' : ''}</span></div>
+          <div class="c2"><b>${rated ? `${rangeFor(h.hb, i)} ${U.hUnit()}` : '-'}</b><span>${rated ? bodyHigh(h.hb) : 'no estimate'}</span></div>
+          <div class="c3${out ? ' dim' : ''}"><b>${U.hv(h.swH)} ${Math.round(h.swT)}s</b><span>${compass(h.swD)}${out ? ' · blocked' : ''}</span></div>
           <div class="c4">${dial(rated ? relOf(h.windD, v0.spot.offshore) : h.windD, 22, { compass: !rated })}<b>${kn(h.wind)}</b></div>
           <div class="c5">${rated ? `<b>${p.num}</b><span>${wordHtml(p)}</span>` : '<b class="nil">-</b>'}</div></button>`;
       }).join('')}</div>`;
@@ -416,7 +420,7 @@ function factsSheet(v) {
     ${row('Offshore wind from', `${compass(s.offshore)} ${Math.round(s.offshore)}°${s.db ? ' · from the facing' : ''}`)}
     ${row('Swell window', `${s.swell[0]}-${s.swell[1]}° · ${f('swell')}`)}
     ${row('Best tide', `${esc(s.tide)} · ${f('tide')}`)}
-    ${row('Working size', `${s.size.min}-${s.size.max} m · assumption`)}`}</dl>
+    ${row('Working size', `${U.sizeRange(s.size.min, s.size.max)} ${U.hUnit()} · assumption`)}`}</dl>
     ${src.length ? `<p class="src">Sources: ${src.map(x => `<span class="s1">${x}</span>`).join(' ')}</p>` : ''}
     ${s.db ? `<p class="sm">${s.ratable ? 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.' : 'From the spot database. Its facing is unknown, so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
     <div class="lg"><span>${arrowSvg(0, 'off')} offshore</span><span>${arrowSvg(90, 'cross')} cross</span><span>${arrowSvg(180, 'on')} onshore</span>

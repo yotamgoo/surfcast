@@ -3,6 +3,7 @@
 // Wind is drawn against the coast: on a dial the hatched half is land, the plain half sea, and an arrow pointing DOWN blows
 // from the land out to sea (offshore). rel = wind-from bearing minus the spot's offshore bearing (facing + 180).
 import { rid, range as hRange, windCls } from '../rating.js';
+import * as U from '../units.js';
 
 export const C = {
   deep: 'var(--c-deep)', mid: 'var(--c-mid)', aqua: 'var(--c-aqua)', cross: 'var(--c-cross)', on: 'var(--c-on)', bar: 'var(--c-bar)',
@@ -23,8 +24,8 @@ const n1 = v => (+v).toFixed(1);
 export const norm = d => ((((d % 360) + 540) % 360) - 180);
 export const hhmm = h => { const m = Math.round(h * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const hh = h => String(h).padStart(2, '0');
-// signed metres to one decimal; never "-0.0"
-export const sgn1 = x => { const r = Math.round(x * 10) / 10 || 0; return `${r > 0 ? '+' : ''}${r.toFixed(1)}`; };
+// signed tide height in the chosen unit (metres to one decimal, never "-0.0"); see units.js
+export const sgn1 = U.hSigned;
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // text width in px, measured in the DOM with the charts' own font and tabular figures (an estimate without a DOM);
@@ -167,7 +168,7 @@ export function dayBar(score, { on = false, trend = false, w = 8, H = 34 } = {})
     : `<rect x="1" y="${H - h}" width="${w}" height="${h}" rx="${w / 2}" fill="${on ? C.deep : C.mid}" fill-opacity="${on ? 1 : .32}"/>`}</svg>`;
 }
 // a banded horizontal scale with a marker (sheets): stops [[upper, colour]], labels per band
-export function scale(stops, labels, mark, w) {
+export function scale(stops, labels, mark, w, fmt = null) {
   const max = stops[stops.length - 1][0];
   let s = `<svg class="tracks" width="${w}" height="60" viewBox="0 0 ${w} 60" aria-hidden="true">`, a = 0;
   stops.forEach(([b, col], i) => {
@@ -176,7 +177,7 @@ export function scale(stops, labels, mark, w) {
     const tw = textW(labels[i], 11, 650), cx = clampX((x0 + x1) / 2, tw / 2, 0, w);
     s += `<text x="${cx}" y="50" text-anchor="middle" class="sl">${labels[i]}</text>`; a = b;   // clear of the marker (y 29-36)
   });
-  stops.slice(0, -1).forEach(([b]) => { s += `<text x="${b / max * w}" y="10" text-anchor="middle" class="kn">${b}</text>`; });
+  stops.slice(0, -1).forEach(([b]) => { s += `<text x="${b / max * w}" y="10" text-anchor="middle" class="kn">${fmt ? fmt(b) : b}</text>`; });
   if (mark != null) { const x = Math.max(4, Math.min(w - 4, Math.min(mark, max) / max * w)); s += `<path d="M${x.toFixed(1)},29 l-4,7 h8Z" fill="${C.ink}"/>`; }
   return s + '</svg>';
 }
@@ -187,8 +188,7 @@ export { f1, hh };
 // spot's days (manager review: loose scales squashed the data at the bottom): waves (break height, or the open-ocean swell for an
 // unrated spot) and wind on round maxima, the tide on a round amplitude around the mean. views: the spot's day views
 // ({hours, rated}); trendFrom: first day index of the trend tier (wider height ranges); o.h0 / o.h1: only the hours drawn count.
-const nice = (v, steps) => steps.find(x => x >= v - 1e-9) ?? steps[steps.length - 1];
-export const W_STEPS = [.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20], K_STEPS = [5, 10, 15, 20, 30, 40, 50, 60, 80], T_STEPS = [.5, 1, 1.5, 2, 3, 4];
+// the round maxima per unit live in units.js (niceMax)
 // o.light: only daylight hours count (the board, which draws first to last light); otherwise every hour (the spot screen draws
 // the whole day, v40)
 export function trackScale(views, trendFrom = 99, o = {}) {
@@ -204,14 +204,16 @@ export function trackScale(views, trendFrom = 99, o = {}) {
     }
     if (h.wind != null && !(lightOnly && h.light === false)) kv = Math.max(kv, h.wind);
   }));
-  return { wmax: nice(wv, W_STEPS), kmax: nice(kv, K_STEPS), tamp: nice(tv, T_STEPS) };
+  return { wmax: U.niceMax('h', wv), kmax: U.niceMax('w', kv), tamp: U.niceMax('t', tv) };   // base units, on round numbers of the shown unit
 }
 // round tick values from 0 to max: the smallest step giving at most 3 intervals that land exactly on max
-export function ticksTo(max) {
+export function ticksTo(max, kind = null) {
+  if (kind) return U.ticks(kind, max);   // round ticks of the shown unit, as base positions
   const st = [.25, .5, 1, 2, 2.5, 5, 10, 20, 25, 40, 50].find(x => max / x <= 3 + 1e-9 && Math.abs(max / x - Math.round(max / x)) < 1e-9) ?? max;
   const out = []; for (let v = 0; v <= max + 1e-9; v += st) out.push(+v.toFixed(2)); return out;
 }
 const tickTxt = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(+v.toFixed(2)));
+const tickIn = kind => v => tickTxt(U.tickValue(kind, v));   // a base position -> the number printed in the shown unit
 
 // ---------- day tracks as four cards (the board day card and the spot screen) ----------
 // o: { w, hours, h0, h1, off, win: {from,to} | null, weak, tide: {highs, lows}, trend, scale: trackScale(...), sun, rated }.
@@ -315,7 +317,7 @@ export function boardTracks(o) {
         + `${band ? `<path d="${sh.lo}" fill="none" stroke="${C.mid}" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/>` : ''}<path d="${sh.hi}" fill="none" stroke="${C.deep}" stroke-width="2.4" stroke-linecap="round"/>`;
     });
     b += `<circle class="wsel" r="4.6" cx="0" cy="0" fill="${C.white}" stroke="${C.deep}" stroke-width="2.4" style="display:none"/>`;   // the hour under the marker (spot.js moves it)
-    waves = svg('waves', H, ticksTo(wmax), hy, b);
+    waves = svg('waves', H, ticksTo(wmax, 'h'), hy, b, tickIn('h'));
   }
 
   // wind: one arrow per hour in a row along the top (all at full strength), the speed as a line on the spot's knot scale below it
@@ -325,7 +327,7 @@ export function boardTracks(o) {
     let b = '';
     hours.filter(h => h.wind != null).forEach(h => { b += arrow(X(h.hr), 14, (off != null ? relOf(h.windD, off) : h.windD) ?? 0, rated ? kindOf(h.wind, h.windKind) : 'cross', 1, sc); });
     runs(hours, h => (h.wind == null ? null : [X(h.hr), ky(h.wind)])).forEach(r => { b += `<path d="${mono(r)}" fill="none" stroke="${C.deep}" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".8"/>`; });
-    wind = svg('wind', H, ticksTo(kmax), ky, b);
+    wind = svg('wind', H, ticksTo(kmax, 'w'), ky, b, tickIn('w'));
   }
 
   // tide: sea level vs mean on the spot's round amplitude, the mean (0) dashed, extremes with time and height
@@ -338,9 +340,9 @@ export function boardTracks(o) {
       runs(hours, h => (h.sea == null ? null : [X(h.hr), ty(h.sea)])).forEach(r => { b += `<path d="${mono(r)}" fill="none" stroke="${C.aqua}" stroke-width="2.4" stroke-linecap="round"/>`; });
       [...(o.tide?.highs || []), ...(o.tide?.lows || [])].filter(e => e.hr >= h0 + .3 && e.hr <= h1 - .3).sort((a, b) => a.hr - b.hr).forEach(e => {
         const x = X(e.hr), yy = ty(e.sea), up = e.sea > 0;
-        b += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3.8" fill="${C.white}" stroke="${C.aqua}" stroke-width="2.2"/>` + tv(x, up ? Math.max(14, yy - 9) : Math.min(H - 3, yy + 19), `${hhmm(e.hr)} ${up ? '+' : ''}${n1(e.sea)} m`, used);
+        b += `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="3.8" fill="${C.white}" stroke="${C.aqua}" stroke-width="2.2"/>` + tv(x, up ? Math.max(14, yy - 9) : Math.min(H - 3, yy + 19), `${hhmm(e.hr)} ${up ? '+' : ''}${U.hv(e.sea)} ${U.hUnit()}`, used);
       });
-      tide = svg('tide', H, [amp, 0, -amp], ty, b, v => (v > 0 ? '+' : '') + tickTxt(v), 0);   // the mean keeps its dashed line
+      tide = svg('tide', H, [amp, 0, -amp], ty, b, v => (v > 0 ? '+' : '') + tickIn('t')(v), 0);   // the mean keeps its dashed line
     } else tide = `<p class="trk-none">${trend ? 'Not forecast this far out' : 'Not forecast'}</p>`;
   }
 

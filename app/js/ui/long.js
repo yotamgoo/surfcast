@@ -6,6 +6,7 @@ import * as S from '../store.js';
 import { rate, rid, tier, TREND_FROM } from '../rating.js';
 import { esc, dow, dnum, compass, ICON, band, sheet, TREND_BIAS, statusBanner, cardW, dayCol, scoreParts, wordHtml, rangeFor, hrsT } from './kit.js';
 import { tone, textW } from './draw.js';
+import * as U from '../units.js';
 
 let app = null, ctx = null, me = null;
 const open = new Set();   // expanders: 'pulses', 'grid' (kept across a quiet refresh)
@@ -46,8 +47,8 @@ function dayRow(r) {
   if (!r.s) { const msg = r.i === 0 ? 'No daylight window left' : 'Nothing within reach';
     return `<a class="${cls}" href="${href}" aria-label="${esc(msg)}">${dayCol(r.date, r.i)}<div class="t"><div class="n nil">${msg}</div></div><div class="sc"><b class="nil">-</b></div></a>`; }
   const s = r.s, p = scoreParts(s.score, r.size);
-  return `<a class="${cls}" href="${href}" aria-label="${esc(s.name)}, ${hrsT(s.from, s.to)}, ${rangeFor(s.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
-    <div class="t"><div class="n">${esc(s.name)}</div><div class="m"><span>${hrsT(s.from, s.to)}<i></i>${rangeFor(s.hb, r.i)} m</span></div></div>
+  return `<a class="${cls}" href="${href}" aria-label="${esc(s.name)}, ${hrsT(s.from, s.to)}, ${rangeFor(s.hb, r.i)} ${U.hUnit()}, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
+    <div class="t"><div class="n">${esc(s.name)}</div><div class="m"><span>${hrsT(s.from, s.to)}<i></i>${rangeFor(s.hb, r.i)} ${U.hUnit()}</span></div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></a>`;
 }
 function bindInfo(seam) { app.querySelector('[data-info]').onclick = () => sheet('How to read 16 days', infoHtml(seam)); app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true)); }
@@ -116,7 +117,7 @@ function pulseRow(p, dates, lsz) {
   const arrow = `<svg width="11" height="11" viewBox="-7.5 -7.5 15 15" aria-hidden="true"><path d="M0,-6.5 L5,6 L0,3 L-5,6Z" transform="rotate(${(p.peakDir + 180) % 360})" fill="currentColor"/></svg>`;
   return `<div class="pl${tr ? ' trend' : ''}"><i class="rb" style="--t:${best ? tone(rid(best.score, lsz(best))) : 'var(--c-bar)'}"></i><div class="pt">
     <div class="t">${when}${tr ? '<span>trend</span>' : ''}</div>
-    <div class="d">peak ${dow(pd)} ${dnum(pd)} · ${p.peakH.toFixed(1)} m · ${Math.round(p.peakT)} s · ${arrow} ${compass(p.peakDir)} ${Math.round(p.peakDir)}°</div>
+    <div class="d">peak ${dow(pd)} ${dnum(pd)} · ${U.hu(p.peakH)} · ${Math.round(p.peakT)} s · ${arrow} ${compass(p.peakDir)} ${Math.round(p.peakDir)}°</div>
     ${p.lights.slice(0, 3).map(l => { const r = rate(l.score, lsz(l));
       return `<a class="lt press" href="#/spot/${l.spotId}?day=${Math.max(0, dates.indexOf(l.at.slice(0, 10)))}"><b>${r.word}</b><span class="nm">${esc(short(l.name))}</span><span class="dd">${dow(l.at.slice(0, 10))}</span>${ICON.chev}</a>`; }).join('')}
   </div></div>`;

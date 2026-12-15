@@ -526,6 +526,11 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .setc { padding: var(--sp-16) var(--card-pad) var(--sp-8); }
 .setc h2 { font-size: var(--fs-13); font-weight: 700; color: var(--ink3); margin: 0 var(--sp-4) var(--sp-2); }
 .setc .bases { margin-top: 0; }
+.setc + .setc { margin-top: var(--sp-12); }
+.urow { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); min-height: 56px; padding: var(--sp-8) var(--sp-4); }
+.urow + .urow { box-shadow: 0 -1px 0 var(--hair); }
+.urow > span { font-size: var(--fs-15); font-weight: 650; }
+.urow .seg { margin-top: 0; }
 
 /* 16 days header: the sub line and the info button on one row (no title) */
 .bandtop.lh { align-items: flex-start; } .bandtop.lh .sub { margin-top: 0; flex: 1; min-width: 0; align-self: center; font-weight: 650; }

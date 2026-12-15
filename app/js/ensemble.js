@@ -2,6 +2,7 @@
 // spots in two requests, and turns their disagreement into a per-hour confidence 0..1. Pure functions + one fetch.
 // Tested in tests/ensemble.test.mjs (node --test tests/ensemble.test.mjs).
 import { angDist } from './score.js';
+import * as U from './units.js';
 
 const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
 const WEATHER = 'https://api.open-meteo.com/v1/forecast';
@@ -119,7 +120,7 @@ export function confidence(ens, i, leadHours) {
     out.spreadT = range(T);
     out.spreadDir = dirSpread(D);
     wave = mean([1 - clamp01(out.spreadH / 0.5), 1 - clamp01(out.spreadT / 4), 1 - clamp01(out.spreadDir / 45)]);
-    bits.push(`${nWave} wave models within ${range(H).toFixed(1)} m`);
+    bits.push(`${nWave} wave models within ${U.hu(range(H))}`);
     if (out.spreadDir >= 20) bits.push(`swell direction differs ${Math.round(out.spreadDir)}°`);
   }
   if (nWind >= 2) {
@@ -127,7 +128,7 @@ export function confidence(ens, i, leadHours) {
     const parts = [1 - clamp01(out.spreadWind / 10)];
     if (mean(S) >= 5) { out.spreadWindDir = dirSpread(SD); parts.push(1 - clamp01(out.spreadWindDir / 60)); }
     wind = mean(parts);
-    bits.push(`wind models differ ${Math.round(out.spreadWind)} kn`);
+    bits.push(`wind models differ ${U.speedTxt(out.spreadWind)}`);
   }
   if (wave === null && wind === null) {
     out.why = `fewer than 2 models have data for this hour; day ${day}`;

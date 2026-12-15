@@ -2,6 +2,7 @@
 // Input everywhere: entries = [{ spot, m }] with m = model(spot, data) from data.js. Tested in tests/sessions.test.mjs.
 
 import { RANGE_SEP } from './rating.js';
+import * as U from './units.js';
 const pad = n => String(n).padStart(2, '0');
 const HH = n => pad(n);
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
@@ -70,8 +71,8 @@ const tideDirText = w => {
   if (!w.tideDir || !w.tideState) return null;
   return w.tideState === w.tideDir ? `${w.tideWord}, ${w.tideState}: suits this spot` : `${w.tideWord}, ${w.tideState}: this spot prefers ${w.tideDir}`;
 };
-const km = n => `${Math.round(n)} kn`;
-const m1 = n => `${n.toFixed(1)} m`;
+const km = U.speedTxt;   // wind in the chosen unit
+const m1 = U.hu;         // height in the chosen unit
 
 export function explain(s) {
   const w = s.why, hs = s.hours;

@@ -91,6 +91,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   an open sheet or mid-drag). The footer shows the release (update.js BUILD = the number in sw.js CACHE; a test checks).
   Checked in headless Chrome with two local builds: a new release is on screen on the first open; a resumed tab switches
   by itself; offline opens the cached shell. A phone still on a v17-or-older worker sees the old version once more.
+- **Units (Settings > Units):** prefs.height m|ft, prefs.wind kn|km/h|mph, prefs.temp C|F (defaults m, kn, C; rain stays mm). Display only: every value string goes
+  through js/units.js (hv/hu/hRange/hSigned, speed/speedTxt, temp, and niceMax/ticks for chart axes, which are round numbers of the shown unit); the model, score and
+  stored numbers stay metric and in knots, wind words keep their knot thresholds. Feet: 0.5 ft below 10 ft, whole feet above, ranges "3-5"; km/h, mph and F whole numbers.
+  tests/units.test.mjs holds the default-units golden (tests/fixtures/units-default.json, rendered by the code before units existed).
 - **Scores:** one headline per spot and day = the best 2-3 h daylight mean (today: from now on); board row, hero, strip,
   spot hero and the time-of-day tabs use the same rule (store.js `meanOf`). rating.js is unchanged.
 - **Refresh:** data older than 60 min (`MAX_AGE_MS`) is refetched quietly on open, on return to the foreground and on a

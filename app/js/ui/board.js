@@ -8,6 +8,7 @@ import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
 import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, clock, heroTime, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { titleIcon } from './icons.js';
+import * as U from '../units.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
 import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
@@ -70,8 +71,8 @@ function heroHtml(H) {
     <div class="lab when">Best time ${esc(dayLong(H.date, ui.day))}</div>
     <div class="hm"><div class="win${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
-    <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
-      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 36, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
+    <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>${U.hUnit()}</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
+      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 36, { band: true })}${kn(s.windKn)}<u>${U.wUnit()}</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
 }
 // ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
 const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');
@@ -99,9 +100,9 @@ function tracksCard(H) {
   const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
   const rowsT = [
     ['Score', '', `${p.num} · ${hrsT(s.from, s.to)}`, T.score],
-    ['Waves', 'm', `${rangeFor(s.hb, ui.day)} m`, T.waves],
-    ['Wind', 'kn', `${kn(s.windKn)} kn ${windText(s.windKn, s.windKind)}`, T.wind],
-    ['Tide', 'm', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
+    ['Waves', U.hUnit(), `${rangeFor(s.hb, ui.day)} ${U.hUnit()}`, T.waves],
+    ['Wind', U.wUnit(), `${kn(s.windKn)} ${U.wUnit()} ${windText(s.windKn, s.windKind)}`, T.wind],
+    ['Tide', U.hUnit(), hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} ${U.hUnit()}` : 'not forecast', T.tide],
   ];
   const head = (n, unit, val) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span><b>${esc(val)}</b></div>`;
   // the cards are plain (owner: a tap anywhere on the board threw him to the spot screen); the hero and one explicit button
@@ -110,9 +111,9 @@ function tracksCard(H) {
     <a class="openbtn press" href="${href}" data-open><span>Open ${esc(s.name)}</span>${ICON.chev}</a>`;
 }
 // the track scales of one spot over all its days (the same as on its spot screen), kept until the data changes
-let scData = null; const scMemo = new Map();
+let scData = null, scUnits = ''; const scMemo = new Map();
 function scaleOf(id) {
-  if (scData !== S.state.data) { scData = S.state.data; scMemo.clear(); }
+  if (scData !== S.state.data || scUnits !== U.signature()) { scData = S.state.data; scUnits = U.signature(); scMemo.clear(); }
   if (!scMemo.has(id)) {
     const v0 = S.spotView(id, 0, { span: 16 }), n = v0.days.filter(d => d.windows.length).length || 1;
     scMemo.set(id, trackScale(Array.from({ length: n }, (_, d) => ({ hours: d ? S.spotView(id, d, { span: 16 }).hours : v0.hours, rated: v0.spot.ratable })), TREND_FROM, { light: true }));
@@ -124,7 +125,7 @@ function strip() {
     const c = dayInfo(i), on = i === ui.day, t = tier(i) === 'trend', p = scoreParts(c.score, c.size), r = c.hb == null ? null : range(c.hb, t);
     return `<button class="dc press${on ? ' on' : ''}${i === 10 ? ' t0' : ''}" aria-pressed="${on}" data-day="${i}" aria-label="${esc(dayLong(c.date, i))}, best ${p.num}">
       ${dayBar(c.score == null ? null : +p.num, { on, trend: t })}
-      <span class="dn">${i === 0 ? 'Today' : `${dow(c.date)} ${dnum(c.date)}`}</span><span class="ds">${p.num}</span><span class="dh">${r ? `${t ? '~' : ''}${r[1].toFixed(1)}m` : ''}</span></button>`;
+      <span class="dn">${i === 0 ? 'Today' : `${dow(c.date)} ${dnum(c.date)}`}</span><span class="ds">${p.num}</span><span class="dh">${r ? `${t ? '~' : ''}${U.hv(r[1])}${U.hUnit()}` : ''}</span></button>`;
   }).join('')}<a class="dc more press" href="#/long" aria-label="16-day long range">${ICON.cal}<span class="dn">Long</span><span class="dn">range</span></a></div>`;
 }
 
@@ -133,7 +134,7 @@ function rowHtml(r) {
   if (r.score == null) return `<a class="row press" href="${href}">${dial(null, 28)}<div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>no daylight score</span></div></div><div class="sc"><b class="nil">-</b><span>dark</span></div></a>`;
   const h = r.h, W = WINS.find(w => w.id === ui.win), win = W.w || (r.w ? [r.w.from, r.w.to] : null), p = scoreParts(r.score, r.size);
   return `<a class="row press" href="${href}">${dial(relOf(h.windD, r.off), 28)}
-    <div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>${rangeFor(h.hb, ui.day)} m<i></i>${kn(h.wind)} kn</span>${mini(r.hours, win)}</div></div>
+    <div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>${rangeFor(h.hb, ui.day)} ${U.hUnit()}<i></i>${kn(h.wind)} ${U.wUnit()}</span>${mini(r.hours, win)}</div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></a>`;
 }
 // a database spot that is not a built-in spot: no forecast until opened; plain words say how rough its pin / facing are

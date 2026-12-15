@@ -8,11 +8,14 @@ import { readLogs, calibration } from './log.js';
 import { BASES, driveMin, areaOf } from './travel.js';
 import { WINDOWS, offshoreDir } from './score.js';
 import { rate, disp, sortKey, tier } from './rating.js';
+import { setUnits, fromPrefs } from './units.js';
 
 const PREF_KEY = 'surfcast.prefs';
 // look (Appearance) is read by sky.js lookOf: absent means Light
 export const prefs = Object.assign({ units: 'm', base: 'kuta-lombok', maxDrive: 75 },
   (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
+// display units (height, wind, temperature): an install from before has none stored and gets the defaults
+Object.assign(prefs, fromPrefs(prefs)); setUnits(prefs);
 export const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} };
 
 export const state = { data: null, ens: null, entries: [], sessions: [], pulses: [], days: [], loading: false, error: null, extra: {} };

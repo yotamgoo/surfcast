@@ -4,11 +4,12 @@ import * as S from '../store.js';
 import { BUILD } from '../update.js';
 import { RANGE_SEP, RATING, rate, disp, capped, tier, fmtRange, BODY, windCls, windText, range } from '../rating.js';
 import { scale, esc as escD, innerW, textW } from './draw.js';
+import * as U from '../units.js';
 
 export const esc = escD;
 export const hh = h => String(h).padStart(2, '0');
 export const hhmm = h => { if (h == null) return '-'; const m = Math.round(h * 60); return `${hh(Math.floor(m / 60) % 24)}:${hh(m % 60)}`; };
-export const kn = v => (v == null ? '-' : Math.round(v));
+export const kn = v => (v == null ? '-' : U.speed(v));   // the wind figure in the chosen unit (the name is from when it was knots only)
 const C16 = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 export const compass = d => (d == null ? '' : C16[Math.round(((d % 360) + 360) % 360 / 22.5) % 16]);
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -67,7 +68,7 @@ export const dayCol = (date, i) => `<span class="dd"><b>${i === 0 ? 'Today' : do
 export const ageText = m => (m == null ? '' : m < 60 ? `${m} min old` : `${Math.round(m / 60)} h old`);
 // footer age: re-written in place every minute by app.js, so it stays true without a re-render
 // L: conditions a travelling surfer wants, as plain numbers (Celsius, mm); a missing value is left out, never shown as 0
-export const degC = t => (t == null ? null : `${Math.round(t)}°`);
+export const degC = t => (t == null ? null : `${U.temp(t)}°`);   // in the chosen temperature unit
 export const rainTxt = (p, mm) => (p == null && mm == null ? null : [p == null ? null : `${Math.round(p)}%`, mm != null && mm >= .1 ? `${mm < 1 ? mm.toFixed(1) : Math.round(mm)} mm` : null].filter(Boolean).join(' · '));
 // the day's daylight hours in one line for the board: water at the peak hour, the highest rain chance and the daylight total
 export function dayWx(hours, peakHr) {
@@ -114,9 +115,9 @@ export function estimateHtml(hb, trend = false, nowLabel = 'Now') {
   const r = hb == null ? null : range(hb, trend);
   return `<p>Open-ocean swell (Open-Meteo), times this spot's share of the swell window, times a period factor.</p>
     <p>Shown as a range around the estimate: <span class="nw">-20% to +15%</span>. Days 11${RANGE_SEP}16: <span class="nw">-40% to +40%</span>, marked ~.</p>
-    <div class="sk2">Body scale, m</div>
-    ${scale([[0.5, '#E3E8F1'], [0.8, '#C9D5EC'], [1.2, '#A9C0EC'], [1.8, '#7FA2EA'], [2.5, '#4D7FE6'], [3.2, 'var(--c-deep)']], BODY.map(b => (b[1] === 'overhead' ? 'over' : b[1])), hb, sheetW())}
-    ${r ? `<p class="sm">${esc(nowLabel)} ${trend ? '~' : ''}${r[0].toFixed(1)}${RANGE_SEP}${r[1].toFixed(1)} m, ${bodyHigh(hb)}.</p>` : ''}`;
+    <div class="sk2">Body scale, ${U.hUnit()}</div>
+    ${scale([[0.5, '#E3E8F1'], [0.8, '#C9D5EC'], [1.2, '#A9C0EC'], [1.8, '#7FA2EA'], [2.5, '#4D7FE6'], [3.2, 'var(--c-deep)']], BODY.map(b => (b[1] === 'overhead' ? 'over' : b[1])), hb, sheetW(), U.hv)}
+    ${r ? `<p class="sm">${esc(nowLabel)} ${U.hRange(r[0], r[1], trend, RANGE_SEP)} ${U.hUnit()}, ${bodyHigh(hb)}.</p>` : ''}`;
 }
 
 // ---------- bottom sheet (one per page) ----------
