@@ -7,7 +7,7 @@
 import { SEED, makeSpot } from './spots.js';
 import { km } from './travel.js';
 
-export const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim();
 const words = s => new Set(norm(s).split(' ').filter(w => w.length > 2 && !['the', 'pantai', 'beach', 'point', 'reef', 'left', 'right', 'inside', 'outside'].includes(w)));
 
 // How sure the record's spot geometry is. 'unknown' facing = low confidence: no rating is shown for it (see ratable()).
@@ -22,8 +22,9 @@ const fromSeed = s => ({ id: s.id, seedId: s.id, seed: true, name: s.name, alt_n
   type: s.type, dir: s.dir, facing: s.facing, island: s.region, sources: s.sources || [] });
 
 // How strongly a DB record is the same wave as a seed spot: 3 = its name is the seed's name/alt name, 2 = one of its alt names is,
-// 1 = pin within 1.5 km and a shared name word, 0 = different spot.
+// 1 = pin within 1.5 km and a shared name word, 0 = different spot (or more than 50 km apart).
 export function matchScore(seed, rec) {
+  if (km(seed, rec) > 50) return 0;   // a shared name far away is another wave ("The Peak" in Haifa and in Krui is not Uluwatu's)
   const sk = [seed.name, ...(seed.alt_names || [])].map(norm);
   if (sk.includes(norm(rec.name))) return 3;
   if ((rec.alt_names || []).some(a => sk.includes(norm(a)))) return 2;

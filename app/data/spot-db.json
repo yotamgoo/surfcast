@@ -5144,6 +5144,759 @@
    ]
   },
   {
+   "id": "il_nahariya_nahum_sokolow",
+   "name": "Nahum Sokolow",
+   "alt_names": [
+    "נחום סוקולוב",
+    "חוף סוקולוב",
+    "Sokolow"
+   ],
+   "island": "Israel, Nahariya",
+   "lat": 33.00212,
+   "lon": 35.08589,
+   "type": "beach",
+   "dir": "both",
+   "facing": 284,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Nahum-Sokolow-Nahariya"
+   ]
+  },
+  {
+   "id": "il_nahariya_papaya",
+   "name": "Papaya",
+   "alt_names": [
+    "פפאיה",
+    "חוף פפאיה"
+   ],
+   "island": "Israel, Nahariya",
+   "lat": 33.0053,
+   "lon": 35.0871,
+   "type": "beach",
+   "dir": "both",
+   "facing": 288,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Papaya-Nahriya"
+   ]
+  },
+  {
+   "id": "il_nahariya_shavei_tzion",
+   "name": "Shavei Tzion",
+   "alt_names": [
+    "שבי ציון",
+    "חוף שבי ציון",
+    "Shavei Zion"
+   ],
+   "island": "Israel, Shavei Tzion",
+   "lat": 32.98766,
+   "lon": 35.08076,
+   "type": "reef",
+   "dir": "both",
+   "facing": 278,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Shavei-Tzion",
+    "https://www.openstreetmap.org/way/1558209367"
+   ]
+  },
+  {
+   "id": "il_nahariya_betset",
+   "name": "Betset",
+   "alt_names": [
+    "בצת",
+    "חוף בצת",
+    "Betzet"
+   ],
+   "island": "Israel, Betset",
+   "lat": 33.07874,
+   "lon": 35.10502,
+   "type": "beach",
+   "dir": "both",
+   "facing": 273,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Betset",
+    "https://www.openstreetmap.org/way/611672025"
+   ]
+  },
+  {
+   "id": "il_akko_acre",
+   "name": "Acre (Mifalim)",
+   "alt_names": [
+    "עכו",
+    "חוף עכו",
+    "Akko",
+    "Ako",
+    "Mifalim"
+   ],
+   "island": "Israel, Akko",
+   "lat": 32.90803,
+   "lon": 35.08037,
+   "type": "rivermouth",
+   "dir": "both",
+   "facing": 271,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Acre-Mifalim",
+    "https://www.openstreetmap.org/way/146254493"
+   ]
+  },
+  {
+   "id": "il_haifa_bat_galim_casino",
+   "name": "Bat Galim Casino",
+   "alt_names": [
+    "הקזינו",
+    "בת גלים",
+    "קזינו בת גלים",
+    "Casino",
+    "Bat Galim"
+   ],
+   "island": "Israel, Haifa",
+   "lat": 32.83458,
+   "lon": 34.97656,
+   "type": "reef",
+   "dir": "both",
+   "facing": 322,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Bat-Galim",
+    "https://www.openstreetmap.org/way/182191792",
+    "https://www.openstreetmap.org/way/236675574"
+   ]
+  },
+  {
+   "id": "il_atlit_stalbeach",
+   "name": "Stalbeach",
+   "alt_names": [
+    "סטל ביץ'",
+    "חוף סטל",
+    "Stal Beach"
+   ],
+   "island": "Israel, Atlit",
+   "lat": 32.6755,
+   "lon": 34.9288,
+   "type": "beach",
+   "dir": "both",
+   "facing": 263,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Stal-Beach-Haifa"
+   ]
+  },
+  {
+   "id": "il_caesarea_shonit",
+   "name": "Shonit Beach",
+   "alt_names": [
+    "שונית",
+    "חוף שונית",
+    "Shonit"
+   ],
+   "island": "Israel, Caesarea",
+   "lat": 32.48419,
+   "lon": 34.88772,
+   "type": "beach",
+   "dir": "both",
+   "facing": 282,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Shonit-Beach-Caesarea"
+   ]
+  },
+  {
+   "id": "il_netanya_ha_arubot",
+   "name": "Ha-Arubot (Bet Yanai)",
+   "alt_names": [
+    "הארובות",
+    "חוף הארובות",
+    "בית ינאי",
+    "חוף בית ינאי",
+    "Ha Arubot",
+    "Bet Yanay"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.3852,
+   "lon": 34.8618,
+   "type": "beach",
+   "dir": "both",
+   "facing": 284,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Ha-Arubot",
+    "https://www.openstreetmap.org/node/6357921526"
+   ]
+  },
+  {
+   "id": "il_netanya_neurim",
+   "name": "Neurim",
+   "alt_names": [
+    "נעורים",
+    "חוף נעורים",
+    "Neurim Beach",
+    "Neurim Youth Beach"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.3662,
+   "lon": 34.8572,
+   "type": "beach",
+   "dir": "both",
+   "facing": 284,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Neurim-Beach"
+   ]
+  },
+  {
+   "id": "il_netanya_dosim",
+   "name": "Dosim Beach",
+   "alt_names": [
+    "דוסים",
+    "חוף הדוסים",
+    "Dosim"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.34609,
+   "lon": 34.85194,
+   "type": "beach",
+   "dir": "both",
+   "facing": 282,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Dosim-Beach"
+   ]
+  },
+  {
+   "id": "il_netanya_sironit",
+   "name": "Sironit",
+   "alt_names": [
+    "סירונית",
+    "חוף סירונית",
+    "Sironit Beach"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.3241,
+   "lon": 34.84626,
+   "type": "beach",
+   "dir": "both",
+   "facing": 263,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Sironit-Beach",
+    "https://www.openstreetmap.org/relation/7155971"
+   ]
+  },
+  {
+   "id": "il_netanya_ambatia",
+   "name": "Ambatia",
+   "alt_names": [
+    "האמבטיה",
+    "חוף האמבטיה",
+    "Ambatia Beach",
+    "Ha Ambatia"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.3289,
+   "lon": 34.8461,
+   "type": "beach",
+   "dir": "both",
+   "facing": 340,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Ambatia-Beach"
+   ]
+  },
+  {
+   "id": "il_netanya_argaman",
+   "name": "Argaman",
+   "alt_names": [
+    "ארגמן",
+    "חוף ארגמן",
+    "Argaman's Beach",
+    "Green Beach",
+    "חוף הירוק"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.302,
+   "lon": 34.8405,
+   "type": "beach",
+   "dir": "both",
+   "facing": 284,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Argamans-Beach",
+    "https://www.openstreetmap.org/way/37420827"
+   ]
+  },
+  {
+   "id": "il_netanya_poleg",
+   "name": "Poleg",
+   "alt_names": [
+    "פולג",
+    "חוף פולג",
+    "Netanya (Poleg)",
+    "Poleg Beach"
+   ],
+   "island": "Israel, Netanya",
+   "lat": 32.27532,
+   "lon": 34.83257,
+   "type": "beach",
+   "dir": "both",
+   "facing": 285,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Netanya",
+    "https://www.openstreetmap.org/way/32659614"
+   ]
+  },
+  {
+   "id": "il_herzliya_apolonia",
+   "name": "Apolonia",
+   "alt_names": [
+    "אפולוניה",
+    "חוף אפולוניה",
+    "Apollonia"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.19433,
+   "lon": 34.80536,
+   "type": "beach",
+   "dir": "both",
+   "facing": 294,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Apolonia",
+    "https://www.openstreetmap.org/node/14200615862"
+   ]
+  },
+  {
+   "id": "il_herzliya_hasharon",
+   "name": "Hasharon Beach",
+   "alt_names": [
+    "חוף השרון",
+    "השרון",
+    "Zvulun Beach",
+    "זבולון"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.18034,
+   "lon": 34.80175,
+   "type": "beach",
+   "dir": "both",
+   "facing": 284,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Hasharon-Beach"
+   ]
+  },
+  {
+   "id": "il_herzliya_bagira",
+   "name": "Bagira Beach",
+   "alt_names": [
+    "בגירה",
+    "חוף בגירה",
+    "Bagira"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.1777,
+   "lon": 34.8007,
+   "type": "beach",
+   "dir": "both",
+   "facing": 283,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Bagira"
+   ]
+  },
+  {
+   "id": "il_herzliya_dabush",
+   "name": "Dabush",
+   "alt_names": [
+    "דבוש",
+    "חוף דבוש"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.1736,
+   "lon": 34.799,
+   "type": "beach",
+   "dir": "both",
+   "facing": 296,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Dabush"
+   ]
+  },
+  {
+   "id": "il_herzliya_marina",
+   "name": "Marina (Herzliya)",
+   "alt_names": [
+    "מרינה",
+    "חוף המרינה",
+    "Marina Beach"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.167,
+   "lon": 34.7967,
+   "type": "beach",
+   "dir": "both",
+   "facing": 286,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Marina_2"
+   ]
+  },
+  {
+   "id": "il_herzliya_haambatia",
+   "name": "Haambatia (Herzliya)",
+   "alt_names": [
+    "האמבטיה",
+    "חוף האמבטיה",
+    "Hadromy",
+    "הדרומי",
+    "Hadromy Marina Beach"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.15422,
+   "lon": 34.79372,
+   "type": "beach",
+   "dir": "both",
+   "facing": 279,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Haambatia-Herzliya"
+   ]
+  },
+  {
+   "id": "il_telaviv_antenot",
+   "name": "Antenot (HaRadar)",
+   "alt_names": [
+    "אנטנות",
+    "הראדר",
+    "הבסיס",
+    "Ha Radar",
+    "Ha Basiz",
+    "Antenot"
+   ],
+   "island": "Israel, Herzliya",
+   "lat": 32.1308,
+   "lon": 34.786,
+   "type": "other",
+   "dir": "both",
+   "facing": 287,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Antenot"
+   ]
+  },
+  {
+   "id": "il_telaviv_danger",
+   "name": "Danger",
+   "alt_names": [
+    "דנג'ר",
+    "חוף דנג'ר"
+   ],
+   "island": "Israel, Tel Aviv",
+   "lat": 32.113,
+   "lon": 34.7763,
+   "type": "other",
+   "dir": "both",
+   "facing": 315,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Danger"
+   ]
+  },
+  {
+   "id": "il_telaviv_gordon",
+   "name": "Gordon",
+   "alt_names": [
+    "גורדון",
+    "חוף גורדון",
+    "Gordon Beach"
+   ],
+   "island": "Israel, Tel Aviv",
+   "lat": 32.08322,
+   "lon": 34.7667,
+   "type": "beach",
+   "dir": "both",
+   "facing": 274,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Gordon-Beach",
+    "https://www.openstreetmap.org/way/183536462"
+   ]
+  },
+  {
+   "id": "il_batyam_al_gal",
+   "name": "Al Gal (Bat Yam)",
+   "alt_names": [
+    "אל גל",
+    "בת ים",
+    "חוף בת ים",
+    "Al Gal",
+    "Bat Yam",
+    "Tubego Beach"
+   ],
+   "island": "Israel, Bat Yam",
+   "lat": 32.0112,
+   "lon": 34.735,
+   "type": "beach",
+   "dir": "both",
+   "facing": 285,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Al-Gal"
+   ]
+  },
+  {
+   "id": "il_batyam_ha_golshim",
+   "name": "Ha Golshim",
+   "alt_names": [
+    "הגולשים",
+    "חוף הגולשים",
+    "Surfers Beach"
+   ],
+   "island": "Israel, Bat Yam",
+   "lat": 32.0262,
+   "lon": 34.7392,
+   "type": "beach",
+   "dir": "both",
+   "facing": 291,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Ha-Golshim"
+   ]
+  },
+  {
+   "id": "il_palmachim_htzinorot",
+   "name": "Palmachim (Htzinorot)",
+   "alt_names": [
+    "פלמחים",
+    "הצינורות",
+    "חוף פלמחים",
+    "Palmachim",
+    "Tzinorot"
+   ],
+   "island": "Israel, Palmachim",
+   "lat": 31.939,
+   "lon": 34.7055,
+   "type": "beach",
+   "dir": "both",
+   "facing": 294,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Palmachim-Htzinorot",
+    "https://www.openstreetmap.org/way/127788822"
+   ]
+  },
+  {
+   "id": "il_ashdod_hshover",
+   "name": "Ashdod Port (Hshover)",
+   "alt_names": [
+    "השובר",
+    "חוף השובר",
+    "נמל אשדוד",
+    "Ashdod Hshover"
+   ],
+   "island": "Israel, Ashdod",
+   "lat": 31.8175,
+   "lon": 34.63958,
+   "type": "other",
+   "dir": "both",
+   "facing": 317,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Ashdod-hshover"
+   ]
+  },
+  {
+   "id": "il_ashdod_hilton",
+   "name": "Hilton (Ashdod)",
+   "alt_names": [
+    "הילטון אשדוד",
+    "חוף הילטון אשדוד",
+    "Hilton Ashdod"
+   ],
+   "island": "Israel, Ashdod",
+   "lat": 31.8554,
+   "lon": 34.6592,
+   "type": "reef",
+   "dir": "both",
+   "facing": 294,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Hilton_2"
+   ]
+  },
+  {
+   "id": "il_ashdod_hakshtot",
+   "name": "Hakshtot (Ashdod)",
+   "alt_names": [
+    "הקשתות",
+    "חוף הקשתות",
+    "Hakshatot",
+    "Arches Beach"
+   ],
+   "island": "Israel, Ashdod",
+   "lat": 31.79894,
+   "lon": 34.63047,
+   "type": "beach",
+   "dir": "both",
+   "facing": 287,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Hakshtot-Ashdod",
+    "https://www.openstreetmap.org/node/6700359359"
+   ]
+  },
+  {
+   "id": "il_ashdod_dromi",
+   "name": "Dromi (Ashdod)",
+   "alt_names": [
+    "הדרומי",
+    "חוף הדרומי",
+    "Dromi",
+    "Gil Beach",
+    "חוף גיל"
+   ],
+   "island": "Israel, Ashdod",
+   "lat": 31.79212,
+   "lon": 34.62639,
+   "type": "beach",
+   "dir": "both",
+   "facing": 321,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Dromi-Ashdod",
+    "https://www.openstreetmap.org/node/6700359360"
+   ]
+  },
+  {
+   "id": "il_ashdod_igolim",
+   "name": "Igolim (Ashdod)",
+   "alt_names": [
+    "העיגולים",
+    "חוף העיגולים",
+    "Igolim"
+   ],
+   "island": "Israel, Ashdod",
+   "lat": 31.7732,
+   "lon": 34.6166,
+   "type": "beach",
+   "dir": "both",
+   "facing": 295,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Igolim-Ashdod"
+   ]
+  },
+  {
+   "id": "il_ashkelon_shimshon",
+   "name": "Ashkelon Shimshon",
+   "alt_names": [
+    "אשקלון שמשון",
+    "שמשון",
+    "חוף שמשון",
+    "Shimshon"
+   ],
+   "island": "Israel, Ashkelon",
+   "lat": 31.666,
+   "lon": 34.545,
+   "type": "beach",
+   "dir": "both",
+   "facing": 301,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Ashkelon"
+   ]
+  },
+  {
+   "id": "il_ashkelon_tayelet",
+   "name": "Ashkelon Tayelet",
+   "alt_names": [
+    "טיילת אשקלון",
+    "הטיילת",
+    "Tayelet"
+   ],
+   "island": "Israel, Ashkelon",
+   "lat": 31.6844,
+   "lon": 34.5583,
+   "type": "beach",
+   "dir": "both",
+   "facing": 338,
+   "facing_confidence": "low",
+   "facing_is_estimate": true,
+   "pin_precision": "approx",
+   "sources": [
+    "https://www.surf-forecast.com/breaks/Tayelet"
+   ]
+  },
+  {
    "id": "jp_ichinomiya_taito",
    "name": "Taito",
    "alt_names": [

@@ -69,7 +69,7 @@ test('search order: match quality first, displayed score breaks ties, caption co
   assert.equal(searchSpots('ekas', { limit: 2 }).shown, 2);
 });
 
-test('published: loadSpotDb reads the file on the public host too; the shipped file gives 17 seed + 540 database-only entries', async () => {
+test('published: loadSpotDb reads the file on the public host too; the shipped file gives 17 seed + 577 database-only entries', async () => {
   const { loadSpotDb, dbSource, SPOT_DB_PUBLIC, dbList } = await import('../app/js/spotdb.js');
   assert.equal(SPOT_DB_PUBLIC, true);
   const body = readFileSync(new URL('../app/data/spot-db.json', import.meta.url), 'utf8');
@@ -79,8 +79,8 @@ test('published: loadSpotDb reads the file on the public host too; the shipped f
   await loadSpotDb();
   globalThis.fetch = f; delete globalThis.location;
   assert.equal(called, 1); assert.equal(dbSource(), 'db');
-  assert.equal(JSON.parse(body).spots.length, 565);
-  assert.equal(dbList().length, 557, '17 seed spots + 540 database-only; the other 25 records are seed spots');
+  assert.equal(JSON.parse(body).spots.length, 599);
+  assert.equal(dbList().length, 594, '17 seed spots + 577 database-only; the other 22 records are seed spots');
   assert.ok(dbList().every(r => !/[\u2013\u2014]/.test(r.name)), 'no long dash in any shown name');
   assert.ok(dbList().some(r => r.group === 'Portugal' && /^Portugal, /.test(r.island)), 'outside Indonesia results group by country');
 });
@@ -102,4 +102,30 @@ test('search: at equal match and score the spot nearer the home base comes first
   const kuta = { lat: -8.8955, lon: 116.283 }, kmTo = r => Math.hypot(r.lat - kuta.lat, r.lon - kuta.lon);
   const names = searchSpots('zed', { list: db, near: kmTo }).groups.flatMap(g => g.hits.map(h => h.rec.name));
   assert.deepEqual(names, ['Zed Near Reef', 'Zed Far Point']);
+});
+
+test('Israel spots: found by English name and by Hebrew name, shipped unrated', async () => {
+  const recs = JSON.parse(readFileSync(new URL('../app/data/spot-db.json', import.meta.url), 'utf8')).spots;
+  const il = recs.filter(r => r.id.startsWith('il_'));
+  assert.equal(il.length, 46);
+  assert.equal(new Set(recs.map(r => r.id)).size, recs.length, 'ids are unique');
+  setDb(recs);
+  const find = (q, id) => searchSpots(q).groups.flatMap(g => g.hits).some(h => h.rec.id === id);
+  for (const [en, he, id] of [['Gordon', 'גורדון', 'il_telaviv_gordon'], ['Poleg', 'פולג', 'il_netanya_poleg'], ['Hakshtot', 'הקשתות', 'il_ashdod_hakshtot'], ['Hilton', 'הילטון', 'il_telaviv_hilton'], ['Bat Galim Casino', 'קזינו', 'il_haifa_bat_galim_casino'], ['Shimshon', 'שמשון', 'il_ashkelon_shimshon']]) {
+    assert.ok(find(en, id), en + ' by English name'); assert.ok(find(he, id), en + ' by Hebrew name');
+  }
+  assert.ok(il.filter(r => r.facing_confidence === 'low').length >= 34, 'the 34 new spots carry a low facing');
+  assert.equal(norm('הילטון'), 'הילטון', 'Hebrew letters survive norm');
+  for (const r of il) { if (r.facing_confidence === 'low') assert.equal(facingOf(r), 'unknown', r.id + ' ships unrated'); assert.ok(r.alt_names.some(a => /[\u0590-\u05ff]/.test(a)), r.id + ' has a Hebrew name'); assert.ok(r.sources.length >= 1 && r.sources.every(u => !/google/i.test(u))); }
+});
+test('a shared name far away is another wave: "The Peak" in Haifa and in Krui stay their own rows, not Uluwatu', async () => {
+  const fs = await import('node:fs'), m = await import('../app/js/spotdb.js');
+  const recs = JSON.parse(fs.readFileSync(new URL('../app/data/spot-db.json', import.meta.url))).spots;
+  const L = m.buildDb(recs), ids = new Set(L.filter(x => !x.seed).map(x => x.id));
+  for (const id of ['il_haifa_the_peak', 'id_sumatra_the_peak_krui']) assert.ok(ids.has(id), id);
+  const ulu = L.find(x => x.seed && x.name === 'Uluwatu');
+  assert.ok(!['il_haifa_the_peak', 'id_sumatra_the_peak_krui'].includes(ulu.dbId), 'Uluwatu keeps its own record');
+  m.setDb(recs);
+  const hits = m.searchSpots('Israel').groups.flatMap(g => g.hits.map(h => h.rec.id));
+  assert.equal(hits.filter(id => id.startsWith('il_')).length, recs.filter(r => r.id.startsWith('il_')).length, 'every Israel spot is found by "Israel"');
 });
