@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
+import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, clock, heroTime, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { titleIcon } from './icons.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
 import { skyAt, applySky } from '../sky.js';
@@ -15,8 +15,9 @@ import { BASES, driveMin, km } from '../travel.js';
 
 // time-of-day tabs: "Best", then each scoring window by its hours (score.js WINDOWS), its word kept for screen readers
 const WINS = [{ id: 'best', label: 'Best' }, ...WINDOWS.map(w => ({ id: w.id, word: w.label, w: [w.from, w.to] }))];
-const tabText = W => (W.w ? hrs(W.w[0], W.w[1]) : W.label);
-const tabAria = W => (W.w ? `${W.word}, ${hh(W.w[0])} to ${hh(W.w[1])}` : W.label);
+// the time-of-day capsules say the window's word (five ":00" ranges would not fit at 360); the caption under them gives its hours
+const tabText = W => (W.w ? W.word : W.label);
+const tabAria = W => (W.w ? `${W.word}, ${clock(W.w[0])} to ${clock(W.w[1])}` : `${W.label} time at each spot`);
 const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false };   // more: list expanded, kept for the visit
 const TOP = 5;   // spots shown before "All N spots"
 let app = null, ctx = null, cache = new Map(), reach = null;
@@ -57,14 +58,17 @@ function heroHtml(H) {
   if (!H) {
     const late = ui.day === 0;
     return `<div class="hero none"><div class="lab">${late ? 'Today' : esc(dayLong(S.dayDates()[ui.day], ui.day))}</div>
-      <div class="msg">${late ? 'No daylight window left' : 'Nothing within reach'}</div><div class="lab">${late ? 'Pick a day below' : `within ${S.prefs.maxDrive} min of <button class="basebtn press" type="button" data-base aria-haspopup="dialog">${esc(S.base().name)}${ICON.chev}</button>`}</div></div>`;
+      <div class="msg">${late ? 'No daylight window left' : 'Nothing within reach'}</div><div class="lab">${late ? 'Pick a day below' : `near <button class="basebtn press" type="button" data-base aria-haspopup="dialog">${esc(S.base().name)}${ICON.chev}</button>`}</div></div>`;
   }
   const { s, v, ph, p, weak } = H;
-  // the home base is named and tappable: "Best near Kuta" opens the base sheet; the rest of the hero opens the spot (the
-  // chevron after its name says so)
-  return `<div class="hero"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">${weak ? 'Best hours' : 'Best'} near ${esc(baseShort(S.base()))}${ICON.chev}</button> ${esc(dayLong(H.date, ui.day))} · ${s.drive} min drive</div>
-    <a class="herolink press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}">
-    <div class="hm"><div class="win${weak ? ' weak' : ''}">${hrs(s.from, s.to)}</div>
+  // each label sits on what it names (owner: "What does this 06-08 symbolise?"): the home base on its own line ("Near Bukit",
+  // tappable, opens the base sheet), then "Best time tomorrow" right over the time, the time as clock time beside the score,
+  // then the spot (the chevron after its name says the rest of the hero opens it). No drive time (owner: "no need for it").
+  const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, 72);
+  return `<div class="hero"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">Near ${esc(baseShort(S.base()))}${ICON.chev}</button></div>
+    <a class="herolink press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}, best time ${esc(dayLong(H.date, ui.day))} ${T.aria}">
+    <div class="lab when">Best time ${esc(dayLong(H.date, ui.day))}</div>
+    <div class="hm"><div class="win${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
       <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 36, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
@@ -73,7 +77,7 @@ function heroHtml(H) {
 const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');
 function baseSheet() {
   const cur = S.base(), n = b => S.state.entries.filter(e => { const m = driveMin(b, e.spot); return m != null && m <= S.prefs.maxDrive; }).length;
-  sheet('Home base', `<p>"Best near" ranks the spots within ${S.prefs.maxDrive} min drive of your base. Drive times are an estimate: straight line x 1.5 for the roads at 35 km/h, plus 5 min.</p>
+  sheet('Home base', `<p>The board ranks the spots near your base.</p>
     <div class="bases" role="radiogroup" aria-label="Home base">${BASES.map(b => `<button class="press" type="button" role="radio" aria-checked="${b.id === cur.id}" data-pick="${b.id}">
       <span><b>${esc(b.name)}</b><small>${n(b)} spots in reach</small></span>${b.id === cur.id ? ICON.check : ''}</button>`).join('')}</div>`);
   document.querySelectorAll('[data-pick]').forEach(btn => btn.onclick = () => {
@@ -94,7 +98,7 @@ function tracksCard(H) {
   const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= T.h0 && e.hr <= T.h1);
   const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
   const rowsT = [
-    ['Score', '', `${p.num} · ${hrs(s.from, s.to)}`, T.score],
+    ['Score', '', `${p.num} · ${hrsT(s.from, s.to)}`, T.score],
     ['Waves', 'm', `${rangeFor(s.hb, ui.day)} m`, T.waves],
     ['Wind', 'kn', `${kn(s.windKn)} kn ${windText(s.windKn, s.windKind)}`, T.wind],
     ['Tide', 'm', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
@@ -164,7 +168,7 @@ function render() {
     ${dayCard(H)}
     ${strip()}
     <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}" aria-label="${tabAria(w)}">${tabText(w)}</button>`).join('')}</div></div>
-    <div class="cap"><span>${all.length} spots · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
+    <div class="cap"><span>${all.length} spots · ${W.w ? hrsT(W.w[0], W.w[1]) : 'best time at each spot'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
       <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
     <div class="card rows" id="spotrows">${(ui.more ? all : all.slice(0, TOP)).map(rowHtml).join('')}${all.length > TOP ? `<button class="morebtn press" type="button" aria-expanded="${ui.more}" aria-controls="spotrows" data-more>${ui.more ? 'Show less' : `All ${all.length} spots`}${ICON.chev}</button>` : ''}</div>
     ${foot()}
@@ -178,7 +182,7 @@ function renderSearch(n) {
   const near = id => { const e = S.state.entries.find(x => x.spot.id === id), m = e && driveMin(S.base(), e.spot); return m != null && m <= S.prefs.maxDrive; };
   const dist = id => { const e = S.state.entries.find(x => x.spot.id === id); return e ? km(S.base(), e.spot) : 1e9; };
   const byNear = [...all].sort((a, b) => near(b.id) - near(a.id) || (near(a.id) ? rk(b) - rk(a) : dist(a.id) - dist(b.id)));
-  const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[ui.day], ui.day)} · ${W.w ? hrs(W.w[0], W.w[1]) : 'best window'}`;
+  const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[ui.day], ui.day)} · ${W.w ? hrsT(W.w[0], W.w[1]) : 'best time'}`;
   let body;
   if (!ui.q) body = `<div class="card rows"><div class="gh"><span>Near ${esc(baseShort(S.base()))} first</span><span>${esc(when)}</span></div>${byNear.map(rowHtml).join('')}</div>`;
   else if (res.total) body = `<div class="card rows">${res.groups.map(g => `<div class="gh"><span>${esc(g.group)}</span><span>${g.hits.length}</span></div>${g.hits.map(h => {

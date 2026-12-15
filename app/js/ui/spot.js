@@ -8,8 +8,7 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
-import { isFar } from '../travel.js';
+import { esc, hh, hhmm, clock, hrsT, heroTime, bandW, scoreW, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discHtml } from '../sat.js';
 import { dbList } from '../spotdb.js';
@@ -48,7 +47,7 @@ function render() {
   const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || own : null;
   // the "now" card (P: it no longer follows a cursor): now for today, the best window's first hour for another day
   ui.nowHr = isToday ? Math.floor(nowH()) : (sess?.from ?? bestW(v.days[ui.day])?.hr ?? 9);
-  const sub = [sp.region, [sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot', sp.drive != null ? `${sp.drive} min drive` : isFar(S.base(), sp) ? '' : 'boat'].filter(Boolean).map(esc).join(' · ');
+  const sub = [sp.region, [sp.type, sp.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot'].filter(Boolean).map(esc).join(' · ');
   app.innerHTML = `
   <div class="minibar" aria-hidden="true"><a href="${backHref()}" class="mb-back press" data-back tabindex="-1">${ICON.back}</a><span class="nm">${esc(sp.name)}</span><button class="mb-info press" data-facts tabindex="-1" aria-label="Spot facts">${ICON.info}</button></div>
   ${band(`${nav(true)}${statusBanner(ctx.state)}<h1>${esc(sp.name)}</h1><div class="sub">${sub}</div>${sp.db ? `<div class="sub tags">${approxTags(sp)}</div>` : ''}${heroHtml(v, sess, rated)}`)}
@@ -92,7 +91,9 @@ function heroHtml(v, s, rated) {
   }
   if (!s) return `<div class="hero sp"><div class="bw"><small>${ui.day === 0 ? 'Today' : esc(when)}</small><b class="msg">No daylight window left</b></div></div>`;
   const p = scoreParts(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size), weak = p.r === 'n' || p.r < 2;
-  return `<div class="hero sp"><button class="bw press" data-gohr="${s.from}" aria-label="Scroll the graphs to the best window"><small>${weak ? 'Best hours' : 'Best'} ${esc(when)}</small><b${weak ? ' class="weak"' : ''}>${hrs(s.from, s.to)}</b></button>
+  // "Best time today" right over the time, the time as clock time beside the score (owner: "What does this 06-08 symbolise?")
+  const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, 58);
+  return `<div class="hero sp"><button class="bw press" data-gohr="${s.from}" aria-label="Best time ${esc(when)}, ${T.aria}: scroll the graphs to it"><small>Best time ${esc(when)}</small><b class="tm${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</b></button>
     <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>`;
 }
 const weakSess = (v, s) => { if (!s) return true; const p = scoreParts(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size); return p.r === 'n' || p.r < 2; };
@@ -227,8 +228,8 @@ function dayRow(r) {
   if (r.score == null) return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, no daylight window left">${dayCol(r.date, r.i)}
       <div class="t"><div class="n">No window</div><div class="m"><span>no daylight left</span></div></div><div class="sc"><b class="nil">-</b><span>night</span></div></button>`;
   const p = scoreParts(r.score, r.size);
-  return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, best ${hrs(r.from, r.to)}, ${rangeFor(r.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
-    <div class="t"><div class="n">${hrs(r.from, r.to)}</div><div class="m"><span>${rangeFor(r.hb, r.i)} m${windHtml(relOf(r.windD, r.off), false)}</span></div></div>
+  return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, best ${clock(r.from)} to ${clock(r.to)}, ${rangeFor(r.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
+    <div class="t"><div class="n">${hrsT(r.from, r.to)}</div><div class="m"><span>${rangeFor(r.hb, r.i)} m${windHtml(relOf(r.windD, r.off), false)}</span></div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></button>`;
 }
 function daysCard() {

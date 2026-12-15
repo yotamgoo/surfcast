@@ -3,7 +3,7 @@
 import * as S from '../store.js';
 import { BUILD } from '../update.js';
 import { RANGE_SEP, RATING, rate, disp, capped, tier, fmtRange, BODY, windCls, windText, range } from '../rating.js';
-import { scale, esc as escD, innerW } from './draw.js';
+import { scale, esc as escD, innerW, textW } from './draw.js';
 
 export const esc = escD;
 export const hh = h => String(h).padStart(2, '0');
@@ -18,7 +18,23 @@ export const dayName = (iso, i) => (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : dow(i
 export const dayLong = (iso, i) => (i === 0 ? 'today' : i === 1 ? 'tomorrow' : `${dow(iso)} ${dnum(iso)}`);
 export const windWord = (k, kind) => (kind || windCls(k, kind) === 'glassy' ? windText(k, kind) : '');
 export const rangeFor = (hb, dayIndex) => fmtRange(hb, tier(dayIndex) === 'trend');
-export const hrs = (a, b) => `${hh(a)}${RANGE_SEP}${hh(b)}`;
+export const hrs = (a, b) => `${hh(a)}${RANGE_SEP}${hh(b)}`;   // short form: only where a word right beside it names the window
+// clock time (owner: "What does this 06-08 symbolise?"): an hour range shown to him reads as times of day, "06:00-08:00"
+export const clock = h => `${hh(h)}:00`;
+export const hrsT = (a, b) => `${clock(a)}${RANGE_SEP}${clock(b)}`;
+// the band's big time beside the score: the hours large with ":00" small and raised ('raised', the default), or the plain
+// clock form ('full'), its size the largest that fits `avail` px (at most `max`, at least 28)
+export const HERO_TIME = 'raised';
+export function heroTime(a, b, avail, max, form = HERO_TIME) {
+  const full = form === 'full', text = full ? hrsT(a, b) : `${hh(a)}${RANGE_SEP}${hh(b)}`;
+  const per = (textW(text, 100, 700) * .96 + (full ? 0 : 2 * textW(':00', 42, 650))) / 100;   // .96: the -.04em tracking
+  const size = Math.max(28, Math.min(max, Math.floor(avail / per)));
+  const html = full ? text : `${hh(a)}<sup>:00</sup>${RANGE_SEP}${hh(b)}<sup>:00</sup>`;
+  return { html, size, aria: `${clock(a)} to ${clock(b)}` };
+}
+// the band's content width and the score block beside the time ("10.0/10" over its word)
+export const bandW = () => vw() - 32;
+export const scoreW = p => Math.max(textW(p.num, 40, 700) * .97 + textW('/10', 14, 600) + 2, textW(p.word || '', 13, 650)) + 4;
 export const vw = () => Math.min(480, document.documentElement.clientWidth || innerWidth || 390);
 export const cardW = (pad) => innerW(vw(), pad);
 

@@ -98,8 +98,14 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   fails or the phone is offline; after any attempt the next automatic one waits 15 min (Retry is not held). One refresh = 5 Open-Meteo requests for all 17 seed spots (forecast: marine, GFS-Wave,
   weather; ensemble: marine, weather), about 140 weighted calls by Open-Meteo's counting (estimate). Database spots are
   never fetched in bulk: only one that is opened, which then refreshes on its own 60-minute clock while held this visit.
-- **Home base:** the hero label "Best near Kuta" opens a sheet of the three bases (Kuta Lombok, Canggu, Bukit); the choice
-  is kept in prefs (localStorage); no location prompt. "In reach" = drive <= 75 min by the travel.js rule.
+- **Home base:** the hero's first line "Near Kuta" opens a sheet of the three bases (Kuta Lombok, Canggu, Bukit); the choice
+  is kept in prefs (localStorage); no location prompt. "In reach" = drive <= 75 min by the travel.js rule, used only behind
+  the scenes: no drive minutes, "boat" or drive rule is shown anywhere (owner: "Drop the distance, no need for it").
+- **Hour ranges read as clock time** (owner: "What does this 06-08 symbolise?"): the hero says "Best time tomorrow" (today,
+  Thu 17) right over the time, the hours large with ":00" small and raised (kit.js heroTime, sized to fit beside the score;
+  the plain "06:00-08:00" form would fall to about 38 px at 360). Elsewhere "06:00-08:00" (kit.js hrsT): spot day rows, the
+  16 days, the score card's header, the board caption and search. The board's time-of-day capsules show the window's word
+  (Best, Dawn, Morning, Midday, Late) and the caption under them its hours; the table view keeps "06-09" under its word.
 - **V16 design rules** (approved mock-ups in the private folder design/v16/; they replace V10's look and the old no-gradient, no-glass rule):
   - One blue sea band at the top of each screen (gradient `--band-top` to `--band-low`, wave edge in the page colour) holding
     search or nav, the status banner and the hero. The page under it is white; the first card overlaps the band.

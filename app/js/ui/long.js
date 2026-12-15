@@ -4,7 +4,7 @@
 // list) and "All spots by day" (spot x day grid of daily best ratings). Shades are the one blue family.
 import * as S from '../store.js';
 import { rate, rid, tier, TREND_FROM } from '../rating.js';
-import { esc, dow, dnum, compass, ICON, band, sheet, TREND_BIAS, statusBanner, cardW, dayCol, scoreParts, wordHtml, rangeFor, hrs } from './kit.js';
+import { esc, dow, dnum, compass, ICON, band, sheet, TREND_BIAS, statusBanner, cardW, dayCol, scoreParts, wordHtml, rangeFor, hrsT } from './kit.js';
 import { tone, textW } from './draw.js';
 
 let app = null, ctx = null, me = null;
@@ -29,7 +29,7 @@ function render() {
     <b>${title}</b><span>${aside}</span>${ICON.chev}</button>${open.has(id) ? `<div class="xpb" id="xp-${id}">${body()}</div>` : ''}</section>`;
   app.innerHTML = `
   ${me ? `<div class="minibar" aria-hidden="true"><a href="#/spot/${me}" class="mb-back press" tabindex="-1">${ICON.back}</a><span class="nm">16 days</span><span class="mb-info"></span></div>` : ''}
-  ${band(`${head(`<span class="nw">Best spot each day</span> <span class="nw">within ${S.prefs.maxDrive} min of ${esc(S.base().name)}</span>`)}${statusBanner(ctx.state)}`, 'short')}
+  ${band(`${head(`<span class="nw">Best spot each day</span> <span class="nw">near ${esc(S.base().name)}</span>`)}${statusBanner(ctx.state)}`, 'short')}
   <main class="page">
     <section class="card ldays"><div class="dl">${rd.map(r => (r.i === TREND_FROM ? `<div class="dsub"><b>Trend, lower confidence</b>
       <span>Tide is not scored and <span class="nw">GFS-Wave</span> periods run long: read these as swell or no swell.</span></div>` : '') + dayRow(r)).join('')}</div></section>
@@ -46,13 +46,13 @@ function dayRow(r) {
   if (!r.s) { const msg = r.i === 0 ? 'No daylight window left' : 'Nothing within reach';
     return `<a class="${cls}" href="${href}" aria-label="${esc(msg)}">${dayCol(r.date, r.i)}<div class="t"><div class="n nil">${msg}</div></div><div class="sc"><b class="nil">-</b></div></a>`; }
   const s = r.s, p = scoreParts(s.score, r.size);
-  return `<a class="${cls}" href="${href}" aria-label="${esc(s.name)}, ${hrs(s.from, s.to)}, ${rangeFor(s.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
-    <div class="t"><div class="n">${esc(s.name)}</div><div class="m"><span>${hrs(s.from, s.to)}<i></i>${rangeFor(s.hb, r.i)} m</span></div></div>
+  return `<a class="${cls}" href="${href}" aria-label="${esc(s.name)}, ${hrsT(s.from, s.to)}, ${rangeFor(s.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
+    <div class="t"><div class="n">${esc(s.name)}</div><div class="m"><span>${hrsT(s.from, s.to)}<i></i>${rangeFor(s.hb, r.i)} m</span></div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></a>`;
 }
 function bindInfo(seam) { app.querySelector('[data-info]').onclick = () => sheet('How to read 16 days', infoHtml(seam)); app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true)); }
 const infoHtml = seam => `
-  <p><b>The list</b>: for each day, the best 2-3 hours at any spot within ${S.prefs.maxDrive} min of your home base, the same pick as the board for that day. Tap a day to open the board on it.</p>
+  <p><b>The list</b>: for each day, the best 2-3 hours at any spot near your home base, the same pick as the board for that day. Tap a day to open the board on it.</p>
   <p><b>Swell pulses</b>: bars are the open-ocean swell as the day's maximum, with its period in seconds; hatched bars are the trend days. Bands run from a pulse's arrival to its fade, in the shade of the best spot it lights; the ringed dot is the peak. Pulses: rise of 1.5x or more and a peak of 0.9 m or more; none are counted at the model seam.</p>
   <p><b>All spots by day</b>: each spot's best rating per day, lighter to deeper blue for Skip, Weak, Surfable, Fun, Firing. Days 1-3 are full cells, days 4-10 shorter (lower confidence), days 11-16 outlined (trend, rates high).</p>
   <p>Days 1 to about 9: Open-Meteo best-match wave model; from ${seam ? dow(seam.slice(0, 10)) + ' ' + dnum(seam.slice(0, 10)) : 'about day 10'} on NCEP <span class="nw">GFS-Wave</span> only; wind from the 16-day forecast.

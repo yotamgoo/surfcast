@@ -65,6 +65,9 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .hero .hm { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-12); margin-top: var(--sp-4); }
 .win { font-size: var(--fs-72); font-weight: 700; line-height: .9; letter-spacing: -.04em; white-space: nowrap; }
 .win.weak, .bw b.weak { opacity: .8; }
+/* the big time as clock time (owner: "What does this 06-08 symbolise?"): the hours large, ":00" small and raised beside each */
+.win sup, .bw b sup { font-size: .42em; font-weight: 650; line-height: 0; vertical-align: 1.05em; letter-spacing: 0; margin-left: .05em; }
+.hero .lab.when { margin-top: var(--sp-12); }
 .score { flex: none; text-align: right; white-space: nowrap; }
 .score b { display: block; font-size: var(--fs-40); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
 .score b small { font-size: var(--fs-14); font-weight: 600; color: var(--on-band2); margin-left: var(--sp-2); letter-spacing: 0; }
