@@ -13,6 +13,7 @@ import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discHtml } from '../sat.js';
 import { dbList } from '../spotdb.js';
+import { icon, titleIcon } from './icons.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
@@ -124,7 +125,7 @@ function nowCard(v, isToday, s) {
       <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span data-windw="${esc(windLine(h, rated))}">${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
       <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}${(!blocked || pic) && sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
     </div>
-    <div class="tline"><span>Tide</span><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
+    <div class="tline">${icon('tide', 20, 'Tide')}<b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
 }
 // once the dial goes, the wind column names its subject as the swell one does ("Wind offshore", "Wind from S"; a calm hour
 // "Glassy"); beside a dial it keeps the short word, which the dial already frames (the longer one wraps there)
@@ -141,8 +142,9 @@ function swDial(v, h) {
 }
 // L: water, air, rain and UV at the cursor hour, one slim row of plain numbers; a value the forecast lacks is left out
 function wxStrip(h) {
-  const it = [['Water', degC(h.sst)], ['Air', degC(h.temp)], ['Rain', rainTxt(h.rainP, h.rain)], ['UV', h.uv == null ? null : String(Math.round(h.uv))]].filter(([, x]) => x);
-  return it.length ? `<div class="wxs">${it.map(([k, x]) => `<div><span>${k}</span><b>${x}</b></div>`).join('')}</div>` : '';
+  const it = [['Water', degC(h.sst), 'waves'], ['Air', degC(h.temp), 'air'], ['Rain', rainTxt(h.rainP, h.rain), 'rain'], ['UV', h.uv == null ? null : String(Math.round(h.uv)), null]].filter(([, x]) => x);
+  // an icon stands for the word where it is plain (water, air, rain); "UV" stays a word, a sun beside a number would read as a temperature
+  return it.length ? `<div class="wxs">${it.map(([k, x, ic]) => `<div>${ic ? icon(ic, 19, k) : `<span>${k}</span>`}<b>${x}</b></div>`).join('')}</div>` : '';
 }
 
 // ---------- S: the coast from above (a Sentinel-2 picture), only for spots that have one ----------
@@ -292,11 +294,11 @@ function draw(v, isToday, s) {
   const cards = [...(rated ? [['score', 'Score', '']] : []), ['waves', rated ? 'Waves' : 'Swell', rated ? 'm · estimate' : 'm'], ['wind', 'Wind', 'kn'], ['tide', 'Tide', 'm']];
   const rise = v.sun?.rise, set = v.sun?.set;
   // first light (civil dawn) beside sunrise, last light beside sunset (L); the swell is in the "now" card
-  const lt = (k, x) => (x == null ? '' : `<span><i>${k}</i> ${hhmm(x)}</span>`);
+  const lt = (k, x) => (x == null ? '' : `<span>${icon({ 'First light': 'firstlight', Sunrise: 'sunrise', Sunset: 'sunset', 'Last light': 'lastlight' }[k], 15)}<i>${k}</i> ${hhmm(x)}</span>`);
   const foot = `<div class="gfoot"><div>${lt('First light', v.sun?.dawn)}${lt('Sunrise', rise)}</div><div>${lt('Sunset', set)}${lt('Last light', v.sun?.dusk)}</div></div>`;
   gw.innerHTML = cards.map(([k, n, unit], i) => {
     const g = T[k], chart = g.startsWith('<svg');
-    return `<div class="card trkc" data-k="${k}"><div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${chart
+    return `<div class="card trkc" data-k="${k}" data-name="${n}"><div class="th"><span>${titleIcon(k, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span></div>${chart
       ? `<div class="tw${Z ? ' day' : ''}" style="--mx:${AXW + mx}px"><div class="lane"><span class="vpill"></span></div><div class="trow">${T.gutters[k]}<div class="scr" tabindex="0" role="group" aria-label="${n} through the day: ${Z ? 'tap or drag along the chart, or use the arrow keys, to read any hour' : 'scroll sideways to read any hour'}">${g}</div></div><i class="mk"></i><span class="tpill"></span></div><p class="vh" aria-live="polite"></p>`
       : g}${i === cards.length - 1 ? foot : ''}</div>`;
   }).join('');
@@ -339,7 +341,7 @@ function upd(c, now = false) {
     tp.style.left = timePillX(m, PW(t), W) + 'px'; vp.style.left = valuePillX(m, PW(vt), W) + 'px';
   }
   clearTimeout(c._sum);
-  c._sum = setTimeout(() => { const p = c.querySelector('p.vh'), name = c.querySelector('.th span').firstChild.textContent.trim(), s = `${name} at ${t}: ${vt || 'none'}`; if (p.textContent !== s) p.textContent = s; }, now ? 0 : 400);
+  c._sum = setTimeout(() => { const p = c.querySelector('p.vh'), name = c.dataset.name, s = `${name} at ${t}: ${vt || 'none'}`; if (p.textContent !== s) p.textContent = s; }, now ? 0 : 400);
 }
 function bindGraph() {
   const gw = document.getElementById('gw'); if (!gw) return;

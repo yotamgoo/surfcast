@@ -298,11 +298,11 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .tabbar { background: var(--sheet-bg); box-shadow: var(--glass-shadow); } .lens { background: var(--fill2); box-shadow: none; } .tab { color: var(--ink2); } .tab[aria-current="page"] { color: var(--deep); } }
 
 /* ---------- sheet ---------- */
-.scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity 220ms ease; z-index: 20; }
+.scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity 160ms ease; z-index: 20; }
 .sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 464px; margin: 0 auto; z-index: 21; border-radius: var(--rad-sheet);
   background: var(--sheet-bg); -webkit-backdrop-filter: var(--sheet-filter); backdrop-filter: var(--sheet-filter); box-shadow: var(--sheet-shadow);
   padding: 22px 20px 24px; max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain; color: var(--ink);
-  transform: translateY(calc(100% + 24px)); transition: transform 300ms cubic-bezier(.32, .72, 0, 1); }
+  transform: translateY(calc(100% + 24px)); transition: transform 200ms cubic-bezier(.4, 0, 1, 1); }
 .open .scrim { opacity: 1; pointer-events: auto; } .open .sheet { transform: none; }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: opacity 200ms ease; } }
 .sheet .x { position: absolute; right: 14px; top: 14px; width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; background: var(--fill); color: var(--ink2); }
@@ -528,3 +528,39 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .bandtop.lh { align-items: flex-start; } .bandtop.lh .sub { margin-top: 0; flex: 1; min-width: 0; align-self: center; font-weight: 650; }
 /* Settings has no band: the page starts under the status bar */
 .page.plain { margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + var(--sp-26)); }
+
+/* ---------- icons and micro-animations (js/ui/icons.js, js/ui/motion.js) ---------- */
+.ic { flex: none; }
+.wxs > div > .ic { color: var(--ink3); }
+.tline > .ic { color: var(--ink3); align-self: center; }
+.trkc .th > span { display: inline-flex; align-items: center; gap: var(--sp-6); }
+.trkc .th > span i { margin-left: 0; }
+.th > span > .ic { color: var(--ink2); }
+.gfoot span { display: inline-flex; align-items: center; gap: var(--sp-5); }
+.gfoot .ic { color: var(--ink3); }
+/* sheets: a soft spring up (the .sheet rule above is the faster way out) */
+.open .scrim { transition-duration: 240ms; }
+.open .sheet { transition: transform 400ms cubic-bezier(.3, 1.12, .5, 1); }
+/* cards rise and fade in once when a screen first renders; the hero's score and hours settle (motion.js adds the classes) */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes settle { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+.rise { animation: rise 340ms var(--ease) var(--rd, 0ms) backwards; }
+.settle { animation: settle 420ms var(--ease) var(--rd, 0ms) backwards; }
+/* the selected thumb of a segment slides between choices (the pressed button keeps no fill of its own once a thumb is there) */
+.seg.has-thumb { position: relative; }
+.seg .thumb { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 14px; background: rgba(255, 255, 255, .86);
+  box-shadow: inset 0 1px 0 var(--white), 0 0 0 .5px rgba(14, 23, 48, .06), 0 2px 8px rgba(14, 23, 48, .12); }
+.seg .thumb.slide { transition: transform 300ms cubic-bezier(.34, 1.25, .5, 1), width 300ms cubic-bezier(.34, 1.25, .5, 1); }
+.seg.has-thumb button[aria-pressed="true"] { background: none; box-shadow: none; }
+/* chart lines draw in once, when their card first scrolls into view */
+.trkc.dr0 [data-ln] { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; }
+.trkc.dr0 [data-ar] { opacity: 0; }
+.trkc.dr1 [data-ln] { stroke-dasharray: 1 2; stroke-dashoffset: 0; transition: stroke-dashoffset 700ms var(--ease); }
+.trkc.dr1 [data-ar] { opacity: 1; transition: opacity 500ms ease 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .settle { animation: none; }
+  .seg .thumb, .seg .thumb.slide { transition: none; }
+  .trkc.dr0 [data-ln], .trkc.dr1 [data-ln] { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
+  .trkc.dr0 [data-ar], .trkc.dr1 [data-ar] { opacity: 1; transition: none; }
+  .sheet, .open .sheet, .scrim, .open .scrim { transition: opacity 200ms ease; }
+}

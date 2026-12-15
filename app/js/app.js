@@ -11,6 +11,7 @@ import { loadSpotDb } from './spotdb.js';
 import { loadSat } from './sat.js';
 import { parseHash, activeTab } from './route.js';
 import { mountTabs, setActiveTab } from './ui/tabs.js';
+import { initMotion, enterScreen } from './ui/motion.js';
 import { board } from './ui/board.js';
 import { settings } from './ui/settings.js';
 import { spot } from './ui/spot.js';
@@ -24,6 +25,7 @@ if (flags.get('base')) S.prefs.base = flags.get('base');   // ?base=canggu: scre
 setLook(lookOf(S.prefs));   // the light look unless "Follow time of day" was chosen
 const html = document.documentElement;
 mountTabs();
+initMotion(app);   // micro-animations, added from outside the screens (js/ui/motion.js)
 if (flags.get('shot')) html.dataset.shot = '1';
 let cur = null, internalNav = false;
 
@@ -51,6 +53,7 @@ function route() {
   html.toggleAttribute('data-searching', r.name === 'board' && !!r.p.get('q'));
   if (r.name === 'long') applySky(null);   // the long range shows many days: the day band
   syncTab();
+  enterScreen(location.hash);
   cur = { board, spot, long, settings }[r.name];
   cur.mount(app, r.p, ctx, r.id);
   if (!flags.get('scroll')) scrollTo(0, 0);
