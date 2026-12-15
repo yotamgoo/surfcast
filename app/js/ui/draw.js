@@ -72,6 +72,18 @@ export function mono(pts) {
 // consecutive runs of points with a value (a null breaks the line)
 const runs = (xs, f) => { const out = []; let cur = []; for (const x of xs) { const v = f(x); if (v == null) { if (cur.length) out.push(cur); cur = []; } else cur.push(v); } if (cur.length) out.push(cur); return out; };
 
+// The wave profile of one run of hours: pts [[x, yHigh, yLow], ...] (screen y, baseline below them), two or more points. Both
+// outlines are monotone cubics (mono: they never leave the values they pass through, so nothing dips under the baseline once the
+// ys are clamped to it) and each area closes straight down to the baseline at the run's first and last hour, so a gap draws nothing.
+// One point: null (the caller draws a stub).
+export function waveShape(pts, base) {
+  if (pts.length < 2) return null;
+  const hi = pts.map(p => [p[0], Math.min(p[1], base)]), lo = pts.map(p => [p[0], Math.min(Math.max(p[2], p[1]), base)]);
+  const close = line => `${line} L${hi[hi.length - 1][0].toFixed(1)},${base.toFixed(1)} L${hi[0][0].toFixed(1)},${base.toFixed(1)}Z`;
+  const h = mono(hi), l = mono(lo);
+  return { hi: h, lo: l, areaHi: close(h), areaLo: close(l) };
+}
+
 // ---------- wind ----------
 // 'off' (offshore and glassy: deep, solid), 'cross' (clear blue, solid), 'on' (grey, open head)
 export const kindOf = (kn, kind) => { const c = windCls(kn, kind); return c === 'offshore' || c === 'glassy' ? 'off' : c === 'cross' ? 'cross' : 'on'; };
@@ -184,10 +196,13 @@ export function trackScale(views, trendFrom = 99, o = {}) {
   let wv = 0, kv = 0, tv = 0;
   views.forEach((v, d) => (v?.hours || []).forEach(h => {
     if (h.sea != null) tv = Math.max(tv, Math.abs(h.sea));   // the tide over every hour: the scrolling cards draw some night too
-    if (h.hr < h0 || h.hr > h1 || (lightOnly && h.light === false)) return;
+    if (h.hr < h0 || h.hr > h1) return;
+    // the waves scale is daylight only (the night hours are drawn clipped to it); wind follows o.light
+    if (h.light !== false) {
     const r = v.rated === false ? (h.swH == null ? null : [h.swH, h.swH]) : h.hb == null ? null : hRange(h.hb, d >= trendFrom);
     if (r) wv = Math.max(wv, r[1]);
-    if (h.wind != null) kv = Math.max(kv, h.wind);
+    }
+    if (h.wind != null && !(lightOnly && h.light === false)) kv = Math.max(kv, h.wind);
   }));
   return { wmax: nice(wv, W_STEPS), kmax: nice(kv, K_STEPS), tamp: nice(tv, T_STEPS) };
 }
@@ -282,17 +297,24 @@ export function boardTracks(o) {
     score = svg('score', H, [0, 5, 10], sy, b);
   }
 
-  // waves: break height at every hour as a range bar on the spot's metre scale (the swell height for an unrated spot)
-  let waves = '';
+  // waves: one smooth swell profile (the swell height for an unrated spot): a monotone curve along the high estimate with a soft
+  // fill down to the baseline, the low estimate as a stronger fill up to its own curve; an hour without a forecast is a gap
+  let waves = '', wavePt = () => null;
   {
-    const H = TRK_H.waves, top = 10, base = H - 8, wmax = sc0.wmax, hy = ys.waves = m => base - Math.min(m, wmax) / wmax * (base - top);
+    const H = TRK_H.waves, top = 10, base = H - 8, wmax = sc0.wmax, hy = ys.waves = m => base - Math.max(0, Math.min(m, wmax)) / wmax * (base - top);
     const rg = h => (rated ? (h.hb == null ? null : hRange(h.hb, trend)) : h.swH == null ? null : [h.swH, h.swH]);
-    const bw = Math.min(14, st * .55);
-    let b = '';
-    hours.forEach(h => { const r = rg(h); if (!r) return;
-      const x = X(h.hr), inWin = win && h.hr >= win.from && h.hr < win.to;
-      b += `<rect x="${(x - bw / 2).toFixed(1)}" y="${hy(r[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(hy(0) - hy(r[1])).toFixed(1)}" rx="3" fill="${C.mid}" fill-opacity="${inWin && !weak ? .2 : .1}"/>
-        <rect x="${(x - bw / 2).toFixed(1)}" y="${hy(r[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(4, hy(r[0]) - hy(r[1])).toFixed(1)}" rx="3" fill="${C.mid}" fill-opacity="${inWin && !weak ? .9 : .4}"/>`; });
+    wavePt = hr => { const h = at(hr), r = h && rg(h); return r ? [X(hr), hy(r[1])] : null; };
+    const g = id('wg'), cl = id('wc'), mid = (o, op) => `fill="${C.mid}" fill-opacity="${op}"`, win1 = win && !weak && xw1 > xw0;
+    let b = `<defs><linearGradient id="${g}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c-mid);stop-opacity:.26"/><stop offset="1" style="stop-color:var(--c-mid);stop-opacity:.06"/></linearGradient>
+      <clipPath id="${cl}"><rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="${H}"/></clipPath></defs>`;
+    runs(hours, h => { const r = rg(h); return r ? [X(h.hr), hy(r[1]), hy(r[0]), r[0] < r[1] - 1e-9] : null; }).forEach(pts => {
+      const sh = waveShape(pts, base), band = pts.some(p => p[3]);
+      if (!sh) { const [x, y] = pts[0]; b += `<rect x="${(x - 2.5).toFixed(1)}" y="${y.toFixed(1)}" width="5" height="${Math.max(0, base - y).toFixed(1)}" rx="2.5" ${mid(0, .3)}/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${C.deep}"/>`; return; }
+      b += `<path d="${sh.areaHi}" fill="url(#${g})"/>${band ? `<path d="${sh.areaLo}" ${mid(0, .3)}/>` : ''}`
+        + (win1 ? `<g clip-path="url(#${cl})"><path d="${sh.areaHi}" ${mid(0, .16)}/>${band ? `<path d="${sh.areaLo}" ${mid(0, .3)}/>` : ''}</g>` : '')
+        + `${band ? `<path d="${sh.lo}" fill="none" stroke="${C.mid}" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/>` : ''}<path d="${sh.hi}" fill="none" stroke="${C.deep}" stroke-width="2.4" stroke-linecap="round"/>`;
+    });
+    b += `<circle class="wsel" r="4.6" cx="0" cy="0" fill="${C.white}" stroke="${C.deep}" stroke-width="2.4" style="display:none"/>`;   // the hour under the marker (spot.js moves it)
     waves = svg('waves', H, ticksTo(wmax), hy, b);
   }
 
@@ -324,5 +346,5 @@ export function boardTracks(o) {
 
   // fitted: one shared hour axis under the four cards
   const axis = scroll ? '' : `<svg class="tracks" width="${w}" height="18" viewBox="0 0 ${w} 18" aria-hidden="true">${all.map(h => `<text x="${X(h)}" y="14" text-anchor="middle" class="ax">${h}</text>`).join('')}</svg>`;
-  return { score, waves, wind, tide, axis, gutters, ys, X, w, st, h0, h1 };
+  return { score, waves, wind, tide, axis, gutters, ys, X, w, st, h0, h1, wavePt };
 }

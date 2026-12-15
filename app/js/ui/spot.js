@@ -328,6 +328,8 @@ function upd(c, now = false) {
     if (el._h !== hide) { el._h = hide; el.style.visibility = hide ? 'hidden' : ''; } }
   if (c._hr === hr && !now) return;
   c._hr = hr;
+  const dot = k === 'waves' && c.querySelector('.wsel');   // the wave profile's dot on the hour under the marker
+  if (dot) { const p = T.wavePt(hr); dot.style.display = p ? '' : 'none'; if (p) { dot.setAttribute('cx', p[0].toFixed(1)); dot.setAttribute('cy', p[1].toFixed(1)); } }
   const h = hours.find(x => x.hr === hr), vt = val(k, h);
   const vp = c.querySelector('.vpill'), tp = c.querySelector('.tpill');
   vp.textContent = vt; vp.hidden = !vt; tp.textContent = t;

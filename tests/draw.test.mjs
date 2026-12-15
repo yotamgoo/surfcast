@@ -127,7 +127,8 @@ test('full day: no night fill or fade, hairlines at first and last light, waves 
   assert.equal((t.wind.match(/class="lt"/g) || []).length, 2, 'the two marks inside the drawn range: 05:30 and 18:54');
   assert.ok(!/opacity="0?\.45"/.test(t.wind), 'no faded night arrows');
   assert.equal((t.wind.match(/<g transform/g) || []).length, hours.length, 'an arrow at every hour, night included');
-  assert.equal((t.waves.match(/<rect /g) || []).length, hours.length * 2, 'a range bar (body and band) at every hour');
+  assert.equal((t.waves.match(/stroke-width="2.4"/g) || []).length, 2, 'the waves are one profile (one high curve; the second 2.4 stroke is the marker dot), not a bar per hour');
+  assert.equal((t.waves.match(/<rect /g) || []).length, 1, 'only the best-window clip rect, no bar per hour');
   const labs = [...t.wind.matchAll(/data-h="(-?\d+)">(\d+)</g)].map(m => [+m[1], +m[2]]);
   assert.deepEqual(labs.find(([h]) => h === -2), [-2, 22]); assert.deepEqual(labs.find(([h]) => h === 24), [24, 24]); assert.deepEqual(labs.find(([h]) => h === 26), [26, 2]);
 });
@@ -169,4 +170,38 @@ test('zoom: the pills beside a moving marker stay inside the card', () => {
     const vx = valuePillX(m, w, W); assert.ok(vx >= 0 && vx + w <= W, `value pill at ${m}`);
     assert.ok(vx + w <= m - 8 + 1e-9 || vx >= m + 8 - 1e-9, 'it never covers the marker');
   }
+});
+
+// the wave profile (owner: "the waves graph should be in the shape of a wave")
+import { waveShape } from '../app/js/ui/draw.js';
+const ptsOf = d => [...d.matchAll(/(?:[MLC]|\s)(-?[\d.]+),(-?[\d.]+)/g)].map(m => [+m[1], +m[2]]);
+test('waveShape: monotone outlines that never leave the data, nothing under the baseline, closed down to the baseline', () => {
+  const base = 76, pts = [[0, 40, 50], [10, 20, 30], [20, 20, 30], [30, 60, 70], [40, 76, 76], [50, 30, 45], [60, 10, 20]];
+  const sh = waveShape(pts, base), ys = pts.map(p => p[1]);
+  assert.ok(sh && !/NaN/.test(sh.hi + sh.lo + sh.areaHi + sh.areaLo));
+  // every control point of every segment stays between its two end values (Fritsch-Carlson), so no overshoot and no dip below the baseline
+  const segs = sh.hi.split('C').slice(1).map(c => c.trim().split(/[ ,]/).map(Number));
+  segs.forEach((c, i) => { const lo = Math.min(ys[i], ys[i + 1]) - .05, hi = Math.max(ys[i], ys[i + 1]) + .05; for (const y of [c[1], c[3], c[5]]) assert.ok(y >= lo && y <= hi, `segment ${i}: ${y} in ${lo}-${hi}`); });
+  assert.ok(ptsOf(sh.areaHi).every(([, y]) => y <= base + 1e-9) && ptsOf(sh.areaLo).every(([, y]) => y <= base + 1e-9), 'nothing below the baseline');
+  assert.match(sh.areaHi, new RegExp(`L60.0,${base}.0 L0.0,${base}.0Z$`), 'closes straight down to the baseline at the first and last hour');
+  // the low outline is clamped under the high one, and a value below the baseline is pulled up to it
+  const odd = waveShape([[0, 30, 20], [10, 90, 95], [20, 30, 40]], base);
+  assert.ok(ptsOf(odd.hi).every(([, y]) => y <= base) && ptsOf(odd.lo).every(([, y]) => y <= base) && ptsOf(odd.lo)[0][1] >= 30, 'low never above high at a node, nothing under the baseline');
+  assert.equal(waveShape([[0, 10, 20]], base), null, 'one hour is not a shape');
+});
+test('waves track: a gap in the forecast is a gap, never a line to zero; a lone hour is a stub', () => {
+  const hours = Array.from({ length: 13 }, (_, i) => ({ hr: 6 + i, light: true, hb: i === 5 || i === 6 ? null : i === 9 ? 1 : 1 + i / 20, wind: 5, windD: 0, sea: 0, score: 5 }));
+  const t = boardTracks({ w: 318, hours, h0: 6, h1: 18, off: 0, win: null, scale: { wmax: 2, kmax: 10, tamp: 1 } });
+  assert.equal((t.waves.match(/stroke="var\(--c-deep\)" stroke-width="2.4"/g) || []).length, 3, 'the high curves of the 6-10 and 13-18 runs, plus the marker dot');
+  const gx = [t.X(11), t.X(12)];
+  for (const m of t.waves.matchAll(/<path d="(M[^"]+)" fill="none" stroke="var\(--c-deep\)"/g)) for (const [x] of ptsOf(m[1])) assert.ok(x < gx[0] - .5 || x > gx[1] + .5, 'no curve inside the gap');
+  assert.equal(t.wavePt(11), null); assert.ok(t.wavePt(9));
+});
+test('waves scale: daylight hours only (a night hour that is high is drawn clipped); wind and tide scales unchanged', () => {
+  const hours = [{ hr: 2, light: false, hb: 2.4, wind: 30, sea: 1 }, { hr: 10, light: true, hb: .6, wind: 6, sea: .5 }];
+  assert.equal(trackScale([{ hours, rated: true }]).wmax, 1, 'the 2.4 m night hour does not set the scale (0.6 m -> 0.7 m high estimate -> 1 m)');
+  assert.equal(trackScale([{ hours, rated: true }]).kmax, 30, 'wind still counts every hour on the spot screen');
+  assert.equal(trackScale([{ rated: false, hours: [{ hr: 2, light: false, swH: 3 }, { hr: 9, light: true, swH: 1.2 }] }]).wmax, 1.5);
+  const t = boardTracks({ w: 318, hours: [{ hr: 2, light: false, hb: 2.4, wind: 3, sea: 0 }, { hr: 3, light: false, hb: 2.4, wind: 3, sea: 0 }, { hr: 10, light: true, hb: .6, wind: 3, sea: 0 }], h0: 2, h1: 10, scale: trackScale([{ hours, rated: true }]) });
+  assert.ok(ptsOf(t.waves.match(/<path d="(M[^"]+)" fill="none" stroke="var\(--c-deep\)"/)[1]).every(([, y]) => y >= 10 - 1e-9), 'night values clipped to the top of the scale');
 });
