@@ -61,8 +61,11 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
   sample of the loaded picture on a canvas, js/sat.js pxKind: less blue than red, or plainly green, is land), on the facing side
   of the pin when the facing is rated, never within 250 m of the pin, 8 px clear of the edge and of each other (placeArrows). Once
   they are placed the now card drops its two dials and keeps the figures and words; the facts row keeps its height, so nothing
-  moves. Until then (loading, a failed picture, no room) the dials stay, and spots without a picture never change. A line under
-  the picture names the hour. The sheet carries the arrows too (whole frame); the chips never take the tap.
+  moves. Until then (loading, a failed picture, no room) the dials stay, and spots without a picture never change. Under the
+  picture two lines (v36): "North up", which becomes "Wind and swell now, 14:53 · north up" (another day: "Thu 17, 11:00") once
+  the arrows are on, then the credit alone (the scene date and credit need 347 px at 11 px, more than a 360 screen gives).
+  The sheet keeps the full wording and carries the arrows too (whole frame); the chips never take the tap. Arrow glyphs about
+  29 px long (v36). The now card's wind column names its subject once the dial goes ("Wind offshore", "Wind from S", "Glassy"); beside a dial it keeps the short word.
   The producer drops scenes that fail its cloud rules and pins that sit inland
   (bad_pins.json); a new snapshot follows those rejections. Each new snapshot is one command from the repo root, then a CACHE
   bump: `node -e "const fs=require('fs'),d='../Waves/sat_cards',o='app/img/sat/';fs.mkdirSync(o,{recursive:true});for(const f of fs.readdirSync(o))if(f.endsWith('.jpg'))fs.unlinkSync(o+f);const db={};for(const p of JSON.parse(fs.readFileSync('app/data/spot-db.json','utf8')).spots)db[p.id]=p;const out=(r,p)=>!p||Math.abs((p.lon-r.center_lon)*111.32*Math.cos(r.center_lat*Math.PI/180))>1.5||Math.abs((p.lat-r.center_lat)*110.57)>1;const m={};for(const r of JSON.parse(fs.readFileSync(d+'/index.json','utf8')).made||[]){const f=d+'/'+r.id+'.jpg';if(out(r,db[r.id])){console.log('skipped, pin outside its frame or not in the database:',r.id);continue;}if(/^[a-z0-9_]+$/.test(r.id)&&r.date&&fs.existsSync(f)){fs.copyFileSync(f,o+r.id+'.jpg');m[r.id]={date:r.date,c:[+(+r.center_lat).toFixed(6),+(+r.center_lon).toFixed(6)],v:require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0,8)};}}fs.writeFileSync('app/data/sat.json',JSON.stringify(m)+'\\n');console.log(Object.keys(m).length,'pictures')"`

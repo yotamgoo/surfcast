@@ -121,11 +121,14 @@ function nowCard(v, isToday, s) {
       <div class="hc">${rated ? `${bodyHigh(h.hb)}${conf}` : 'open ocean · facing unknown, so no break height or rating'}</div></div>
       <div class="hs">${right}</div></div>
     <div class="facts">
-      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span>${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
+      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>kn</u></b><span data-windw="${esc(windLine(h, rated))}">${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
       <div class="f">${swDial(v, h)}<div><b>${h.swH?.toFixed(1) ?? '-'}<u>m</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}${(!blocked || pic) && sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
     </div>
     <div class="tline"><span>Tide</span><b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
 }
+// once the dial goes, the wind column names its subject as the swell one does ("Wind offshore", "Wind from S"; a calm hour
+// "Glassy"); beside a dial it keeps the short word, which the dial already frames (the longer one wraps there)
+const windLine = (h, rated) => { const w = rated ? windWord(h.wind, h.windKind) : ''; return w ? (/^glassy$/i.test(w) ? 'Glassy' : `Wind ${w}`) : `Wind from ${compass(h.windD)}`; };
 // M: the swell drawn as the wind is: from its direction against the coast, the spot's window as a pale arc, deep blue
 // inside it and grey outside (blocked); a secondary swell as a thinner arrow; facing unknown: a compass only
 const SEC_MIN = .3;   // a secondary swell under 0.3 m is left out
@@ -149,20 +152,22 @@ function wxStrip(h) {
 // so a direction is always on screen; the facts row keeps its height, so nothing below moves.
 const satAlt = sp => `Satellite picture of the coast at ${esc(sp.name)}`;
 const arrowWhen = (v, isToday) => (isToday ? `now, ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)}, ${hh(ui.nowHr)}:00`);
-const arrowCap = (v, isToday) => `<p class="satc satx">Arrows: the way wind and swell go ${arrowWhen(v, isToday)}</p>`;
+const arrowCap = (v, isToday) => `<p class="satc satx">Arrows: the way wind and swell go ${arrowWhen(v, isToday)}</p>`;   // the sheet
+// the card's first line: "North up" until the arrows are on, then the hour they show (same height, one line)
+const cardLine = (v, isToday) => `Wind and swell ${arrowWhen(v, isToday)} · north up`;
 function satCard(v, isToday) {
   const sp = v.spot, s = satFor(ui.id, dbList()); if (!s) return '';
   return `<section class="card sat" id="sat"><button class="satb press" type="button" data-sat aria-label="${satAlt(sp)}, open larger">
     <img src="${s.src}" width="780" height="520" decoding="async" alt="${satAlt(sp)}"><div class="sato" aria-hidden="true"></div></button>
-    ${arrowCap(v, isToday)}<p class="satc">${satCaption(s)}</p><p class="satl">${satCredit(s)}</p></section>`;
+    <p class="satc" data-satline>North up</p><p class="satl">${satCredit(s)}</p></section>`;
 }
 // the arrow drawn pointing up and turned the way it travels; the swell's heavier and deep blue (grey, ink3, when the spot's window
 // blocks it: ink4 would fall under 3:1 on the chip)
 function chipSvg(from, swell, grey) {
-  const c = grey ? C.ink3 : swell ? C.deep : C.ink, w = swell ? 3.4 : 2.1, hw = swell ? 6.2 : 4.8, hl = swell ? 8.5 : 6.8;
-  return `<svg width="26" height="26" viewBox="-13 -13 26 26" aria-hidden="true"><g transform="rotate(${travelDeg(from).toFixed(1)})">
-    <line x1="0" y1="10.5" x2="0" y2="${(-11 + hl - 1).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>
-    <path d="M0,-11.5 L${hw},${(-11.5 + hl).toFixed(1)} L${-hw},${(-11.5 + hl).toFixed(1)}Z" fill="${c}" stroke="${c}" stroke-width="1.2" stroke-linejoin="round"/></g></svg>`;
+  const c = grey ? C.ink3 : swell ? C.deep : C.ink, w = swell ? 4.2 : 2.7, hw = swell ? 8 : 6.4, hl = swell ? 11 : 9.2, L = 14.5;
+  return `<svg width="32" height="32" viewBox="-16 -16 32 32" aria-hidden="true"><g transform="rotate(${travelDeg(from).toFixed(1)})">
+    <line x1="0" y1="${L}" x2="0" y2="${(-L + hl - 1).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>
+    <path d="M0,${-L} L${hw},${(-L + hl).toFixed(1)} L${-hw},${(-L + hl).toFixed(1)}Z" fill="${c}" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/></g></svg>`;
 }
 // the water mask of a loaded picture, read once from a small canvas (same-origin); null if the browser will not give the pixels
 const MASKS = new Map();
@@ -200,7 +205,8 @@ function satArrows(v) {
   if (!arrowsOn(card.querySelector('.sato'), img, v, h, false)) return;
   const was = facts.getBoundingClientRect().height;   // fractional: not even a pixel moves
   facts.querySelectorAll('.dial').forEach(d => d.remove()); facts.classList.add('nod'); facts.style.minHeight = was + 'px';
-  card.querySelector('.satx')?.classList.add('on');
+  facts.querySelectorAll('[data-windw]').forEach(e => { e.textContent = e.dataset.windw; });
+  const ln = card.querySelector('[data-satline]'); if (ln) ln.textContent = cardLine(v, ui.day === 0);
   card.querySelector('[data-sat]').setAttribute('aria-label', `${satAlt(v.spot)}, arrows show ${arrowLabel(h)}, open larger`);
 }
 function satSheet(v, isToday) {
