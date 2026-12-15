@@ -41,7 +41,7 @@ function render() {
   const v = SV(ui.day), sp = v.spot, rated = sp.ratable, isToday = ui.day === 0;
   if (ui.sxDay !== ui.day) { ui.sx = {}; ui.sxDay = ui.day; }   // another day: all four cards start over
   // one scale per track for all the spot's days, so swiping days compares like with like
-  SCALE = trackScale(Array.from({ length: nDays(v0) }, (_, d) => ({ hours: SV(d).hours, rated })), TREND_FROM, { h0: 3, h1: 21 });
+  SCALE = trackScale(Array.from({ length: nDays(v0) }, (_, d) => ({ hours: SV(d).hours, rated })), TREND_FROM);   // every hour: the cards draw the whole day
   // the day's best 2-3 h: the session for a built-in spot; a database spot has no session list, so its day best (same rule)
   const dB = v.days[ui.day], own = dB && dB.best != null ? { score: dB.best, from: dB.bestFrom, to: dB.bestTo, peakHr: dB.bestHr } : null;
   const sess = rated ? S.bestSessions({ reachableOnly: false, limit: 100000, days: 16 }).find(s => s.spotId === ui.id && s.day === v.date) || own : null;
@@ -112,8 +112,8 @@ function nowCard(v, isToday, s) {
   const label = isToday ? `Now · ${hhmm(nowH())}` : `${dayName(v.date, ui.day)} ${dnum(v.date)} · ${hh(ui.nowHr)}:00${s?.from === ui.nowHr ? ' · best window starts' : ''}`;
   const dark = !h.light, p = scoreParts(h.score, h.factors?.size);
   const conf = !trend && h.conf ? ` · ${({ medium: 'med.', high: 'high', low: 'low' })[h.conf.label] ?? h.conf.label} conf.` : '';
-  // a dark hour: just "dark", no lone dash over it (manager review)
-  const right = !rated ? '<b class="nil">-</b><span>no rating</span>' : dark ? '<span class="dk">dark</span>' : `<b>${p.num}</b><span>${wordHtml(p)}</span>`;
+  // a night hour: just "night", no lone dash over it (manager review; "night", not "dark", since v40)
+  const right = !rated ? '<b class="nil">-</b><span>no rating</span>' : dark ? '<span class="dk">night</span>' : `<b>${p.num}</b><span>${wordHtml(p)}</span>`;
   const blocked = rated && outsideWindow(h.dominantSwD, v.spot.swell) > 0, pic = !!satFor(ui.id, dbList());
   const tideTxt = h.sea == null ? 'not forecast' : tideNext(v, isToday, isToday ? nowH() : ui.nowHr);
   return `<div class="hl">${label}${trend ? ' · trend' : ''}</div>
@@ -236,7 +236,7 @@ function dayRow(r) {
       <div class="t"><div class="n">${sw}</div><div class="m"><span>open-ocean swell${windHtml(r.windD, true)}</span></div></div></button>`;
   }
   if (r.score == null) return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, no daylight window left">${dayCol(r.date, r.i)}
-      <div class="t"><div class="n">No window</div><div class="m"><span>no daylight left</span></div></div><div class="sc"><b class="nil">-</b><span>dark</span></div></button>`;
+      <div class="t"><div class="n">No window</div><div class="m"><span>no daylight left</span></div></div><div class="sc"><b class="nil">-</b><span>night</span></div></button>`;
   const p = scoreParts(r.score, r.size);
   return `<button class="${cls}" type="button" data-day="${r.i}" aria-pressed="${on}" aria-label="${esc(when)}, best ${hrs(r.from, r.to)}, ${rangeFor(r.hb, r.i)} m, ${p.num} ${p.word}">${dayCol(r.date, r.i)}
     <div class="t"><div class="n">${hrs(r.from, r.to)}</div><div class="m"><span>${rangeFor(r.hb, r.i)} m${windHtml(relOf(r.windD, r.off), false)}</span></div></div>
@@ -253,8 +253,21 @@ function daysCard() {
 
 // ---------- graph (P): four independent cards, each scrolling sideways under its own fixed marker ----------
 const MARK = .4;   // the marker sits 40% from the scale: more of the coming hours in view than the past ones
-// the day's range: first light to last light plus an hour of grey night either side (04-20 when the sun times are missing)
-const span = v => ({ h0: Math.max(0, Math.floor(v.sun?.dawn ?? 5) - 1), h1: Math.min(23, Math.ceil(v.sun?.dusk ?? 19) + 1) });
+// the day's range (owner, v40: "why after eight does it become dark and the graph end?"): the whole day, 00:00 to 24:00, real
+// data at every hour; past both ends the chart runs on into the neighbouring days' real hours (their hr shifted by 24), as far
+// as the screen shows. 24:00 is the next day's 00:00. No grey: first and last light are hairlines.
+const span = () => ({ h0: 0, h1: 24 });
+const shift = (v, by) => (v ? { hours: v.hours.map(h => ({ ...h, hr: h.hr + by })), tide: v.tide, sun: v.sun } : null);
+const shiftT = (t, by) => (t?.hr == null ? null : { ...t, hr: t.hr + by });
+function fullDay(v) {
+  const n = nDays(SV(0)), pv = ui.day > 0 ? shift(SV(ui.day - 1), -24) : null, nv = ui.day < n - 1 ? shift(SV(ui.day + 1), 24) : null;
+  const hours = [...(pv?.hours || []), ...v.hours, ...(nv?.hours || [])];
+  const ex = (k, x, by) => (x?.tide?.[k] || []).map(e => shiftT(e, by)).filter(Boolean);
+  const tide = { highs: [...ex('highs', pv && SV(ui.day - 1), -24), ...ex('highs', v, 0), ...ex('highs', nv && SV(ui.day + 1), 24)],
+    lows: [...ex('lows', pv && SV(ui.day - 1), -24), ...ex('lows', v, 0), ...ex('lows', nv && SV(ui.day + 1), 24)] };
+  const marks = [pv?.sun?.dusk != null ? pv.sun.dusk - 24 : null, v.sun?.dawn, v.sun?.dusk, nv?.sun?.dawn != null ? nv.sun.dawn + 24 : null];
+  return { hours, tide, marks, prev: !!pv, next: !!nv };
+}
 let GR = null;   // the drawn graph: geometry and per-card values, read on scroll
 function draw(v, isToday, s) {
   const el = document.getElementById('now');
@@ -264,23 +277,25 @@ function draw(v, isToday, s) {
   // N: the band follows the spot's local time today, the best window's first hour on another day
   applySky(skyAt(isToday ? nowH() : ui.nowHr, v.sun));
   const gw = document.getElementById('gw'); if (!gw) return;
-  const weak = weakSess(v, s), rated = v.spot.ratable, { h0, h1 } = span(v);
+  const weak = weakSess(v, s), rated = v.spot.ratable, { h0, h1 } = span(), F = fullDay(v);
   // about 1.8 screens for the daylight hours (owner: "bigger, with scrolling"), never under 36 px an hour
   const vwS = cardW() - AXW, mx = Math.round(vwS * MARK), day = Math.max(6, (v.sun?.dusk ?? 19) - (v.sun?.dawn ?? 5));
   const pxh = Math.max(36, Math.min(72, Math.round(vwS * 1.8 / day)));
-  // the marker runs from h0 to h1; beyond them the chart goes on into the (grey) night as far as the screen shows, so the first
-  // and last positions are not empty; only what is left over is padding. The marker's hour stays h0 + scrollLeft / pxh.
-  const d0 = Math.max(0, h0 - Math.floor(mx / pxh)), d1 = Math.min(23, h1 + Math.floor((vwS - mx) / pxh));
-  const T = boardTracks({ hours: v.hours, h0: d0, h1: d1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
-    win: s ? { from: s.from, to: s.to } : null, weak, tide: v.tide, sun: v.sun, trend: tier(ui.day) === 'trend',
+  // the marker runs from 00:00 to 24:00; beyond them the chart goes on into the neighbouring days' hours as far as the screen
+  // shows, so the first and last positions are not empty; the first day's start and the last day's end are padding. The marker's
+  // hour stays h0 + scrollLeft / pxh.
+  const d0 = F.prev ? h0 - Math.floor(mx / pxh) : h0, d1 = F.next ? h1 + Math.floor((vwS - mx) / pxh) : h1;
+  const T = boardTracks({ hours: F.hours, h0: d0, h1: d1, rated, off: rated ? v.spot.offshore : null, scale: SCALE,
+    win: s ? { from: s.from, to: s.to } : null, weak, tide: F.tide, marks: F.marks, trend: tier(ui.day) === 'trend',
     scroll: { pxh, padL: mx - (h0 - d0) * pxh, padR: (vwS - mx) - (d1 - h1) * pxh } });
-  const val = (k, h) => {   // the value pill's text at an hour ('' hides it)
-    if (!h) return '';
-    const dark = !h.light;
-    if (k === 'score') { if (dark || h.score == null) return 'dark'; const p = scoreParts(h.score, h.factors?.size); return `${p.num} ${p.word}`; }
-    if (k === 'waves') return rated ? (dark || h.hb == null ? '' : `${rangeFor(h.hb, ui.day)} m`) : h.swH == null ? '' : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`;
-    if (k === 'wind') return h.wind == null ? '' : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`;
-    return h.sea == null ? '' : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`;
+  const val = (k, h) => {   // the value pill's text at an hour; past the forecast's ends (today's first tide hour, the last
+    // day's evening) it says so rather than going blank
+    if (!h) return k === 'score' ? 'night' : 'not forecast';
+    if (k === 'score') { if (!h.light || h.score == null) return 'night'; const p = scoreParts(h.score, h.factors?.size); return `${p.num} ${p.word}`; }   // the score is daylight only
+    const NF = 'not forecast';
+    if (k === 'waves') return rated ? (h.hb == null ? NF : `${rangeFor(h.hb, ui.day)} m`) : h.swH == null ? NF : `${h.swH.toFixed(1)} m · ${Math.round(h.swT)} s`;
+    if (k === 'wind') return h.wind == null ? NF : `${kn(h.wind)} kn ${rated ? windText(h.wind, h.windKind) : compass(h.windD)}`;
+    return h.sea == null ? NF : `${h.tideWord ? h.tideWord + ' ' : ''}${sgn1(h.sea)} m ${h.rising ? '↑' : '↓'}`;
   };
   const cards = [...(rated ? [['score', 'Score', '']] : []), ['waves', rated ? 'Waves' : 'Swell', rated ? 'm · estimate' : 'm'], ['wind', 'Wind', 'kn'], ['tide', 'Tide', 'm']];
   const rise = v.sun?.rise, set = v.sun?.set;
@@ -293,7 +308,7 @@ function draw(v, isToday, s) {
       ? `<div class="tw" style="--mx:${AXW + mx}px"><div class="lane"><span class="vpill"></span></div><div class="trow">${T.gutters[k]}<div class="scr" tabindex="0" role="group" aria-label="${n} through the day: scroll sideways to read any hour">${g}</div></div><i class="mk"></i><span class="tpill"></span></div><p class="vh" aria-live="polite"></p>`
       : g}${i === cards.length - 1 ? foot : ''}</div>`;
   }).join('');
-  GR = { h0, h1, pxh, mx, val, hours: v.hours, isToday, T };
+  GR = { h0, h1, pxh, mx, val, hours: F.hours, isToday, T };
   // each card opens on its own last hour (kept across re-renders), else ?hr=, else now (today) or the best window's start
   const open = isToday ? Math.min(h1, Math.max(h0, nowH())) : (s?.from ?? bestW(v.days[ui.day])?.hr ?? 9);
   gw.querySelectorAll('.trkc[data-k]').forEach(c => {
@@ -383,8 +398,8 @@ function factsSheet(v) {
     ${src.length ? `<p class="src">Sources: ${src.map(x => `<span class="s1">${x}</span>`).join(' ')}</p>` : ''}
     ${s.db ? `<p class="sm">${s.ratable ? 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.' : 'From the spot database. Its facing is unknown, so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
     <div class="lg"><span>${arrowSvg(0, 'off')} offshore</span><span>${arrowSvg(90, 'cross')} cross</span><span>${arrowSvg(180, 'on')} onshore</span>
-      <span><svg width="10" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="7" height="13" rx="2" fill="none" stroke="var(--ink4)" stroke-dasharray="2 2"/></svg> dark</span></div>
-    <p class="sm">Scroll a graph sideways to read any hour at its marker; tap an hour to bring it there. Coloured bars are Fun and Firing hours (on a day whose best is Surfable, Surfable too); the shaded column is the best window. Arrows point where the wind blows, drawn against the coast: down is offshore.</p>`);
+      <span><svg width="10" height="16" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="15" stroke="var(--ink)" stroke-opacity=".3"/></svg> first and last light</span></div>
+    <p class="sm">Scroll a graph sideways to read any hour at its marker; tap an hour to bring it there. Coloured bars are Fun and Firing hours (on a day whose best is Surfable, Surfable too); the shaded column is the best window; the score is for daylight hours only. Arrows point where the wind blows, drawn against the coast: down is offshore.</p>`);
 }
 
 function bind(v, isToday, s) {

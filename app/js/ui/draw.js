@@ -177,14 +177,16 @@ export { f1, hh };
 // ({hours, rated}); trendFrom: first day index of the trend tier (wider height ranges); o.h0 / o.h1: only the hours drawn count.
 const nice = (v, steps) => steps.find(x => x >= v - 1e-9) ?? steps[steps.length - 1];
 export const W_STEPS = [.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20], K_STEPS = [5, 10, 15, 20, 30, 40, 50, 60, 80], T_STEPS = [.5, 1, 1.5, 2, 3, 4];
+// o.light: only daylight hours count (the board, which draws first to last light); otherwise every hour (the spot screen draws
+// the whole day, v40)
 export function trackScale(views, trendFrom = 99, o = {}) {
-  const h0 = o.h0 ?? 0, h1 = o.h1 ?? 24;
+  const h0 = o.h0 ?? 0, h1 = o.h1 ?? 24, lightOnly = !!o.light;
   let wv = 0, kv = 0, tv = 0;
   views.forEach((v, d) => (v?.hours || []).forEach(h => {
     if (h.sea != null) tv = Math.max(tv, Math.abs(h.sea));   // the tide over every hour: the scrolling cards draw some night too
-    if (h.hr < h0 || h.hr > h1) return;
+    if (h.hr < h0 || h.hr > h1 || (lightOnly && h.light === false)) return;
     const r = v.rated === false ? (h.swH == null ? null : [h.swH, h.swH]) : h.hb == null ? null : hRange(h.hb, d >= trendFrom);
-    if (r && h.light !== false) wv = Math.max(wv, r[1]);
+    if (r) wv = Math.max(wv, r[1]);
     if (h.wind != null) kv = Math.max(kv, h.wind);
   }));
   return { wmax: nice(wv, W_STEPS), kmax: nice(kv, K_STEPS), tamp: nice(tv, T_STEPS) };
@@ -199,7 +201,8 @@ const tickTxt = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v))
 // ---------- day tracks as four cards (the board day card and the spot screen) ----------
 // o: { w, hours, h0, h1, off, win: {from,to} | null, weak, tide: {highs, lows}, trend, scale: trackScale(...), sun, rated }.
 // Each track has a vertical scale (light grey ticks, faint grid lines; the unit is in the card's name), so values read off it like
-// an ordinary chart; the score keeps its value at the 3-hourly ticks, the tide its highs and lows. o.sun shades the night;
+// an ordinary chart; the score keeps its value at the 3-hourly ticks, the tide its highs and lows. No night shading (owner, v40:
+// the light look everywhere): o.marks, hours (first and last light), get a hairline each; the score is drawn in daylight only;
 // o.rated false (facing unknown) drops the score track and draws the open-ocean swell; wind arrows then use the compass.
 // Fitted (the board): every track fits the card width w, the scale labels inside each svg, one shared hour axis below.
 // o.scroll {pxh, padL, padR} (the spot screen, P): each track is its own wide chart at pxh px per hour, padded at both ends so
@@ -210,12 +213,12 @@ export const AXW = 34;   // the scale's gutter: "+1.5" at 12.5 px
 export const AXH = 26;   // a scrolling chart's own hour axis
 export const TRK_H = { score: 112, waves: 84, wind: 104, tide: 112 };
 export function boardTracks(o) {
-  const { h0, h1, off = null, win = null, weak = false, trend = false, rated = true, sun = null, scroll = null } = o;
+  const { h0, h1, off = null, win = null, weak = false, trend = false, rated = true, marks = [], scroll = null } = o;
   const sc0 = o.scale || trackScale([{ hours: o.hours, rated }], trend ? 0 : 99);
   const PL = scroll ? scroll.padL : AXW + 12, PR = scroll ? scroll.padR : 14;
   const w = scroll ? Math.round(PL + PR + (h1 - h0) * scroll.pxh) : o.w;
   const X = hr => PL + (hr - h0) / (h1 - h0) * (w - PL - PR), st = (X(h1) - X(h0)) / (h1 - h0), x0 = scroll ? 0 : AXW;
-  const hours = o.hours.filter(h => h.hr >= h0 && h.hr <= h1), light = hours.filter(h => h.light);
+  const hours = o.hours.filter(h => h.hr >= h0 && h.hr <= h1);
   const at = hr => hours.find(h => h.hr === hr);
   const xw0 = win ? X(win.from) : 0, xw1 = win ? X(win.to) : 0;
   const all = []; for (let h = Math.ceil(h0 / 3) * 3; h <= h1; h += 3) all.push(h);
@@ -225,13 +228,14 @@ export function boardTracks(o) {
   const AH = scroll ? AXH : 0;
   const colW = H => (win && !weak ? `<rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="${H}" fill="${C.mid}" fill-opacity=".07"/>` : '');
   const grid = H => all.map(h => `<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="${C.grid}"/>`).join('');
-  const night = H => (sun?.rise == null || sun?.set == null ? '' : [[x0, Math.max(x0, X(sun.rise))], [Math.min(w, X(sun.set)), w]]
-    .map(([a, b]) => (b > a ? `<rect x="${a.toFixed(1)}" y="0" width="${(b - a).toFixed(1)}" height="${H}" fill="${C.shade}"/>` : '')).join(''));
+  // first and last light: a hairline each, nothing else for night
+  const night = H => marks.filter(m => m != null && X(m) > x0 && X(m) < w).map(m => `<line class="lt" x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="0" y2="${H}" stroke="${C.ink}" stroke-opacity=".3" stroke-width="1"/>`).join('');
+  const hlab = h => (h < 0 ? h + 24 : h > 24 ? h - 24 : h);   // the neighbouring days' hours, run on past 0 and 24
   // the scale: faint lines across the plot at each tick; the labels in the gutter (inside the svg when fitted, a separate svg when scrolling)
   const lines = (vals, y, noLine = null) => vals.map(v => (v === noLine ? '' : `<line x1="${x0}" x2="${w}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}"/>`)).join('');
   const labels = (vals, y, label = tickTxt) => vals.map(v => `<text x="${AXW - 6}" y="${(y(v) + 4.5).toFixed(1)}" text-anchor="end" class="yl">${label(v)}</text>`).join('');
   const gutters = {};
-  const hourAxis = H => (scroll ? `<line x1="${X(h0)}" x2="${X(h1)}" y1="${H + .5}" y2="${H + .5}" stroke="${C.grid}"/>` + hx.map(h => `<text x="${X(h).toFixed(1)}" y="${H + 18}" text-anchor="middle" class="ax hx" data-h="${h}">${h}</text>`).join('') : '');
+  const hourAxis = H => (scroll ? `<line x1="${X(h0)}" x2="${X(h1)}" y1="${H + .5}" y2="${H + .5}" stroke="${C.grid}"/>` + hx.map(h => `<text x="${X(h).toFixed(1)}" y="${H + 18}" text-anchor="middle" class="ax hx" data-h="${h}">${hlab(h)}</text>`).join('') : '');
   const svg = (k, H, vals, y, body, label, noLine) => {
     if (scroll) gutters[k] = `<svg class="tracks gut" width="${AXW}" height="${H + AH}" viewBox="0 0 ${AXW} ${H + AH}" aria-hidden="true">${labels(vals, y, label)}</svg>`;
     return `<svg class="tracks" width="${w}" height="${H + AH}" viewBox="0 0 ${w} ${H + AH}" aria-hidden="true" data-track="${k}">${night(H)}${colW(H)}${grid(H)}${lines(vals, y, noLine)}${scroll ? '' : labels(vals, y, label)}${body}${hourAxis(H)}</svg>`;
@@ -244,44 +248,49 @@ export function boardTracks(o) {
   };
   const ys = {};
 
-  // score: the curve (window filled) on a 0-10 scale, the score to one decimal above it at each tick
+  // score: the curve (window filled) on a 0-10 scale, the score to one decimal above it at each tick; daylight only: each day's
+  // line starts at its first daylight hour and stops at the end of its last, with a dot at both ends (run-on days are separate)
   let score = '';
   if (rated) {
     const H = TRK_H.score, top = 24, sy = ys.score = s => top + (1 - s / 10) * (H - top - 8), base = sy(0), used = [];
-    const sc = light.filter(h => h.score != null), pts = sc.map(h => [X(h.hr), sy(h.score)]);
-    if (pts.length) { const xe = X(sc[sc.length - 1].hr + 1); if (xe <= X(h1) + .5 && xe > pts[pts.length - 1][0]) pts.push([xe, pts[pts.length - 1][1]]); }
-    const g = id('sg'), cl = id('sc'), line = mono(pts);
-    const area = pts.length > 1 ? `${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base}Z` : '';
+    const g = id('sg'), cl = id('sc');
     let b = `<defs><linearGradient id="${g}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c-mid);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c-mid);stop-opacity:.02"/></linearGradient>
-      <clipPath id="${cl}"><rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="${H}"/></clipPath></defs>
-      ${area ? `<path d="${area}" fill="url(#${g})"/>` : ''}${win && !weak && area ? `<path d="${area}" fill="${C.mid}" fill-opacity=".5" clip-path="url(#${cl})"/>` : ''}
-      ${line ? `<path d="${line}" fill="none" stroke="${C.deep}" stroke-width="2.8" stroke-linecap="round"/>` : ''}`;
+      <clipPath id="${cl}"><rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="${H}"/></clipPath></defs>`;
+    runs(hours, h => (h.light && h.score != null ? [X(h.hr), sy(h.score), h.hr] : null)).forEach(pts => {
+      // an hour's score covers that hour: the line runs flat to the end of the last daylight hour (as the window column does)
+      const [xl, yl, hl] = pts[pts.length - 1]; if (hl + 1 <= h1) pts = [...pts, [X(hl + 1), yl]];
+      pts = pts.map(([x, y]) => [x, y]);
+      const line = mono(pts), area = pts.length > 1 ? `${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base}Z` : '';
+      b += `${area ? `<path d="${area}" fill="url(#${g})"/>` : ''}${win && !weak && area ? `<path d="${area}" fill="${C.mid}" fill-opacity=".5" clip-path="url(#${cl})"/>` : ''}
+        ${pts.length > 1 ? `<path d="${line}" fill="none" stroke="${C.deep}" stroke-width="2.8" stroke-linecap="round"/>` : ''}`
+        + [pts[0], pts[pts.length - 1]].map(([x, y]) => `<circle class="se" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${C.deep}"/>`).join('');
+    });
     ticks.forEach(hr => { const h = at(hr); if (!h || !h.light || h.score == null) return;
       const y = sy(h.score);
       b += `<circle cx="${X(hr)}" cy="${y.toFixed(1)}" r="3.6" fill="${C.white}" stroke="${C.deep}" stroke-width="2"/>` + tv(X(hr), Math.max(13, y - 9), n1(h.score), used); });
     score = svg('score', H, [0, 5, 10], sy, b);
   }
 
-  // waves: break height per daylight hour as a range bar on the spot's metre scale (the swell height for an unrated spot)
+  // waves: break height at every hour as a range bar on the spot's metre scale (the swell height for an unrated spot)
   let waves = '';
   {
     const H = TRK_H.waves, top = 10, base = H - 8, wmax = sc0.wmax, hy = ys.waves = m => base - Math.min(m, wmax) / wmax * (base - top);
     const rg = h => (rated ? (h.hb == null ? null : hRange(h.hb, trend)) : h.swH == null ? null : [h.swH, h.swH]);
     const bw = Math.min(14, st * .55);
     let b = '';
-    light.forEach(h => { const r = rg(h); if (!r) return;
+    hours.forEach(h => { const r = rg(h); if (!r) return;
       const x = X(h.hr), inWin = win && h.hr >= win.from && h.hr < win.to;
       b += `<rect x="${(x - bw / 2).toFixed(1)}" y="${hy(r[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(hy(0) - hy(r[1])).toFixed(1)}" rx="3" fill="${C.mid}" fill-opacity="${inWin && !weak ? .2 : .1}"/>
         <rect x="${(x - bw / 2).toFixed(1)}" y="${hy(r[1]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(4, hy(r[0]) - hy(r[1])).toFixed(1)}" rx="3" fill="${C.mid}" fill-opacity="${inWin && !weak ? .9 : .4}"/>`; });
     waves = svg('waves', H, ticksTo(wmax), hy, b);
   }
 
-  // wind: one arrow per hour in a row along the top (night faded), the speed as a line on the spot's knot scale below it
+  // wind: one arrow per hour in a row along the top (all at full strength), the speed as a line on the spot's knot scale below it
   let wind = '';
   {
     const H = TRK_H.wind, top = 36, base = H - 8, kmax = sc0.kmax, ky = ys.wind = k => base - Math.min(k, kmax) / kmax * (base - top), sc = Math.min(1.35, st / 16);
     let b = '';
-    hours.filter(h => h.wind != null).forEach(h => { b += arrow(X(h.hr), 14, (off != null ? relOf(h.windD, off) : h.windD) ?? 0, rated ? kindOf(h.wind, h.windKind) : 'cross', h.light ? 1 : .45, sc); });
+    hours.filter(h => h.wind != null).forEach(h => { b += arrow(X(h.hr), 14, (off != null ? relOf(h.windD, off) : h.windD) ?? 0, rated ? kindOf(h.wind, h.windKind) : 'cross', 1, sc); });
     runs(hours, h => (h.wind == null ? null : [X(h.hr), ky(h.wind)])).forEach(r => { b += `<path d="${mono(r)}" fill="none" stroke="${C.deep}" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".8"/>`; });
     wind = svg('wind', H, ticksTo(kmax), ky, b);
   }
@@ -304,5 +313,5 @@ export function boardTracks(o) {
 
   // fitted: one shared hour axis under the four cards
   const axis = scroll ? '' : `<svg class="tracks" width="${w}" height="18" viewBox="0 0 ${w} 18" aria-hidden="true">${all.map(h => `<text x="${X(h)}" y="14" text-anchor="middle" class="ax">${h}</text>`).join('')}</svg>`;
-  return { score, waves, wind, tide, axis, gutters, ys, X, w, st };
+  return { score, waves, wind, tide, axis, gutters, ys, X, w, st, h0, h1 };
 }

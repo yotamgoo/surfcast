@@ -2,7 +2,7 @@
 // so the rotation is checked against score.js's own wind kind for every seed spot and every wind direction.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { relOf, dial, mono, kindOf, innerW, pageX, boardTracks, trackScale, AXW, ticksTo } from '../app/js/ui/draw.js';
+import { relOf, dial, mono, kindOf, innerW, pageX, boardTracks, trackScale, AXW, ticksTo, C } from '../app/js/ui/draw.js';
 import { windRel, offshoreDir } from '../app/js/score.js';
 import { allSpots } from '../app/js/spots.js';
 
@@ -114,4 +114,33 @@ test('big dials scale their strokes, hatch, arrow and window arc with size (owne
   assert.match(dial(0, 62), /width="62"/); assert.match(dial(0, 62), /patternUnits="userSpaceOnUse"/);
   assert.match(dial(0, 26), /stroke-width="1.70"/, 'small dials keep their weights');
   assert.ok(!/NaN/.test(big + dial(null, 62, { compass: true }) + dial(30, 36, { band: true })));
+});
+
+// v40 (owner: "why after eight does it become dark and the graph ends?"): the spot cards draw the whole day and run on into the
+// neighbouring days; no grey night, no faded night arrows; first and last light are hairlines; the score is daylight only.
+const dayHours = (from, to) => { const out = []; for (let hr = from; hr <= to; hr++) { const l = ((hr % 24) + 24) % 24; out.push({ hr, light: l >= 6 && l <= 18, score: 5 + (l % 3), hb: 1, wind: 8, windD: 90, windKind: 'cross', sea: Math.sin(hr / 2) }); } return out; };
+test('full day: no night fill or fade, hairlines at first and last light, waves and wind at every hour, hour labels run on', () => {
+  const hours = dayHours(-3, 29), sc = trackScale([{ hours, rated: true }]);
+  const t = boardTracks({ hours, h0: -3, h1: 29, rated: true, off: 0, scale: sc, marks: [-5.1, 5.5, 18.9, 30.5], scroll: { pxh: 36, padL: 20, padR: 20 } });
+  const all = t.score + t.waves + t.wind + t.tide;
+  assert.ok(!all.includes(C.shade), 'no night shading');
+  assert.equal((t.wind.match(/class="lt"/g) || []).length, 2, 'the two marks inside the drawn range: 05:30 and 18:54');
+  assert.ok(!/opacity="0?\.45"/.test(t.wind), 'no faded night arrows');
+  assert.equal((t.wind.match(/<g transform/g) || []).length, hours.length, 'an arrow at every hour, night included');
+  assert.equal((t.waves.match(/<rect /g) || []).length, hours.length * 2, 'a range bar (body and band) at every hour');
+  const labs = [...t.wind.matchAll(/data-h="(-?\d+)">(\d+)</g)].map(m => [+m[1], +m[2]]);
+  assert.deepEqual(labs.find(([h]) => h === -2), [-2, 22]); assert.deepEqual(labs.find(([h]) => h === 24), [24, 24]); assert.deepEqual(labs.find(([h]) => h === 26), [26, 2]);
+});
+test('full day: the score line starts at first light and stops at last light, one line per day with a dot at both ends', () => {
+  const hours = dayHours(-3, 29), t = boardTracks({ hours, h0: -3, h1: 29, rated: true, off: 0, marks: [], scroll: { pxh: 36, padL: 20, padR: 20 } });
+  assert.equal((t.score.match(/stroke-width="2.8"/g) || []).length, 1, 'one line: today 06-18 (no daylight in the run-on hours)');
+  assert.equal((t.score.match(/class="se"/g) || []).length, 2, 'its two end dots');
+  const two = dayHours(-14, 29), t2 = boardTracks({ hours: two, h0: -14, h1: 29, rated: true, off: 0, marks: [], scroll: { pxh: 36, padL: 20, padR: 20 } });
+  assert.equal((t2.score.match(/stroke-width="2.8"/g) || []).length, 2, 'yesterday evening and today: two separate lines, never joined across the night');
+  const ends = [...t.score.matchAll(/class="se" cx="([\d.]+)"/g)].map(m => +m[1]);
+  assert.ok(Math.abs(ends[0] - t.X(6)) < .2 && Math.abs(ends[1] - t.X(19)) < .2, 'the dots: the first daylight hour and the end of the last (18:00-19:00)');
+});
+test('full day: the spot scale counts night hours; the board scale (daylight only) does not', () => {
+  const hours = [{ hr: 2, light: false, hb: 2.4, wind: 30, sea: 1 }, { hr: 10, light: true, hb: .6, wind: 6, sea: .5 }];
+  assert.equal(trackScale([{ hours, rated: true }]).kmax, 30); assert.equal(trackScale([{ hours, rated: true }], 99, { light: true }).kmax, 10);
 });

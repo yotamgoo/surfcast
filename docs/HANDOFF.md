@@ -109,12 +109,18 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     the scale; the score keeps its values at the 3-hourly ticks and the tide its highs and lows. Bigger since P (owner: "everything
     is very small"): taller plots, thicker strokes and bars, 12.5 px ticks and pills.
   - Spot track cards scroll (P, owner: "each card independent", "bigger, with scrolling"): each of the four cards is its own
-    chart about 1.8 screens wide for the daylight hours (36-72 px an hour), first light to last light plus an hour of grey
-    night either side, scrolling sideways on its own under a fixed marker 40% across. The value at the marker is a glass pill
+    chart for the whole day, 00:00 to 24:00 (v40, owner: "why after eight does it become dark and the graph ends?"), at the
+    hour width that puts the daylight hours across about 1.8 card views (36-72 px an hour; 38 at 390, the card 1196 px, about
+    3 screens), real data at every hour (waves, wind at full strength, tide); scrolling sideways on its own under a fixed marker 40% across. The value at the marker is a glass pill
     in its own lane above the plot (it never covers a mark or a label); the hour is a glass pill on the card's own hour axis
     (hour labels under it hide). Tap an hour to bring it under the marker. The scale is a gutter beside the scroller, so
     nothing scrolls under it; marks fade at the scroller's edges and labels hide there (none half shown beside the scale), as does a point label on the marker line (the pill says it). Past
-    the first and last hour the chart goes on into the grey night as far as the screen shows, so the end positions are not empty. Each card keeps its hour across re-renders (refresh,
+    00:00 and 24:00 (the next day's 00:00) the chart runs on into the neighbouring days' real hours as far as the screen shows,
+    so the end positions are not empty (padding before day 0 and after the last day). No grey: first and last light are a
+    hairline each, the two times in the footer row. The score exists in daylight only: its line starts at the first daylight
+    hour and runs to the end of the last, with a dot at both ends; a night hour reads "night" in the pill and in the now
+    card (and "night" wherever "dark" was shown). Scales: every hour of every day (trackScale with no limits); Gerupuk
+    Inside's waves scale went 2 to 3 m because of a night hour on a trend day, wind and tide unchanged. Each card keeps its hour across re-renders (refresh,
     resize) and starts over on another day: on now today, on the best window's first hour another day, or on ?hr=. Each
     card has its own polite summary, written when scrolling stops. The "now" card no longer follows a cursor: now today, the
     best window's first hour another day (said in its label); the band follows the same hour. The board's day cards are
@@ -158,8 +164,8 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     the score is capped because the height is off the spot's ideal.
   - Day tracks (draw.js boardTracks): four small glass cards, score, waves (break-height ranges), wind arrows drawn against
     the coast (down = offshore), tide relative to mean sea level; each a name and its number, values at the ticks (one label
-    when all are the same), the best window carried through, the hour axis under the last card. Board: 6-18 h, fitted
-    to the card's real width. Spot: first light to last light with night shaded, each card scrolling on its own under a
+    when all are the same), the best window carried through, the hour axis under the last card. Board: first light to last
+    light (no night margins, scale over daylight hours), fitted to the card's real width. Spot: the whole day, each card scrolling on its own under a
     marker (see "Spot track cards scroll"). Unrated spots: no score card, open-ocean swell instead of break height, compass
     wind arrows. Labels are measured and kept inside.
   - Board links (owner, v39: "when I tap anything it moves me to the spot's screen"): the board's track cards are plain
