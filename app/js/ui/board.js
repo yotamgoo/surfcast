@@ -6,8 +6,9 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
+import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx, lookSheet } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
+import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
 
@@ -137,7 +138,8 @@ function dbRowHtml(rec, alt) {
 const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">${ICON.search}
   <input id="q" type="search" placeholder="Search ${n} spots" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search spots">
   <button class="clear" type="button" aria-label="Clear search">${ICON.close}</button></label>${active ? '<button class="cancel press" type="button">Cancel</button>' : `<a class="ib press" href="#/long" aria-label="16-day long range">${ICON.cal}</a>`}`;
-const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
+const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div>
+  <div class="links"><button class="press" type="button" data-look aria-haspopup="dialog">Appearance</button></div></footer>`;
 
 function render() {
   cache = new Map(); reach = null;
@@ -149,6 +151,8 @@ function render() {
   const n = dbSource() === 'db' ? dbList().length : S.state.entries.length;
   if (ui.search || ui.q) return renderSearch(n);
   const H = heroOf(ui.day), all = rows(), W = WINS.find(w => w.id === ui.win);
+  // N: the band follows the best window's hour at that spot (the hour its spot screen opens on); no window today: now
+  const nowT = S.localNowIso(); applySky(H ? skyAt(H.s.peakHr, H.v.sun) : ui.day === 0 ? skyAt(+nowT.slice(11, 13) + +nowT.slice(14, 16) / 60, null) : null);
   app.innerHTML = `
   ${band(`<div class="bandtop">${searchField(n, false)}</div>${statusBanner(ctx.state)}${heroHtml(H)}`)}
   <main class="page">
@@ -206,6 +210,7 @@ function bind() {
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
   app.querySelectorAll('[data-base]').forEach(b => b.onclick = baseSheet);
+  app.querySelectorAll('[data-look]').forEach(b => b.onclick = lookSheet);
   app.querySelector('[data-more]')?.addEventListener('click', () => {
     ui.more = !ui.more; const y = scrollY, x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x;
     scrollTo(0, y); app.querySelector('[data-more]')?.focus({ preventScroll: true });

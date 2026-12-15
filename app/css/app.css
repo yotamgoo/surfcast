@@ -29,8 +29,9 @@ u { text-decoration: none; }
 @media (prefers-reduced-transparency: reduce) { .card, .sheet, .minibar, .seg { background: var(--white) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 
 /* ---------- the sea band ---------- */
-/* always the day band, whatever the hour (owner: always the light look) */
-.band { position: relative; color: var(--on-band); background: var(--band-bg);
+/* the glow (dawn, dusk) sits only behind the first card and the band's low edge, never behind the band's white text */
+.band { position: relative; color: var(--on-band);
+  background: linear-gradient(180deg, transparent calc(100% - var(--page-overlap) - 30px), var(--band-glow) calc(100% - 26px), var(--band-glow) 100%), var(--band-bg);
   padding: calc(env(safe-area-inset-top, 0px) + var(--sp-14)) var(--page-x) calc(18px + var(--page-overlap)); }
 .band .edge { position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--band-edge-h); pointer-events: none; }
 .band.short { padding-bottom: calc(12px + var(--page-overlap)); }

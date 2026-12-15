@@ -8,8 +8,9 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
+import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt, lookSheet } from './kit.js';
 import { isFar } from '../travel.js';
+import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, travelDeg, framePos, coverView, waterMask, placeArrows } from '../sat.js';
 import { dbList } from '../spotdb.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C } from './draw.js';
@@ -57,7 +58,7 @@ function render() {
     <div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>
     ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')} · ${buildTag()}</div>
-      <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
+      <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button><button class="press" type="button" data-look aria-haspopup="dialog">Appearance</button></div></footer>
   </main>`;
   fitTitle();
   draw(v, isToday, sess);
@@ -260,6 +261,8 @@ function draw(v, isToday, s) {
   el.innerHTML = nowCard(v, isToday, s);
   el.querySelector('[data-est]')?.addEventListener('click', () => estSheet(v, isToday));
   satArrows(v);   // a picture already loaded: its arrows replace the dials before this paints
+  // N: the band follows the spot's local time today, the best window's first hour on another day
+  applySky(skyAt(isToday ? nowH() : ui.nowHr, v.sun));
   const gw = document.getElementById('gw'); if (!gw) return;
   const weak = weakSess(v, s), rated = v.spot.ratable, { h0, h1 } = span(v);
   // about 1.8 screens for the daylight hours (owner: "bigger, with scrolling"), never under 36 px an hour
@@ -397,6 +400,7 @@ function bind(v, isToday, s) {
   bindSat(v, isToday);
   app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
+  app.querySelector('.foot [data-look]').onclick = lookSheet;
   app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));
   const go = app.querySelector('.hero [data-gohr]');
   // the hero's best window: all four cards to its first hour
