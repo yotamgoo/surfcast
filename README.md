@@ -30,7 +30,7 @@ Offline, the service worker serves the app files and the last fetched forecast c
 | Model agreement, wind | `ecmwf_ifs025`, `gfs_seamless`, `icon_seamless` ([ensemble.js](app/js/ensemble.js)) |
 | Spot facts | Listed per spot in the `sources` field of [spots.js](app/js/spots.js): surf-forecast.com, surfindonesia.com, thesurfatlas.com, OpenStreetMap / Nominatim, indonesiansurfguide.com, rri.co.id |
 | Spot database (search) | [spot-db.json](app/data/spot-db.json): 565 documented spots, most in Indonesia, the rest in about 20 other countries and Sri Lanka (name, place, position, type, direction, estimated facing), each with its source URLs. Pins and facings are approximate and marked so in the app; a spot with an unknown facing gets no rating |
-| Satellite pictures (spot screen) | Copernicus Sentinel-2 L2A, true colour (bands B04/B03/B02, 10 m), read from Earth Search (Element 84) on AWS Open Data; north up, about 3 x 2 km, in [app/img/sat](app/img/sat) with the scene dates in [sat.json](app/data/sat.json). Each card says "Contains modified Copernicus Sentinel data" and the scene year |
+| Satellite pictures (spot screen) | Copernicus Sentinel-2 L2A, true colour (bands B04/B03/B02, 10 m), read from Earth Search (Element 84) on AWS Open Data; north up, about 3 x 2 km, in [app/img/sat](app/img/sat) with the scene dates in [sat.json](app/data/sat.json). The full-size picture says "Contains modified Copernicus Sentinel data" and the scene year, and the spot screen's sources line says the satellite pictures contain modified Copernicus Sentinel data |
 
 ## Measured, modelled, estimated
 
@@ -44,7 +44,7 @@ Offline, the service worker serves the app files and the last fetched forecast c
 | Coordinates, best tide, guides' wind | Sourced or assumed per spot (the `conf` field in `spots.js`) |
 | Tide | ~8 km modelled sea level relative to mean sea level (not chart datum, not depth). Shifted later by 33 min (Bali) / 28 min (Lombok) after comparison with published tide predictions, not gauges ([TIDE.md](docs/TIDE.md)) |
 | Confidence | Model agreement × lead time |
-| Drive time | Straight line × 1.5 ÷ 35 km/h, plus 5 min. Another island = boat, no time given |
+| Near the home base | Which spots count as near the chosen base (estimated travel within 75 min: straight line × 1.5 ÷ 35 km/h, plus 5 min; another island is never near). Used only to rank the board; no travel time is shown |
 | Personal calibration | Your own session logs (4 or more per spot), stored only on that device |
 
 ## Score
