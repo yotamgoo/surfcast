@@ -23,7 +23,7 @@ function whyOf(spot, h) {
     windKn: h.wind, windKind: r.wind.kind, tideWord: tideWord(r.tideN),
     // extras explain() needs, so it can run from the session alone:
     gust: h.gust, rising: h.rising, glassy: r.wind.glassy,
-    tidePref: spot.tide, ideal: spot.size.ideal, max: spot.size.max, min: spot.size.min,
+    tidePref: spot.tide, tideDir: spot.tideDir ?? null, tideState: r.tideState ?? null, tideLevel: r.tideLevel ?? r.tide, ideal: spot.size.ideal, max: spot.size.max, min: spot.size.min,
   };
 }
 
@@ -65,12 +65,18 @@ export function findSessions(entries, opts = {}) {
 
 // ---------- explain: rules only ----------
 const WEAK = 0.6, OKAY = 0.85;   // factor below WEAK is always the headline risk; below OKAY if nothing else warns
+// "mid, rising: suits this spot" / "mid, falling: this spot prefers rising": the level word, then the direction.
+const tideDirText = w => {
+  if (!w.tideDir || !w.tideState) return null;
+  return w.tideState === w.tideDir ? `${w.tideWord}, ${w.tideState}: suits this spot` : `${w.tideWord}, ${w.tideState}: this spot prefers ${w.tideDir}`;
+};
 const km = n => `${Math.round(n)} kn`;
 const m1 = n => `${n.toFixed(1)} m`;
 
 export function explain(s) {
   const w = s.why, hs = s.hours;
-  const tideMatters = w.tidePref && w.tidePref !== 'all';
+  const levelMatters = w.tidePref && w.tidePref !== 'all';
+  const tideMatters = levelMatters || !!w.tideDir;
   const f = [['wind', w.wind], ['size', w.size]];
   if (tideMatters) f.push(['tide', w.tide]);
 
@@ -81,7 +87,7 @@ export function explain(s) {
     wind: () => w.glassy ? `glassy, ${km(w.windKn)} wind` :
       w.windKind === 'offshore' ? `offshore ${km(w.windKn)}${allOff ? ' all session' : ''}` : `light ${w.windKind} ${km(w.windKn)}`,
     size: () => `${m1(w.hb)} at ${Math.round(w.swT)} s${w.size >= 0.95 ? ", the spot's sweet spot" : ''}`,
-    tide: () => `tide ${w.tideWord} as it likes`,
+    tide: () => tideDirText(w) ? `tide ${tideDirText(w)}` : `tide ${w.tideWord} as it likes`,
   }[win[0]]();
 
   // risk: weakest factor if clearly weak, else a warning, else weakest if mediocre, else nothing
@@ -89,13 +95,18 @@ export function explain(s) {
   const weakText = () => ({
     wind: () => w.windKind === 'onshore' ? `onshore ${km(w.windKn)}` : w.windKind === 'cross' ? `cross-shore ${km(w.windKn)}` : `offshore ${km(w.windKn)} is strong`,
     size: () => w.hb < w.ideal[0] ? `small, ${m1(w.hb)} is under its ${m1(w.ideal[0])} sweet spot` : `big, ${m1(w.hb)} is over its ${m1(w.ideal[1])} sweet spot`,
-    tide: () => `tide ${w.tideWord}, it wants ${w.tidePref}`,
+    tide: () => {
+      const lvlOff = levelMatters && w.tideLevel < OKAY, dir = tideDirText(w);
+      if (lvlOff && dir && w.tideState !== w.tideDir) return `tide ${w.tideWord}, it wants ${w.tidePref}, ${w.tideState}: prefers ${w.tideDir}`;
+      if (lvlOff || !dir) return `tide ${w.tideWord}, it wants ${w.tidePref}`;
+      return `tide ${dir}`;
+    },
   }[weakest[0]]());
   if (weakest[1] < WEAK) return { win: winText, risk: weakText() };
 
   const warn = warnings(s);
   if (warn) return { win: winText, risk: warn };
-  return { win: winText, risk: weakest[1] < OKAY ? weakText() : 'nothing obvious' };
+  return { win: winText, risk: weakest[1] <= OKAY ? weakText() : 'nothing obvious' };
 }
 
 function warnings(s) {
@@ -109,8 +120,9 @@ function warnings(s) {
   if (on && w.windKind !== 'onshore') return `onshore ${km(on.wind)} from ${HH(on.hr)}:00`;
   // tide leaving the spot's range within 1 h after the session (hours `to` and `to`+1)
   if (w.tidePref && w.tidePref !== 'all') {
-    const tf = hs[hs.length - 1].r.tide;
-    const out = s.after.slice(0, 2).find(h => h.r && h.r.tide < 0.7 && h.r.tide < tf - 0.1);
+    const lv = h => h.r.tideLevel ?? h.r.tide;        // level factor only: the direction factor moves every hour
+    const tf = lv(hs[hs.length - 1]);
+    const out = s.after.slice(0, 2).find(h => h.r && lv(h) < 0.7 && lv(h) < tf - 0.1);
     if (out) return `tide ${out.rising ? 'rises above' : 'drops below'} its range by ${HH(out.hr)}:00`;
   }
   return null;

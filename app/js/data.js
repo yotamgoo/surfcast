@@ -2,7 +2,7 @@
 //   marine best-match (Meteo-France wave, about 10 days of values), marine NCEP GFS-Wave 0.25 (16 days; fills the hours the
 //   best-match leaves empty, never the sea level), and the forecast API for wind (16 days). Days from the seam on are "trend"
 //   (see rating.js tier()). ecmwf_wam025 returned nothing past day 10 when checked, so GFS-Wave is the long-range source.
-import { rate, normaliseTide, WINDOWS } from './score.js';
+import { rate, normaliseTide, tideStates, WINDOWS } from './score.js';
 
 const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
 const WEATHER = 'https://api.open-meteo.com/v1/forecast';
@@ -119,7 +119,7 @@ function alignTo(target, src, vals) {
 // Build the per-hour model for one spot: rows with score + breakdown, grouped by local day.
 export function model(spot, d) {
   const sea = shiftSeries(d.sea, TIDE_SHIFT_MIN[spot.region] || 0);
-  const tideN = normaliseTide(sea);
+  const tideN = normaliseTide(sea), tideS = tideStates(sea);
   const sun = {};
   d.sunrise.forEach((sr, i) => { const day = sr.slice(0, 10), tw = twilight(spot.lat, spot.lon, day, d.utcOffset);
     sun[day] = { rise: hourOf(sr), set: hourOf(d.sunset[i]), dawn: tw.dawn, dusk: tw.dusk }; });
@@ -133,7 +133,7 @@ export function model(spot, d) {
     };
     const s = sun[h.day];
     h.light = s ? h.hr + 0.5 >= s.rise && h.hr + 0.5 <= s.set : h.hr >= 6 && h.hr <= 18;
-    h.r = h.swH == null ? null : rate(spot, h, tideN[i]);
+    h.r = h.swH == null ? null : rate(spot, h, tideN[i], tideS[i]);
     h.rising = sea[i + 1] != null && sea[i] != null ? sea[i + 1] > sea[i] : null;
     return h;
   });

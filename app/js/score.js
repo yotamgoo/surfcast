@@ -83,17 +83,29 @@ export function tideFactor(pref, n) {
   return 1 - 0.6 * clamp(d / 0.6, 0, 1);
 }
 
-// h: one hour of merged data. tideN: normalised tide. Returns score + full breakdown.
-export function rate(spot, h, tideN) {
+// Direction factor: 1 when the hour's state matches the spot's tideDir, 0.93 at slack, 0.85 when opposite;
+// 1 for spots without a tideDir and for hours with no tide state (null level).
+export const TIDE_SLOPE = 0.04;     // of the day's range per hour
+export const DIR_SLACK = 0.93, DIR_OPPOSITE = 0.85;
+export function dirFactor(tideDir, state) {
+  if (!tideDir || !state) return 1;
+  return state === 'slack' ? DIR_SLACK : state === tideDir ? 1 : DIR_OPPOSITE;
+}
+
+// h: one hour of merged data. tideN: normalised tide. tideState: 'rising' | 'falling' | 'slack' | null (tideStates()).
+// Returns score + full breakdown. r.tide = level factor x direction factor.
+export function rate(spot, h, tideN, tideState = null) {
   const b = breakHeight(spot, h);
   const calib = spot.calib || 1;            // owner's own correction from the session log (log.js); 1 = none
   b.hb *= calib;
   const size = sizeFactor(b.hb, spot.size);
   const wind = windFactor(spot, h.wind ?? 0, h.windD ?? 0);
-  const tide = tideFactor(spot.tide, tideN);
+  const tideLevel = tideFactor(spot.tide, tideN);
+  const tideDirF = dirFactor(spot.tideDir, tideState);
+  const tide = tideLevel * tideDirF;
   const quality = spot.quality ?? 1;          // spot class (spots.js): caps a perfect day at this spot
   const score = Math.round(100 * quality * size * wind.f * tide) / 10;
-  return { score, hb: b.hb, parts: b.parts, size, wind, tide, tideN, calib, quality };
+  return { score, hb: b.hb, parts: b.parts, size, wind, tide, tideLevel, tideDirF, tideState, tideN, calib, quality };
 }
 
 // Normalise sea level per hour against the min/max of a ±12 h neighbourhood (one tidal day).
@@ -103,6 +115,25 @@ export function normaliseTide(levels) {
     const win = levels.slice(Math.max(0, i - 12), i + 13).filter(x => x != null);
     const lo = Math.min(...win), hi = Math.max(...win);
     return hi - lo < 0.05 ? 0.5 : (v - lo) / (hi - lo);
+  });
+}
+
+// Tide state per hour from the same (shifted) sea-level series: slope = (level an hour later - level an hour earlier) / 2,
+// over the day's range (the same +-12 h window as normaliseTide). Ends of the series use the one neighbour available.
+export function tideStates(levels) {
+  return levels.map((v, i) => {
+    if (v == null) return null;
+    const a = levels[i - 1] ?? null, b = levels[i + 1] ?? null;
+    let slope;
+    if (a != null && b != null) slope = (b - a) / 2;
+    else if (b != null) slope = b - v;
+    else if (a != null) slope = v - a;
+    else return null;
+    const win = levels.slice(Math.max(0, i - 12), i + 13).filter(x => x != null);
+    const range = Math.max(...win) - Math.min(...win);
+    if (range < 0.05) return 'slack';
+    const k = slope / range;
+    return k > TIDE_SLOPE ? 'rising' : k < -TIDE_SLOPE ? 'falling' : 'slack';
   });
 }
 

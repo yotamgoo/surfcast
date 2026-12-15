@@ -2,6 +2,7 @@
 // 's' = sourced (see sources), 'a' = assumption (inferred from map orientation or general knowledge; check on site).
 // facing: bearing the break faces out to sea. swell: [from, to] clockwise window of swell directions (coming FROM).
 // offshore: wind direction (coming FROM) that blows offshore. tide: low | low-mid | mid | mid-high | high | all.
+// tideDir: 'rising' | 'falling' | null, only where the spot's tideNote / cited sources name a direction (desert-point: sources split).
 // swell window width (±20-25° around the guides' direction) is our choice → always 'a'.
 // quality: spot class 0.5-1, the best this wave gets on a perfect day (beginner beach 0.5 … world-class reef 1).
 //   Assumption from type/level/reputation; it caps the score so a perfect small beach day doesn't outrank a good reef day.
@@ -40,6 +41,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "low (works around low; sources split on rising vs falling)",
+  "tideDir": null,  // sources split on rising vs falling
   "notes": "Min swell: indonesiansurfguide 6 ft (6-15 ft range); other guides ~1.5 m / 5-6 ft. Wind: surf-forecast says ENE, indonesiansurfguide says SE; 125 (SE/ESE) is a compromise. surf-forecast coords (-8.77,115.83) are ~4 km off the OSM break point.",
   "sources": [
    "https://www.surf-forecast.com/breaks/Desert-Point-Bangko-Bangko",
@@ -81,6 +83,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid (rising, mid to high)",
+  "tideDir": "rising",
   "notes": "Bay opens south; facing from coastline. surfindonesia wind NE (cross-offshore in dry-season trades).",
   "sources": [
    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/",
@@ -121,6 +124,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "high (rising, mid to high)",
+  "tideDir": "rising",
   "notes": "surfindonesia lists wind NW; bay faces S so true offshore ~N; used 0. Needs bigger swell (thesurfatlas).",
   "sources": [
    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/",
@@ -161,6 +165,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid",
+  "tideDir": null,  // note names no direction
   "notes": "OSM has two 'Outside Left' points (-8.9269,116.3650 and -8.9505,116.3632); used the one at the bay mouth. surfindonesia wind E; swell SW (surfindonesia) vs S (thesurfatlas).",
   "sources": [
    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/",
@@ -201,6 +206,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "all (falling best)",
+  "tideDir": "falling",
   "notes": "surfindonesia: swell S, wind NE, all tides outgoing. Inside the bay, so needs decent swell to reach it (assumption).",
   "sources": [
    "https://www.surfindonesia.com/lombok-surf-spots/gerupuk/",
@@ -241,6 +247,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "all (falling best per surfindonesia; mid per surf-forecast)",
+  "tideDir": "falling",  // one source only (surfindonesia); surf-forecast says mid, no direction
   "notes": "DIRECTION CONFLICT: surf-forecast says right, surfindonesia left+right, thesurfatlas left; recorded 'left' (majority/common usage). Coordinates approximate (surf-forecast gives -8.87,116.46 at 2 decimals; no OSM break point) - verify on imagery. Wind: E (surf-forecast) vs SE (surfindonesia).",
   "sources": [
    "https://www.surf-forecast.com/breaks/Ekas-Inside",
@@ -283,6 +290,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid to high (rising)",
+  "tideDir": "rising",
   "notes": "DIRECTION CONFLICT: surf-forecast says left, surfindonesia right, thesurfatlas A-frame (both); recorded 'right'. Swell: SSW (surf-forecast) vs SE (surfindonesia, likely an error for a S-facing reef). Coordinates approximate (surf-forecast -8.89,116.45) - verify on imagery.",
   "sources": [
    "https://www.surf-forecast.com/breaks/Ekas-Outside",
@@ -323,6 +331,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid (high mellower, low shallow)",
+  "tideDir": null,
   "notes": "A-frame reef (surfindonesia, thesurfatlas); one search snippet called it a beach break - ignored. Level intermediate (surfindonesia) vs advanced (thesurfatlas). surf-forecast best swell SW, wind E.",
   "sources": [
    "https://www.surf-forecast.com/breaks/Mawi",
@@ -364,6 +373,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "high (rising), surfable all tides",
+  "tideDir": "rising",
   "notes": "Lat/lon = OSM beach centroid nudged seaward. surfindonesia: swell S, wind ENE.",
   "sources": [
    "https://www.surfindonesia.com/lombok-surf-spots/selong-belanak/",
@@ -405,6 +415,7 @@ export const SEED = [
    "tide": "a"
   },
   "tideNote": "low to mid (RRI); another guide says high for the left",
+  "tideDir": null,  // note names no direction
   "notes": "Bay has a right (west) and a left (east, -8.9060,116.2500, near Gili Nusa). Wind N offshore (RRI). Level not stated anywhere -> assumption. Tide conflicting between guides.",
   "sources": [
    "https://rri.co.id/voice-of-indonesia/tourism/2770593/air-guling-pairs-fast-barrels-with-long-right-hand-rides-for-surfers",
@@ -445,6 +456,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "all (sections differ: Racetracks/Outside Corner low, Bombie high)",
+  "tideDir": null,
   "notes": "Point = main peak off Suluban (OSM beach -8.8152,115.0886, moved ~200 m seaward). surf-forecast: SW swell, SE wind, tide not a factor. surfindonesia spot-wide fields look like a template copy (labelled 'Balian').",
   "sources": [
    "https://www.surf-forecast.com/breaks/Uluwatu",
@@ -486,6 +498,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid to high (rising)",
+  "tideDir": "rising",
   "notes": "surf-forecast swell SW; surfindonesia says W. Known to need solid swell to break (not quantified by sources read).",
   "sources": [
    "https://www.surf-forecast.com/breaks/Padang-Padang",
@@ -527,6 +540,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid (falling)",
+  "tideDir": "falling",
   "notes": "surfindonesia rates 'experienced'; recorded intermediate-to-expert -> 'intermediate' is an assumption. Wind E (surf-forecast) vs SE (surfindonesia).",
   "sources": [
    "https://www.surf-forecast.com/breaks/Bingin",
@@ -567,6 +581,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid (rising)",
+  "tideDir": "rising",
   "notes": "surfindonesia 'Echo Beach Left': left, swell S, wind N. surf-forecast 'Canggu' page (reef, L+R, SW swell, NE wind) used for the area. Peak also has a right -> 'both'.",
   "sources": [
    "https://www.surfindonesia.com/bali-surf-spots/canggu-surf/",
@@ -608,6 +623,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "low (per surfindonesia)",
+  "tideDir": null,
   "notes": "surfindonesia lists left only, low tide; bali.com and surf-forecast Canggu say lefts and rights. Low-tide claim is from one source only.",
   "sources": [
    "https://www.surfindonesia.com/bali-surf-spots/canggu-surf/",
@@ -648,6 +664,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "high (rising)",
+  "tideDir": "rising",
   "notes": "Lat/lon = OSM Komaneka hotel moved seaward; verify. surfindonesia: right, S swell, NW wind, high incoming. Wannasurf (search snippet only, page timed out) says rights and lefts. Offshore NW = wet-season wind; dry-season SE trades blow onshore (assumption from facing).",
   "sources": [
    "https://www.surfindonesia.com/bali-surf-spots/keramas/",
@@ -688,6 +705,7 @@ export const SEED = [
    "tide": "s"
   },
   "tideNote": "mid (surf-forecast); 'any' per surfindonesia (template field, doubtful)",
+  "tideDir": null,
   "notes": "Cobblestone/rivermouth left point. surf-forecast: SSW swell, NNE wind, mid tide. surfindonesia level beginner-intermediate.",
   "sources": [
    "https://www.surf-forecast.com/breaks/Medewi",

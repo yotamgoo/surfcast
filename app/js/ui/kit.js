@@ -88,7 +88,7 @@ export function approxTags(sp) {
 const sheetW = () => Math.min(480, vw()) - 16 - 40;
 export const TREND_BIAS = 'Trend days rate high: tide is not scored and <span class="nw">GFS-Wave</span> periods run long. Read them as swell or no swell.';
 export function ratingHtml(mark) {
-  return `<p>Our score, 0${RANGE_SEP}10 = spot class × size × wind × tide.</p>
+  return `<p>Our score, 0${RANGE_SEP}10 = spot class × size × wind × tide, where tide is the level and, at some spots, whether it is rising or falling.</p>
     ${scale([[2.5, 'var(--r0)'], [4, 'var(--r1)'], [6, 'var(--r2)'], [7.5, 'var(--r3)'], [10, 'var(--r4)']], RATING.map(r => r.word), mark, sheetW())}
     <p>Firing needs the ideal size, about 2% of daylight hours. A score held back only by size stops at 7.4 and shows Fun*.</p>
     <p>Days 11${RANGE_SEP}16 are <span class="nw">GFS-Wave</span> trend: tide is not scored, so they rate high.</p>`;

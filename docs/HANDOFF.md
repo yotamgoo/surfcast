@@ -2,6 +2,16 @@
 
 Updated: 2026-12-14 (V16 live; follow-ups on v16-ui). Repo: SurfCast (git). Live: https://yotamgoo.github.io/surfcast/ (see "Publishing" below).
 
+## Tide direction in the score (rule fixed before the comparison; owner: "put rising and falling into the score")
+- score = 10 x class x size x wind x tide, now tide = level factor x direction factor.
+- Spot field `tideDir`: 'rising' | 'falling' | null, taken only from the spot's own `tideNote` and cited sources in spots.js.
+- State at an hour, from the same shifted sea-level series: slope = (level one hour later - level one hour earlier) / 2, divided by
+  that day's range (the +-12 h min/max window `normaliseTide` uses). rising if slope > +0.04 of the range per hour, falling if < -0.04,
+  else slack. At the ends of the series the one available neighbour is used; a null level gives state null and factor 1.
+- Direction factor: 1.00 match, 0.93 slack, 0.85 opposite, 1.00 when `tideDir` is null; also for spots whose level preference is "all".
+- Trend days (11-16) have no sea level, so tide stays unscored there, exactly as before.
+- Why text (sessions.js explain): level and direction, e.g. "mid, rising: suits this spot". Numbers are not tuned after the comparison.
+
 ## What it is
 A personal surf-forecast PWA for the owner's December 2026 trip to Lombok (via Bali). Free open data only
 (Open-Meteo Marine + Forecast). Vanilla JS, ES modules, no build. Run: `./run` → http://localhost:8787.
