@@ -192,7 +192,12 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     each end, hour labels every 3 h, no run-on, no edge fades) and the marker moves instead: a tap puts it on the nearest
     hour, a sideways drag moves it (touch-action pan-y, so a vertical swipe still scrolls the page and cancels the drag), the
     arrow keys step it; the time pill stays centred on it and the value pill sits beside it, both kept inside the card
-    (draw.js dayZoom, hourAtX, timePillX, valuePillX). No pinch (it would fight the page zoom), no double tap.
+    (draw.js dayZoom, hourAtX, timePillX, valuePillX). No double tap.
+    Pinch (owner, v54: "let it also be by pinch"): two fingers together on any chart card = Whole day, apart = Detail (ratio
+    under 0.8 / over 1.25, once per gesture; ui/pinch.js pinchStep, bindPinch on Touch Events plus WebKit gesture events). It is
+    the same pref and the same path as the switch (spot.js setZoom); on Home it redraws only the four cards, Whole day 00-24
+    (draw.js boardRange), no control there. .trkc has touch-action pan-x pan-y so the page does not zoom; a second finger cancels
+    the marker drag and the card's scroll position is restored.
   - Day tracks (draw.js boardTracks): four small glass cards, score, waves (break-height ranges), wind arrows drawn against
     the coast (down = offshore), tide relative to mean sea level; each a name and its number, values at the ticks (one label
     when all are the same), the best window carried through, the hour axis under the last card. Board: first light to last

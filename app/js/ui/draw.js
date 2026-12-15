@@ -242,6 +242,9 @@ export const TRK_H = { score: 112, waves: 84, wind: 104, tide: 112 };
 // Zoom (v41): Detail (the default) scrolls; "Whole day" fits 00:00-24:00 in the plot (vw px) with a small pad at both ends and
 // moves the marker instead. Pure, so the tests can check the geometry the spot screen uses.
 export const zoomOf = prefs => (prefs && prefs.zoom === 'day' ? 'day' : 'detail');
+// The board's hour range per zoom (v54, pinch on Home): Detail first light to last light (at least to the best window's end),
+// Whole day 00-24. Pure, so the tests can check what the board draws.
+export const boardRange = (zoom, sun, to = 0) => (zoom === 'day' ? { h0: 0, h1: 24 } : { h0: Math.floor(sun?.dawn ?? 6), h1: Math.max(Math.ceil(sun?.dusk ?? 18), to) });
 export const ZOOM_PAD = 10;
 export const dayZoom = vw => ({ pxh: (vw - 2 * ZOOM_PAD) / 24, pad: ZOOM_PAD });
 export const hourAtX = (x, { pxh, pad }, h0 = 0, h1 = 24) => Math.min(h1, Math.max(h0, Math.round(h0 + (x - pad) / pxh)));

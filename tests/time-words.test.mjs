@@ -60,3 +60,15 @@ test('no drive time, boat or drive rule shown anywhere', () => {
     assert.ok(!/min drive|\bboat\b|maxDrive\} min|straight line|\$\{s\.drive\}|sp\.drive/.test(t), f);
   }
 });
+test('the board caption fits its 360 px row beside "Rating words" (owner: the trend days reached 376 px)', async () => {
+  const { capText } = await import('../app/js/ui/kit.js'), { textW } = await import('../app/js/ui/draw.js');
+  assert.equal(capText(17, null, true), '17 spots at their best · trend');
+  assert.equal(capText(17, [6, 9], false), '17 spots · 06:00-09:00');
+  assert.ok(!/spots.*spot\b/.test(capText(17, null, true)), 'nothing said twice');
+  // the widest captions, measured: "17 spots · 15:00-18:00 · trend" fits at 360 (sweep v53, 0 findings on the window days);
+  // "17 spots · best time at each spot · trend" (308 here) overflowed. Every caption must stay within the one that fits.
+  const W = t => textW(t, 12.5, 600), fits = W(capText(17, [15, 18], true));
+  for (const n of [17, 99]) for (const w of [null, [6, 9], [15, 18]]) for (const tr of [false, true])
+    assert.ok(W(capText(n, w, tr)) <= fits + 1, capText(n, w, tr));
+  assert.ok(W('17 spots · best time at each spot · trend') > fits + 40, 'the old wording is the one that overflowed');
+});

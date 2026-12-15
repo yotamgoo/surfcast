@@ -388,7 +388,10 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .trkc svg { display: block; overflow: visible; }
 .trk2 { display: flex; flex-direction: column; gap: var(--sp-10); margin-top: var(--sp-12); }
 .page > .trk2:first-child { margin-top: 0; }
-.trkc { display: block; padding: var(--sp-12) var(--card-pad); }
+.trkc { display: block; padding: var(--sp-12) var(--card-pad);
+  /* pinch (v54): a two-finger pinch on a chart card is the app's (Whole day / Detail), not the browser's page zoom; one finger
+     still scrolls the page, and the scrolling chart sideways in Detail */
+  touch-action: pan-x pan-y; }
 .trkc .tracks + .tracks { margin-top: var(--sp-2); }
 /* P: a spot track card scrolls sideways on its own under a fixed marker. The scale is a gutter beside the scroller (nothing shows
    through it); the value pill has its own lane above the plot and the time pill sits on the card's own hour axis, both glass. */

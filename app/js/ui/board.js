@@ -6,10 +6,11 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, clock, heroTime, boardHeroPx, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
+import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, capText, clock, heroTime, boardHeroPx, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { titleIcon } from './icons.js';
 import * as U from '../units.js';
-import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
+import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1, zoomOf, boardRange } from './draw.js';
+import { bindPinch } from './pinch.js';
 import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
@@ -94,8 +95,11 @@ function dayCard(H) {
 // values at the ticks; the shared hour axis under the last one.
 function tracksCard(H) {
   const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}`;
-  // daylight only (v40): first light to last light, no night margins
-  const T = boardTracks({ w, hours: v.hours, h0: Math.floor(v.sun?.dawn ?? 6), h1: Math.max(Math.ceil(v.sun?.dusk ?? 18), s.to), off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend', scale: scaleOf(s.spotId) });
+  // zoom (v54, the spot screen's pref, set by a pinch): Detail draws first light to last light (v40), Whole day 00:00-24:00 in
+  // the same width; the score is daylight only either way, the other charts draw the real night hours
+  const Z = zoomOf(S.prefs), R = boardRange(Z, v.sun, s.to);
+  const T = boardTracks({ w, hours: v.hours, ...R, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend', scale: scaleOf(s.spotId, Z),
+    marks: Z === 'day' ? [v.sun?.dawn, v.sun?.dusk] : [] });
   const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= T.h0 && e.hr <= T.h1);
   const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
   const rowsT = [
@@ -110,15 +114,26 @@ function tracksCard(H) {
   return `<div class="trk2">${rowsT.map(([n, unit, val, g], i) => `<div class="card trkc">${head(n, unit, val)}${g}${i === 3 ? T.axis : ''}</div>`).join('')}</div>
     <a class="openbtn press" href="${href}" data-open><span>Open ${esc(s.name)}</span>${ICON.chev}</a>`;
 }
+// pinch on the board (v54): in = Whole day, out = first to last light; only the track cards are redrawn, the page stays put
+function bindPinchCards() {
+  app.querySelectorAll('.trk2 .trkc').forEach(c => bindPinch(c, { get: () => zoomOf(S.prefs), set: setZoom }));
+}
+function setZoom(z) {
+  if (z === zoomOf(S.prefs)) return;
+  const H = heroOf(ui.day), old = app.querySelector('.trk2'); if (!H || !old) return;
+  S.prefs.zoom = z; S.savePrefs();
+  const y = scrollY; const t = document.createElement('div'); t.innerHTML = tracksCard(H); old.replaceWith(t.querySelector('.trk2')); bindPinchCards(); scrollTo(0, y);
+}
 // the track scales of one spot over all its days (the same as on its spot screen), kept until the data changes
 let scData = null, scUnits = ''; const scMemo = new Map();
-function scaleOf(id) {
+function scaleOf(id, Z = 'detail') {
   if (scData !== S.state.data || scUnits !== U.signature()) { scData = S.state.data; scUnits = U.signature(); scMemo.clear(); }
-  if (!scMemo.has(id)) {
+  const key = id + '|' + Z;   // Whole day counts the night hours too (the cards draw them), as the spot screen does
+  if (!scMemo.has(key)) {
     const v0 = S.spotView(id, 0, { span: 16 }), n = v0.days.filter(d => d.windows.length).length || 1;
-    scMemo.set(id, trackScale(Array.from({ length: n }, (_, d) => ({ hours: d ? S.spotView(id, d, { span: 16 }).hours : v0.hours, rated: v0.spot.ratable })), TREND_FROM, { light: true }));
+    scMemo.set(key, trackScale(Array.from({ length: n }, (_, d) => ({ hours: d ? S.spotView(id, d, { span: 16 }).hours : v0.hours, rated: v0.spot.ratable })), TREND_FROM, { light: Z !== 'day' }));
   }
-  return scMemo.get(id);
+  return scMemo.get(key);
 }
 function strip() {
   return `<div class="strip" role="group" aria-label="Day">${Array.from({ length: nDays() }, (_, i) => {
@@ -169,7 +184,7 @@ function render() {
     ${dayCard(H)}
     ${strip()}
     <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}" aria-label="${tabAria(w)}">${tabText(w)}</button>`).join('')}</div></div>
-    <div class="cap"><span>${all.length} spots · ${W.w ? hrsT(W.w[0], W.w[1]) : 'best time at each spot'}${tier(ui.day) === 'trend' ? ' · trend' : ''}</span>
+    <div class="cap"><span>${capText(all.length, W.w, tier(ui.day) === 'trend')}</span>
       <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
     <div class="card rows" id="spotrows">${(ui.more ? all : all.slice(0, TOP)).map(rowHtml).join('')}${all.length > TOP ? `<button class="morebtn press" type="button" aria-expanded="${ui.more}" aria-controls="spotrows" data-more>${ui.more ? 'Show less' : `All ${all.length} spots`}${ICON.chev}</button>` : ''}</div>
     ${foot()}
@@ -225,6 +240,7 @@ function bind() {
     scrollTo(0, y); app.querySelector('[data-more]')?.focus({ preventScroll: true });
   });
   bindRetry();
+  bindPinchCards();
   revealDay(app, ui.day);
 }
 

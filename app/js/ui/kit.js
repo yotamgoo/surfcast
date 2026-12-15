@@ -23,6 +23,9 @@ export const hrs = (a, b) => `${hh(a)}${RANGE_SEP}${hh(b)}`;   // short form: on
 // clock time (owner: "What does this 06-08 symbolise?"): an hour range shown to him reads as times of day, "06:00-08:00"
 export const clock = h => `${hh(h)}:00`;
 export const hrsT = (a, b) => `${clock(a)}${RANGE_SEP}${clock(b)}`;
+// the board's caption over the spot list: "17 spots · 06:00-09:00" under a time-of-day capsule, "17 spots at their best" under
+// Best (each spot's own best time), " · trend" on the trend days; it shares a 360 px row with "Rating words"
+export const capText = (n, w, trend) => `${n} spots${w ? ` · ${hrsT(w[0], w[1])}` : ' at their best'}${trend ? ' · trend' : ''}`;
 // the band's big time beside the score: the hours large with ":00" small and raised ('raised', the default), or the plain
 // clock form ('full'), its size the largest that fits `avail` px (at most `max`, at least 28)
 export const HERO_TIME = 'raised';

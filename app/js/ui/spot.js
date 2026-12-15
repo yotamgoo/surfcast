@@ -14,6 +14,7 @@ import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArr
 import { dbList } from '../spotdb.js';
 import { icon, titleIcon } from './icons.js';
 import * as U from '../units.js';
+import { bindPinch } from './pinch.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
@@ -348,15 +349,26 @@ function upd(c, now = false) {
   clearTimeout(c._sum);
   c._sum = setTimeout(() => { const p = c.querySelector('p.vh'), name = c.dataset.name, s = `${name} at ${t}: ${vt || 'none'}`; if (p.textContent !== s) p.textContent = s; }, now ? 0 : 400);
 }
+let ZSET = null;   // setZoom of the open spot screen (set in bind): the Zoom switch and the pinch both go through it
+const stamp = c => { c._pz = performance.now(); };
 function bindGraph() {
   const gw = document.getElementById('gw'); if (!gw) return;
   gw.querySelectorAll('.trkc[data-k]').forEach(c => {
     const scr = c.querySelector('.scr'); if (!scr) return;
     let raf = 0;
+    // pinch (v54): in or out on any chart card switches the zoom like the switch does. The card's scroll position (and hour) at
+    // the second finger's landing is kept: two fingers must not leave it half scrolled.
+    let kept = null;
+    const k = c.dataset.k, restore = () => { if (!kept) return; if (scr.isConnected && !GR?.Z) scr.scrollLeft = kept.sl; if (kept.f != null) ui.sx[k] = kept.f; kept = null; };
+    bindPinch(c, { get: () => zoomOf(S.prefs),
+      start: () => { kept = { sl: scr.scrollLeft, f: ui.sx[k] }; stamp(c); },
+      set: z => { restore(); stamp(c); ZSET?.(z); },
+      end: () => { restore(); stamp(c); } });
     if (GR.Z) return dayZoomBind(c, scr);
     scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; upd(c); }); }, { passive: true });
     // a tap scrolls that hour under the marker
     scr.addEventListener('click', e => {
+      if (performance.now() - (c._pz ?? -1e9) < 600) return;   // the end of a pinch is not a tap
       const { h0, h1, pxh, mx } = GR, x = e.clientX - scr.getBoundingClientRect().left + scr.scrollLeft;
       const hr = Math.min(h1, Math.max(h0, Math.round(h0 + (x - mx) / pxh)));
       scr.scrollTo({ left: (hr - h0) * pxh, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -370,15 +382,20 @@ function dayZoomBind(c, scr) {
   const hourAt = e => hourAtX(e.clientX - scr.getBoundingClientRect().left, { pxh: GR.pxh, pad: GR.ZP }, GR.h0, GR.h1);
   let raf = 0, want = null;
   const go = hr => { want = hr; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (want !== c._f) { c._f = want; upd(c); } }); };
-  let st = null;
-  scr.addEventListener('pointerdown', e => { st = { x: e.clientX, y: e.clientY, drag: e.pointerType === 'mouse', id: e.pointerId }; if (st.drag) { scr.setPointerCapture(e.pointerId); go(hourAt(e)); } });
+  let st = null, dead = false;
+  const touches = new Set();   // a second finger makes it a pinch (spot.js bindPinch): no tap, no drag until every finger is up
+  const lift = e => { touches.delete(e.pointerId); if (!touches.size) dead = false; };
+  scr.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') { touches.add(e.pointerId); if (touches.size > 1) { dead = true; st = null; return; } }
+    if (dead) return;
+    st = { x: e.clientX, y: e.clientY, drag: e.pointerType === 'mouse', id: e.pointerId }; if (st.drag) { scr.setPointerCapture(e.pointerId); go(hourAt(e)); } });
   scr.addEventListener('pointermove', e => {
-    if (!st || e.pointerId !== st.id) return;
+    if (!st || dead || e.pointerId !== st.id) return;
     if (!st.drag) { const dx = Math.abs(e.clientX - st.x), dy = Math.abs(e.clientY - st.y); if (dx > 6 && dx > dy) { st.drag = true; scr.setPointerCapture(e.pointerId); } else return; }
     go(hourAt(e));
   });
-  scr.addEventListener('pointerup', e => { if (st && !st.drag) go(hourAt(e)); st = null; });
-  scr.addEventListener('pointercancel', () => { st = null; });
+  scr.addEventListener('pointerup', e => { const was = st && !dead && !st.drag && performance.now() - (c._pz ?? -1e9) > 600; lift(e); if (was) go(hourAt(e)); st = null; });
+  scr.addEventListener('pointercancel', e => { lift(e); st = null; });
   scr.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); go(Math.min(GR.h1, Math.max(GR.h0, c._f + d))); });
 }
 
@@ -435,12 +452,15 @@ function bind(v, isToday, s) {
     ui.day = +b.dataset.day; ui.dayPicked = true; ui.hr = null; ui.sx = {}; if (ui.day >= SHOW) ui.more = true; ctx.setQ({ day: ui.day || null, hr: null }); render(); showDay(); });
   const mb = app.querySelector('[data-moredays]');
   if (mb) mb.onclick = () => { const y = scrollY; ui.more = !ui.more; render(); scrollTo(0, y); app.querySelector('[data-moredays]')?.focus({ preventScroll: true }); };
-  app.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
-    if ((b.dataset.zoom === 'day') === zoomDay()) return;
-    S.prefs.zoom = b.dataset.zoom; S.savePrefs();
-    app.querySelectorAll('[data-zoom]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  // the one path for the Zoom switch and the pinch (pinch.js): prefs, the switch's aria-pressed, the cards redrawn in place
+  const setZoom = z => {
+    if ((z === 'day') === zoomDay()) return;
+    S.prefs.zoom = z; S.savePrefs();
+    app.querySelectorAll('[data-zoom]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.zoom === 'day') === (z === 'day'))));
     draw(v, isToday, s); bindGraph();   // in place: each card keeps its hour (ui.sx)
-  });
+  };
+  ZSET = setZoom;
+  app.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => setZoom(b.dataset.zoom));
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { ui.view = b.dataset.view; ctx.setQ({ view: ui.view === 'graph' ? null : ui.view }); rerender(); });
   app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.sx = {}; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
