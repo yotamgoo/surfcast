@@ -59,12 +59,13 @@ function heroHtml(H) {
       <div class="msg">${late ? 'No daylight window left' : 'Nothing within reach'}</div><div class="lab">${late ? 'Pick a day below' : `within ${S.prefs.maxDrive} min of <button class="basebtn press" type="button" data-base aria-haspopup="dialog">${esc(S.base().name)}${ICON.chev}</button>`}</div></div>`;
   }
   const { s, v, ph, p, weak } = H;
-  // the home base is named and tappable: "Best near Kuta" opens the base sheet; the rest of the hero opens the spot
+  // the home base is named and tappable: "Best near Kuta" opens the base sheet; the rest of the hero opens the spot (the
+  // chevron after its name says so)
   return `<div class="hero"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">${weak ? 'Best hours' : 'Best'} near ${esc(baseShort(S.base()))}${ICON.chev}</button> ${esc(dayLong(H.date, ui.day))} · ${s.drive} min drive</div>
     <a class="herolink press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}">
     <div class="hm"><div class="win${weak ? ' weak' : ''}">${hrs(s.from, s.to)}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
-    <div class="ess"><span class="spot">${esc(s.name)}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
+    <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>m</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
       <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 36, { band: true })}${kn(s.windKn)}<u>kn</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
 }
 // ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
@@ -97,7 +98,10 @@ function tracksCard(H) {
     ['Tide', 'm', hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} m` : 'not forecast', T.tide],
   ];
   const head = (n, unit, val) => `<div class="th"><span>${n}${unit ? ` <i>${unit}</i>` : ''}</span><b>${esc(val)}</b></div>`;
-  return `<div class="trk2">${rowsT.map(([n, unit, val, g], i) => `<a class="card trkc press" href="${href}" aria-label="${esc(s.name)}, ${n.toLowerCase()} through the day">${head(n, unit, val)}${g}${i === 3 ? T.axis : ''}</a>`).join('')}</div>`;
+  // the cards are plain (owner: a tap anywhere on the board threw him to the spot screen); the hero and one explicit button
+  // under the last card are the ways in, to the same day and peak hour
+  return `<div class="trk2">${rowsT.map(([n, unit, val, g], i) => `<div class="card trkc">${head(n, unit, val)}${g}${i === 3 ? T.axis : ''}</div>`).join('')}</div>
+    <a class="openbtn press" href="${href}" data-open><span>Open ${esc(s.name)}</span>${ICON.chev}</a>`;
 }
 // the track scales of one spot over all its days (the same as on its spot screen), kept until the data changes
 let scData = null; const scMemo = new Map();

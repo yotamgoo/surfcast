@@ -384,6 +384,13 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .trk-none { font-size: var(--fs-12_5); color: var(--ink3); padding: var(--sp-4) 0; }
 /* home base: the hero label names the base and opens the base sheet */
 .herolink { display: block; color: inherit; }
+.ess .spot svg { display: inline-block; margin-left: var(--sp-6); vertical-align: 1px; }   /* the hero is the way into the best spot: the "Long range" chevron */
+/* the board's one explicit way into its spot under the tracks (the track cards themselves are not links) */
+.openbtn { display: flex; align-items: center; justify-content: center; gap: var(--sp-6); width: fit-content; max-width: 100%; min-height: 44px;
+  margin: var(--sp-12) auto 0; padding: 0 var(--sp-18); border-radius: var(--rad-pill); background: rgba(255, 255, 255, .55); box-shadow: var(--ctl-shadow);
+  font-size: var(--fs-13_5); font-weight: 650; color: var(--deep); }
+.openbtn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.openbtn svg { flex: none; }
 .basebtn { display: inline-flex; align-items: center; gap: 5px; position: relative; margin-right: 3px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .basebtn::after { content: ''; position: absolute; inset: -14px -6px; }
 .basebtn svg { transform: rotate(90deg); opacity: .85; }

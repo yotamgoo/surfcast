@@ -10,7 +10,8 @@ import { WINDOWS, offshoreDir } from './score.js';
 import { rate, disp, sortKey, tier } from './rating.js';
 
 const PREF_KEY = 'surfcast.prefs';
-export const prefs = Object.assign({ units: 'm', theme: 'auto', base: 'kuta-lombok', maxDrive: 75 },
+// look (Appearance) is read by sky.js lookOf: absent means Light
+export const prefs = Object.assign({ units: 'm', base: 'kuta-lombok', maxDrive: 75 },
   (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
 export const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch {} };
 

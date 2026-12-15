@@ -162,6 +162,10 @@ The docs folder is served for design mocks on :8788 (`cd docs && python3 -m http
     to the card's real width. Spot: first light to last light with night shaded, each card scrolling on its own under a
     marker (see "Spot track cards scroll"). Unrated spots: no score card, open-ocean swell instead of break height, compass
     wind arrows. Labels are measured and kept inside.
+  - Board links (owner, v39: "when I tap anything it moves me to the spot's screen"): the board's track cards are plain
+    cards (no link, no press state). The ways into the best spot are the hero (spot name with the "Long range" chevron, the
+    name line plus the time and score block) and one "Open <spot>" capsule under the last track card (long names end in
+    an ellipsis), both to #/spot/<id>?day=<board day>&hr=<peak hour>. tests/board-links.test.mjs.
   - 16 days as plain day lists (owner: "don't be so clever"). Spot card: one row per day (day, best window, height, wind dial
     and kn, score and word), first 7 then "All 16 days", tap = that day in Graph / Table below. Long range: per day the best
     spot in reach of the home base (store.reachDays, the board hero's pick), tap = the board on that day; "Swell pulses" and

@@ -43,7 +43,7 @@ export const glassAlpha = top => { const d = Math.max(0, Math.min(1, (lum(STOPS.
 // The owner's choice (v38): the light (day) look is the default for everyone, whatever the hour; the time-of-day band is an
 // option ("Appearance: Follow time of day", prefs.look = 'sky'). Only an explicit 'sky' turns it on, so existing installs
 // (no look stored, or the old unused theme: 'auto') stay light. Screens still say which sky they would show (applySky);
-// the gate decides whether it is shown, and setFollow repaints at once with the last one asked for.
+// the gate decides whether it is shown, and setLook repaints at once with the last one asked for.
 export const lookOf = prefs => (prefs && prefs.look === 'sky' ? 'sky' : 'light');
 export const shown = (sky, look) => (look === 'sky' ? sky : null);
 let look = 'light', want = null;
