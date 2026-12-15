@@ -48,6 +48,7 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .search .clear { display: none; flex: none; width: 30px; height: 30px; border-radius: 15px; place-items: center; color: var(--on-band); background: var(--band-glass); }
 .search.has .clear { display: grid; }
 .search.dim span { white-space: nowrap; }
+html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboard is up */
 .cancel { flex: none; height: 42px; padding: 0 var(--sp-4); font-size: var(--fs-15); font-weight: 650; color: var(--on-band); }
 .ib { flex: none; width: 42px; height: 42px; border-radius: 21px; display: grid; place-items: center; color: var(--on-band); background: var(--band-glass); box-shadow: inset 0 0 0 1px var(--band-glass-line); }
 .sline { margin-top: var(--sp-12); font-size: var(--fs-13); font-weight: 600; color: var(--on-band2); }
@@ -522,3 +523,8 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .setc { padding: var(--sp-16) var(--card-pad) var(--sp-8); }
 .setc h2 { font-size: var(--fs-13); font-weight: 700; color: var(--ink3); margin: 0 var(--sp-4) var(--sp-2); }
 .setc .bases { margin-top: 0; }
+
+/* 16 days header: the sub line and the info button on one row (no title) */
+.bandtop.lh { align-items: flex-start; } .bandtop.lh .sub { margin-top: 0; flex: 1; min-width: 0; align-self: center; font-weight: 650; }
+/* Settings has no band: the page starts under the status bar */
+.page.plain { margin-top: 0; padding-top: calc(env(safe-area-inset-top, 0px) + var(--sp-26)); }

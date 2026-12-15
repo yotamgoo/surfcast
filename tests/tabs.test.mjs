@@ -48,3 +48,12 @@ test('the bar is in the page and the keyboard hides it', () => {
   const css = src('css/app.css'); assert.match(css, /\[data-kb\] \.tabbar/); assert.match(css, /-webkit-backdrop-filter: var\(--sheet-filter\)/);
   assert.match(css, /font-size: var\(--fs-11\)/);
 });
+test('what the bar already says is not repeated: no Settings title, no 16 days title, no Board pill, Cancel only with the keyboard', () => {
+  assert.ok(!/<h1>/.test(src('js/ui/settings.js')) && !/band\(/.test(src('js/ui/settings.js')), 'Settings: no heading, no band');
+  const long = src('js/ui/long.js');
+  assert.ok(!/<h1>16 days<\/h1>/.test(long), '16 days: no heading');
+  assert.ok(!/\$\{ICON\.back\}\$\{me \? 'Spot' : 'Board'\}/.test(long) && !/>Board</.test(long), 'no Board pill');
+  assert.ok(long.includes('data-info'), 'the info button stays');
+  assert.ok(!/Type a spot or another name/.test(src('js/ui/board.js')), 'no helper line under the field');
+  assert.match(src('css/app.css'), /html:not\(\[data-kb\]\) \.cancel \{ display: none; \}/);
+});

@@ -185,7 +185,7 @@ function renderSearch(n) {
     }).join('')}`).join('')}${res.total > res.shown ? `<div class="gh"><span>${res.shown} of ${res.total} shown</span><span></span></div>` : ''}</div>`;
   else body = `<div class="card empty"><b>No spot called "${esc(ui.q)}"</b><p>Searched names and other names.</p><button class="btn press" data-clear>Clear search</button></div>`;
   app.innerHTML = `
-  ${band(`<div class="bandtop">${searchField(n, true)}</div>${statusBanner(ctx.state)}<div class="sline">${ui.q ? (res.total ? `${res.total} match${res.total === 1 ? '' : 'es'} · best match first, then score` : 'No match') : 'Type a spot or another name for it'}</div>`, 'short')}
+  ${band(`<div class="bandtop">${searchField(n, true)}</div>${statusBanner(ctx.state)}${ui.q ? `<div class="sline">${res.total ? `${res.total} match${res.total === 1 ? '' : 'es'} · best match first, then score` : 'No match'}</div>` : ''}`, 'short')}
   <main class="page">${body}${foot()}</main>`;
   bind();
 }
@@ -208,7 +208,7 @@ function bind() {
   q.onfocus = () => { if (!ui.search) { ui.search = true; ctx.push('#/search'); render(); focusQ(); } };
   q.oninput = () => { ui.q = q.value; ctx.setQ({ q: ui.q || null }); const pos = q.selectionStart; render(); const nq = document.getElementById('q'); nq.focus({ preventScroll: true }); nq.setSelectionRange(pos, pos); };
   app.querySelector('.search .clear').onclick = e => { e.preventDefault(); ui.q = ''; ctx.setQ({ q: null }); render(); focusQ(); };
-  app.querySelector('.cancel')?.addEventListener('click', () => { ui.q = ''; ui.search = false; document.activeElement?.blur?.(); ctx.push('#/'); render(); scrollTo(0, 0); });   // Cancel leaves the search for Home
+  app.querySelector('.cancel')?.addEventListener('click', () => { ui.q = ''; ctx.setQ({ q: null }); document.activeElement?.blur?.(); render(); scrollTo(0, 0); });   // Cancel (shown while the keyboard is up) clears and dismisses it; the Home tab leaves the search
   app.querySelector('[data-clear]')?.addEventListener('click', () => { ui.q = ''; ctx.setQ({ q: null }); render(); focusQ(); });
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ctx.setQ({ day: ui.day || null }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });

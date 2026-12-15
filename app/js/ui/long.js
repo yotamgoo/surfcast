@@ -13,9 +13,11 @@ const short = n => n.replace(' (Gerupuk)', '').replace('Canggu · ', '');
 let uid = 0;
 
 function render() {
-  const nav = `<nav class="nav"><a class="pill press" href="${me ? `#/spot/${me}` : '#/'}">${ICON.back}${me ? 'Spot' : 'Board'}</a><button class="pill round press" data-info aria-label="How to read this page">${ICON.info}</button></nav>`;
+  // no title and no Board pill: the tab bar says where we are and Home is one tap away. Coming from a spot, a back pill to it stays.
+  const info = `<button class="pill round press" data-info aria-label="How to read this page">${ICON.info}</button>`;
+  const head = line => (me ? `<nav class="nav"><a class="pill press" href="#/spot/${me}">${ICON.back}Spot</a>${info}</nav><div class="sub">${line}</div>` : `<div class="bandtop lh"><div class="sub">${line}</div>${info}</div>`);
   if (!S.state.entries.length) {
-    app.innerHTML = `${band(`${nav}<h1>16 days</h1><div class="sub">${S.state.loading ? 'Loading forecast' : 'No forecast yet. Connect once to fetch it.'}</div>`)}<main class="page"><div class="card out"><div class="sk tall2"></div></div></main>`;
+    app.innerHTML = `${band(head(S.state.loading ? 'Loading forecast' : 'No forecast yet. Connect once to fetch it.'), 'short')}<main class="page"><div class="card out"><div class="sk tall2"></div></div></main>`;
     bindInfo(null); return;
   }
   const dates = S.dayDates(), views = new Map(S.state.entries.map(e => [e.spot.id, S.spotView(e.spot.id, 0, { span: 16 })]));
@@ -26,8 +28,8 @@ function render() {
   const xp = (id, title, aside, body) => `<section class="card xpc"><button class="xph press" type="button" aria-expanded="${open.has(id)}" aria-controls="xp-${id}" data-xp="${id}">
     <b>${title}</b><span>${aside}</span>${ICON.chev}</button>${open.has(id) ? `<div class="xpb" id="xp-${id}">${body()}</div>` : ''}</section>`;
   app.innerHTML = `
-  <div class="minibar" aria-hidden="true"><a href="${me ? `#/spot/${me}` : '#/'}" class="mb-back press" tabindex="-1">${ICON.back}</a><span class="nm">16 days</span><span class="mb-info"></span></div>
-  ${band(`${nav}${statusBanner(ctx.state)}<h1>16 days</h1><div class="sub"><span class="nw">Best spot each day</span> <span class="nw">within ${S.prefs.maxDrive} min of ${esc(S.base().name)}</span></div>`)}
+  ${me ? `<div class="minibar" aria-hidden="true"><a href="#/spot/${me}" class="mb-back press" tabindex="-1">${ICON.back}</a><span class="nm">16 days</span><span class="mb-info"></span></div>` : ''}
+  ${band(`${head(`<span class="nw">Best spot each day</span> <span class="nw">within ${S.prefs.maxDrive} min of ${esc(S.base().name)}</span>`)}${statusBanner(ctx.state)}`, 'short')}
   <main class="page">
     <section class="card ldays"><div class="dl">${rd.map(r => (r.i === TREND_FROM ? `<div class="dsub"><b>Trend, lower confidence</b>
       <span>Tide is not scored and <span class="nw">GFS-Wave</span> periods run long: read these as swell or no swell.</span></div>` : '') + dayRow(r)).join('')}</div></section>

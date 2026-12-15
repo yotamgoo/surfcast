@@ -47,6 +47,7 @@ function route() {
   closeSheet();
   html.dataset.route = r.name;
   document.body.classList.remove('scrolled');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', html.style.getPropertyValue('--band-top') || '#1B5CD0');   // the plain Settings page turns it white
   html.toggleAttribute('data-searching', r.name === 'board' && !!r.p.get('q'));
   if (r.name === 'long') applySky(null);   // the long range shows many days: the day band
   syncTab();
