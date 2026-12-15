@@ -8,7 +8,7 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt, lookSheet } from './kit.js';
+import { esc, hh, hhmm, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { isFar } from '../travel.js';
 import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discSvg } from '../sat.js';
@@ -58,7 +58,7 @@ function render() {
     <div class="views"><div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>${ui.view === 'graph' ? zoomSeg() : ''}</div>
     ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
     <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')} · ${buildTag()}${satFor(ui.id, dbList()) ? '<br>Satellite pictures contain modified Copernicus Sentinel data' : ''}</div>
-      <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button><button class="press" type="button" data-look aria-haspopup="dialog">Appearance</button></div></footer>
+      <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
   </main>`;
   fitTitle();
   draw(v, isToday, sess);
@@ -441,7 +441,6 @@ function bind(v, isToday, s) {
   bindSat(v, isToday);
   app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
-  app.querySelector('.foot [data-look]').onclick = lookSheet;
   app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));
   const go = app.querySelector('.hero [data-gohr]');
   // the hero's best window: all four cards to its first hour

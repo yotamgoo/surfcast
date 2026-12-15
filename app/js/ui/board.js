@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
-import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx, lookSheet } from './kit.js';
+import { esc, hh, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrs, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1 } from './draw.js';
 import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
@@ -142,9 +142,8 @@ function dbRowHtml(rec, alt) {
 
 const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">${ICON.search}
   <input id="q" type="search" placeholder="Search ${n} spots" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search spots">
-  <button class="clear" type="button" aria-label="Clear search">${ICON.close}</button></label>${active ? '<button class="cancel press" type="button">Cancel</button>' : `<a class="ib press" href="#/long" aria-label="16-day long range">${ICON.cal}</a>`}`;
-const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div>
-  <div class="links"><button class="press" type="button" data-look aria-haspopup="dialog">Appearance</button></div></footer>`;
+  <button class="clear" type="button" aria-label="Clear search">${ICON.close}</button></label>${active ? '<button class="cancel press" type="button">Cancel</button>' : ''}`;
+const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
 
 function render() {
   cache = new Map(); reach = null;
@@ -206,16 +205,15 @@ const bindRetry = () => app.querySelectorAll('[data-retry]').forEach(b => b.oncl
 function focusQ() { const q = document.getElementById('q'); if (!q) return; q.focus({ preventScroll: true }); const n = q.value.length; q.setSelectionRange(n, n); }
 function bind() {
   const q = document.getElementById('q');
-  q.onfocus = () => { if (!ui.search) { ui.search = true; ctx.setQ({ s: 1 }); render(); focusQ(); } };
+  q.onfocus = () => { if (!ui.search) { ui.search = true; ctx.push('#/search'); render(); focusQ(); } };
   q.oninput = () => { ui.q = q.value; ctx.setQ({ q: ui.q || null }); const pos = q.selectionStart; render(); const nq = document.getElementById('q'); nq.focus({ preventScroll: true }); nq.setSelectionRange(pos, pos); };
   app.querySelector('.search .clear').onclick = e => { e.preventDefault(); ui.q = ''; ctx.setQ({ q: null }); render(); focusQ(); };
-  app.querySelector('.cancel')?.addEventListener('click', () => { ui.q = ''; ui.search = false; ctx.setQ({ q: null, s: null }); render(); scrollTo(0, 0); });
+  app.querySelector('.cancel')?.addEventListener('click', () => { ui.q = ''; ui.search = false; document.activeElement?.blur?.(); ctx.push('#/'); render(); scrollTo(0, 0); });   // Cancel leaves the search for Home
   app.querySelector('[data-clear]')?.addEventListener('click', () => { ui.q = ''; ctx.setQ({ q: null }); render(); focusQ(); });
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ctx.setQ({ day: ui.day || null }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
   app.querySelectorAll('[data-base]').forEach(b => b.onclick = baseSheet);
-  app.querySelectorAll('[data-look]').forEach(b => b.onclick = lookSheet);
   app.querySelector('[data-more]')?.addEventListener('click', () => {
     ui.more = !ui.more; const y = scrollY, x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x;
     scrollTo(0, y); app.querySelector('[data-more]')?.focus({ preventScroll: true });

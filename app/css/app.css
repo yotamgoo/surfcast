@@ -25,8 +25,8 @@ u { text-decoration: none; }
 
 /* ---------- glass ---------- */
 .card { border-radius: var(--rad-card); background: var(--glass-sheen), var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow); }
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .card { background: var(--glass-solid); } .sheet { background: var(--white); } .minibar { background: var(--white); } .seg { background: var(--fill); } }
-@media (prefers-reduced-transparency: reduce) { .card, .sheet, .minibar, .seg { background: var(--white) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .card { background: var(--glass-solid); } .sheet { background: var(--white); } .tabbar { background: var(--white); } .minibar { background: var(--white); } .seg { background: var(--fill); } }
+@media (prefers-reduced-transparency: reduce) { .card, .sheet, .minibar, .seg, .tabbar { background: var(--white) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 
 /* ---------- the sea band ---------- */
 /* the glow (dawn, dusk) sits only behind the first card and the band's low edge, never behind the band's white text */
@@ -35,7 +35,7 @@ u { text-decoration: none; }
   padding: calc(env(safe-area-inset-top, 0px) + var(--sp-14)) var(--page-x) calc(18px + var(--page-overlap)); }
 .band .edge { position: absolute; left: 0; bottom: -1px; width: 100%; height: var(--band-edge-h); pointer-events: none; }
 .band.short { padding-bottom: calc(12px + var(--page-overlap)); }
-.page { position: relative; z-index: 1; margin-top: calc(-1 * var(--page-overlap)); padding: 0 var(--page-x) calc(var(--sp-28) + env(safe-area-inset-bottom, 0px)); }
+.page { position: relative; z-index: 1; margin-top: calc(-1 * var(--page-overlap)); padding: 0 var(--page-x) calc(var(--tab-room) + env(safe-area-inset-bottom, 0px)); }   /* room for the tab bar: nothing sits under it */
 
 .bandtop { display: flex; align-items: center; gap: var(--sp-10); }
 .search { flex: 1; min-width: 0; height: 42px; border-radius: var(--rad-pill); display: flex; align-items: center; gap: var(--sp-10); padding: 0 var(--sp-6) 0 var(--sp-16);
@@ -269,6 +269,19 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .minibar .nm { flex: 1; min-width: 0; text-align: center; font-size: var(--fs-16); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mb-back, .mb-info { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--deep); border-radius: 20px; }
 
+/* ---------- the bottom tab bar: a floating frosted capsule above the home indicator (js/ui/tabs.js) ---------- */
+:root { --tab-h: 64px; --tab-gap: 12px; --tab-room: calc(var(--tab-h) + var(--tab-gap) + var(--sp-22)); }   /* bar + its gap + air above it */
+.tabbar { position: fixed; left: var(--sp-16); right: var(--sp-16); bottom: calc(var(--tab-gap) + env(safe-area-inset-bottom, 0px)); max-width: 448px; margin: 0 auto; z-index: 18;
+  height: var(--tab-h); padding: var(--sp-6); display: flex; gap: var(--sp-2); border-radius: 32px; color: var(--ink2);
+  background: var(--sheet-bg); -webkit-backdrop-filter: var(--sheet-filter); backdrop-filter: var(--sheet-filter); box-shadow: var(--glass-shadow);
+  transition: transform 260ms var(--ease), opacity 180ms ease; }
+.tab { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); border-radius: 26px; color: var(--ink2);
+  font-size: var(--fs-11); font-weight: 650; line-height: 1.1; white-space: nowrap; }
+.tab[aria-current="page"] { color: var(--deep); background: var(--fill2); }
+/* the on-screen keyboard is up (a text field has focus): the bar steps aside */
+[data-kb] .tabbar { transform: translateY(calc(100% + var(--tab-gap) + 40px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .tabbar { transition: opacity 120ms ease; } [data-kb] .tabbar { transform: none; } }
+
 /* ---------- sheet ---------- */
 .scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity 220ms ease; z-index: 20; }
 .sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 464px; margin: 0 auto; z-index: 21; border-radius: var(--rad-sheet);
@@ -499,3 +512,8 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 .satx { visibility: hidden; }
 .satx.on { visibility: visible; }
 .hero2 .facts.nod .f { gap: 0; }
+
+/* settings */
+.setc { padding: var(--sp-16) var(--card-pad) var(--sp-8); }
+.setc h2 { font-size: var(--fs-13); font-weight: 700; color: var(--ink3); margin: 0 var(--sp-4) var(--sp-2); }
+.setc .bases { margin-top: 0; }

@@ -4,7 +4,6 @@ import * as S from '../store.js';
 import { BUILD } from '../update.js';
 import { RANGE_SEP, RATING, rate, disp, capped, tier, fmtRange, BODY, windCls, windText, range } from '../rating.js';
 import { scale, esc as escD, innerW } from './draw.js';
-import { currentLook, setLook } from '../sky.js';
 
 export const esc = escD;
 export const hh = h => String(h).padStart(2, '0');
@@ -149,16 +148,4 @@ export function revealDay(root, day) {
   stripEdge(strip); strip.addEventListener('scroll', () => stripEdge(strip), { passive: true });
   if (!stripRO) stripRO = new ResizeObserver(es => es.forEach(e => stripEdge(e.target)));
   stripRO.observe(strip);
-}
-
-// ---------- appearance: the light look (default) or the band following the time of day at the spot (owner, v38) ----------
-const LOOKS = [{ id: 'light', name: 'Light', note: 'The day colours at every hour' },
-  { id: 'sky', name: 'Follow time of day', note: 'A darker band at night, dawn and dusk' }];
-export function lookSheet() {
-  const cur = currentLook();
-  sheet('Appearance', `<div class="bases" role="radiogroup" aria-label="Appearance">${LOOKS.map(l => `<button class="press" type="button" role="radio" aria-checked="${l.id === cur}" data-lookpick="${l.id}">
-    <span><b>${l.name}</b><small>${l.note}</small></span>${l.id === cur ? ICON.check : ''}</button>`).join('')}</div>`);
-  document.querySelectorAll('[data-lookpick]').forEach(btn => btn.onclick = () => {
-    S.prefs.look = btn.dataset.lookpick; S.savePrefs(); setLook(S.prefs.look); closeSheet();
-  });
 }
