@@ -6,6 +6,7 @@
 // Pure logic (no DOM). The fetch is in loadSpotDb(); everything else is tested in tests/spotdb.test.mjs.
 import { SEED, makeSpot } from './spots.js';
 import { km } from './travel.js';
+import { medSize, medClass, MED } from './score.js';
 
 export const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, ' ').trim();
 const words = s => new Set(norm(s).split(' ').filter(w => w.length > 2 && !['the', 'pantai', 'beach', 'point', 'reef', 'left', 'right', 'inside', 'outside'].includes(w)));
@@ -14,7 +15,11 @@ const words = s => new Set(norm(s).split(' ').filter(w => w.length > 2 && !['the
 export const facingOf = r => (r.seed ? 'sourced' : r.facing == null ? 'unknown' : r.facing_confidence === 'low' ? 'unknown' : r.facing_confidence || 'unknown');
 export const pinOf = r => (r.seed ? 'exact' : r.pin_precision === 'precise' ? 'exact' : r.pin_precision === 'town' ? 'town' : 'approx');
 // A DB-only spot gets a score only when its facing is medium/high confidence; even then it is marked approximate in the UI.
-export const ratable = r => r.seed || facingOf(r) !== 'unknown';
+// Israel records (id il_) take the med profile: ratable whatever the facing confidence (the coastline normal is the facing), unless the
+// pin lies inside an enclosed harbour or marina basin (`sheltered`, written at build time; none does today). A pin within 300 m of a
+// harbour, marina or port (or a breakwater belonging to one) is still rated, with its swell window marked an assumption (`harbour`).
+export const isMed = r => !!r && !r.seed && String(r.id || '').startsWith('il_');
+export const ratable = r => r.seed || (isMed(r) ? r.facing != null && !(r.sheltered && r.sheltered.length) : facingOf(r) !== 'unknown');
 
 // Names in the data may carry en or em dashes; the app shows a plain hyphen (owner rule: no long dashes anywhere).
 export const plainName = n => String(n || '').replace(/\s*[\u2013\u2014]\s*/g, ' - ');
@@ -108,8 +113,11 @@ export function searchSpots(q, { limit = 60, list = dbList(), scoreOf = () => -1
 // A DB-only record as a scoring spot. Swell window, offshore wind and working size are derived from the facing (stated assumptions,
 // same rules the removed add-spot form used); `approx` tells the UI to mark everything about it as approximate.
 export function dbSpot(rec) {
-  const s = makeSpot({ name: rec.name, lat: rec.lat, lon: rec.lon, facing: rec.facing ?? 0 });
-  return { ...s, id: 'db-' + rec.id, region: rec.island || 'Other', type: rec.type || 'unknown', dir: rec.dir || '', user: false, db: true,
-    approx: true, facingConf: facingOf(rec), pin: pinOf(rec), ratable: ratable(rec), sources: rec.sources || [],
+  const med = isMed(rec);
+  const s = makeSpot({ name: rec.name, lat: rec.lat, lon: rec.lon, facing: rec.facing ?? 0, swellHalf: med ? MED.WINDOW_HALF : 45 });
+  const extra = med ? { profile: 'med', tide: 'all', sheltered: !!(rec.sheltered && rec.sheltered.length), harbour: !!(rec.harbour && rec.harbour.length), med: rec.med || null,
+    size: medSize(rec.med, rec.type), quality: medClass(rec.med?.quality) } : {};
+  return { ...s, ...extra, id: 'db-' + rec.id, region: rec.island || 'Other', type: rec.type || 'unknown', dir: rec.dir || '', user: false, db: true,
+    approx: true, facingConf: med ? (rec.harbour?.length ? 'low' : rec.facing_confidence || 'low') : facingOf(rec), pin: pinOf(rec), ratable: ratable(rec), sources: rec.sources || [],
     conf: { coords: pinOf(rec) === 'exact' ? 's' : 'a', facing: 'a', swell: 'a', offshore: 'a', tide: 'a' } };
 }

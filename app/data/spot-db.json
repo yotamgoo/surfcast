@@ -4892,7 +4892,13 @@
     "https://www.surfnerd.com/surf-forecast/hof-maravi",
     "https://archive.israel21c.org/?p=1227",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
-   ]
+   ],
+   "med": {
+    "min": 0.3,
+    "max": 2.5,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_telaviv_dolphinarium",
@@ -4916,7 +4922,13 @@
     "https://www.surfnerd.com/surf-forecast/dolphinarium",
     "https://en.wannasurf.com/spot/Middle_East/Israel/dolfinraium/index.html",
     "https://archive.israel21c.org/?p=1227"
-   ]
+   ],
+   "med": {
+    "min": 0.3,
+    "max": 2.0,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_telaviv_frishman",
@@ -4937,7 +4949,13 @@
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/frishman/index.html",
     "https://www.surf-forecast.com/breaks/Frishman"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": 1.0,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_telaviv_hilton",
@@ -4961,6 +4979,18 @@
     "https://www.surfnerd.com/surf-forecast/hilton-tel-aviv-district",
     "https://archive.israel21c.org/?p=1227",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
+   ],
+   "med": {
+    "min": 0.3,
+    "max": 2.0,
+    "quality": 3
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default",
+   "harbour": [
+    "way/417157491",
+    "way/1020117323",
+    "way/417157477",
+    "node/769284826"
    ]
   },
   {
@@ -4985,7 +5015,13 @@
     "https://en.wannasurf.com/spot/Middle_East/Israel/topsy/index.html",
     "https://www.surfnerd.com/surf-forecast/topsy",
     "https://archive.israel21c.org/?p=1227"
-   ]
+   ],
+   "med": {
+    "min": 0.3,
+    "max": 1.5,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_telaviv_metzitzim",
@@ -5006,7 +5042,13 @@
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/sheraton-_metzitzim/index.html",
     "https://www.surf-forecast.com/breaks/Sheraton-Metzizim"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_telaviv_tel_baruch",
@@ -5026,7 +5068,13 @@
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/tel_baruch/index.html",
     "https://www.surf-forecast.com/breaks/Tel-Baruch-North-Beach"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_telaviv_hatsuk",
@@ -5048,7 +5096,13 @@
    "sources": [
     "https://www.surfnerd.com/surf-forecast/hazuk-beach",
     "https://en.wannasurf.com/spot/Middle_East/Israel/hazuk/index.html"
-   ]
+   ],
+   "med": {
+    "min": 0.3,
+    "max": 1.2,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_haifa_backdoor",
@@ -5071,7 +5125,13 @@
     "https://en.wannasurf.com/spot/Middle_East/Israel/buckdoor/index.html",
     "https://archive.israel21c.org/?p=1227",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
-   ]
+   ],
+   "med": {
+    "min": 1.0,
+    "max": 2.5,
+    "quality": 4
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_haifa_maxim_reef",
@@ -5095,7 +5155,13 @@
     "https://en.wannasurf.com/spot/Middle_East/Israel/the_reef/index.html",
     "https://en.wannasurf.com/spot/Middle_East/Israel/maxim_beach/index.html",
     "https://en.wannasurf.com/spot/Middle_East/Israel/hof_maxim__hifa_/index.html"
-   ]
+   ],
+   "med": {
+    "min": 1.0,
+    "max": 3.0,
+    "quality": 4
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_haifa_the_peak",
@@ -5119,7 +5185,13 @@
     "https://en.wannasurf.com/spot/Middle_East/Israel/te_peak/index.html",
     "https://en.wannasurf.com/spot/Middle_East/Israel/pik/index.html",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": 2.0,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_haifa_kadarim_dado",
@@ -5141,7 +5213,13 @@
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/Kadarim__Haifa_/index.html",
     "https://www.surf-forecast.com/breaks/Kadarim-Haifa"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": 2.0,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_nahariya_nahum_sokolow",
@@ -5162,7 +5240,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Nahum-Sokolow-Nahariya"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_nahariya_papaya",
@@ -5182,7 +5266,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Papaya-Nahriya"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_nahariya_shavei_tzion",
@@ -5204,7 +5294,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Shavei-Tzion",
     "https://www.openstreetmap.org/way/1558209367"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_nahariya_betset",
@@ -5226,7 +5322,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Betset",
     "https://www.openstreetmap.org/way/611672025"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_akko_acre",
@@ -5250,7 +5352,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Acre-Mifalim",
     "https://www.openstreetmap.org/way/146254493"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_haifa_bat_galim_casino",
@@ -5275,7 +5383,13 @@
     "https://www.surf-forecast.com/breaks/Bat-Galim",
     "https://www.openstreetmap.org/way/182191792",
     "https://www.openstreetmap.org/way/236675574"
-   ]
+   ],
+   "med": {
+    "min": 1.5,
+    "max": 2.5,
+    "quality": 4
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
   },
   {
    "id": "il_atlit_stalbeach",
@@ -5296,7 +5410,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Stal-Beach-Haifa"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_caesarea_shonit",
@@ -5317,7 +5437,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Shonit-Beach-Caesarea"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_ha_arubot",
@@ -5342,7 +5468,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Ha-Arubot",
     "https://www.openstreetmap.org/node/6357921526"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_neurim",
@@ -5364,7 +5496,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Neurim-Beach"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_dosim",
@@ -5385,7 +5523,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Dosim-Beach"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_sironit",
@@ -5407,7 +5551,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Sironit-Beach",
     "https://www.openstreetmap.org/relation/7155971"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_ambatia",
@@ -5429,7 +5579,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ambatia-Beach"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_argaman",
@@ -5453,7 +5609,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Argamans-Beach",
     "https://www.openstreetmap.org/way/37420827"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_netanya_poleg",
@@ -5476,7 +5638,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Netanya",
     "https://www.openstreetmap.org/way/32659614"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_herzliya_apolonia",
@@ -5498,7 +5666,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Apolonia",
     "https://www.openstreetmap.org/node/14200615862"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_herzliya_hasharon",
@@ -5520,7 +5694,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Hasharon-Beach"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_herzliya_bagira",
@@ -5541,7 +5721,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Bagira"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_herzliya_dabush",
@@ -5561,7 +5747,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Dabush"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_herzliya_marina",
@@ -5582,6 +5774,15 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Marina_2"
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class",
+   "harbour": [
+    "way/417154181"
    ]
   },
   {
@@ -5605,7 +5806,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Haambatia-Herzliya"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_telaviv_antenot",
@@ -5629,7 +5836,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Antenot"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_telaviv_danger",
@@ -5649,7 +5862,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Danger"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_telaviv_gordon",
@@ -5671,6 +5890,16 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Gordon-Beach",
     "https://www.openstreetmap.org/way/183536462"
+   ],
+   "med": {
+    "min": 1.0,
+    "max": 2.0,
+    "quality": 2
+   },
+   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default",
+   "harbour": [
+    "way/417157477",
+    "way/1020117323"
    ]
   },
   {
@@ -5695,7 +5924,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Al-Gal"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_batyam_ha_golshim",
@@ -5716,7 +5951,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ha-Golshim"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_palmachim_htzinorot",
@@ -5740,7 +5981,13 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Palmachim-Htzinorot",
     "https://www.openstreetmap.org/way/127788822"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_ashdod_hshover",
@@ -5762,6 +6009,15 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ashdod-hshover"
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class",
+   "harbour": [
+    "relation/18432567"
    ]
   },
   {
@@ -5783,7 +6039,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Hilton_2"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_ashdod_hakshtot",
@@ -5806,6 +6068,15 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Hakshtot-Ashdod",
     "https://www.openstreetmap.org/node/6700359359"
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class",
+   "harbour": [
+    "way/417247289"
    ]
   },
   {
@@ -5830,6 +6101,16 @@
    "sources": [
     "https://www.surf-forecast.com/breaks/Dromi-Ashdod",
     "https://www.openstreetmap.org/node/6700359360"
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class",
+   "harbour": [
+    "way/417248025",
+    "way/711695810"
    ]
   },
   {
@@ -5851,7 +6132,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Igolim-Ashdod"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_ashkelon_shimshon",
@@ -5873,7 +6160,13 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ashkelon"
-   ]
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class"
   },
   {
    "id": "il_ashkelon_tayelet",
@@ -5894,6 +6187,17 @@
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Tayelet"
+   ],
+   "med": {
+    "min": null,
+    "max": null,
+    "quality": null
+   },
+   "med_source": "no research row: type default size and the middle class",
+   "harbour": [
+    "way/417254498",
+    "way/1046137193",
+    "way/420693548"
    ]
   },
   {

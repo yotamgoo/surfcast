@@ -5,7 +5,7 @@
 // spot-db.json when present), match quality first, then score; with an empty query it lists every spot by score.
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
-import { searchSpots, dbList, dbSource, facingOf, pinOf } from '../spotdb.js';
+import { searchSpots, dbList, dbSource, facingOf, pinOf, ratable } from '../spotdb.js';
 import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, capText, clock, heroTime, boardHeroPx, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { titleIcon } from './icons.js';
 import * as U from '../units.js';
@@ -78,12 +78,13 @@ function heroHtml(H) {
 // ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
 const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');
 function baseSheet() {
-  const cur = S.base(), n = b => S.state.entries.filter(e => { const m = driveMin(b, e.spot); return m != null && m <= S.prefs.maxDrive; }).length;
+  const cur = S.base(), pool = {};   // the spots each base would rank: the Israeli coast for an Israeli base, the built-in spots otherwise
+  const n = b => (pool[b.island === 'Israel' ? 'il' : 'id'] ||= S.spotsFor(b)).filter(s => { const m = driveMin(b, s); return m != null && m <= S.prefs.maxDrive; }).length;
   sheet('Home base', `<p>The board ranks the spots near your base.</p>
     <div class="bases" role="radiogroup" aria-label="Home base">${BASES.map(b => `<button class="press" type="button" role="radio" aria-checked="${b.id === cur.id}" data-pick="${b.id}">
       <span><b>${esc(b.name)}</b><small>${n(b)} spots in reach</small></span>${b.id === cur.id ? ICON.check : ''}</button>`).join('')}</div>`);
   document.querySelectorAll('[data-pick]').forEach(btn => btn.onclick = () => {
-    S.prefs.base = btn.dataset.pick; S.savePrefs(); closeSheet(); ui.dayPicked = true; render(); scrollTo(0, 0);
+    S.setBase(btn.dataset.pick); closeSheet(); ui.dayPicked = true; render(); scrollTo(0, 0);
   });
 }
 // ---------- the day card ----------
@@ -155,7 +156,7 @@ function rowHtml(r) {
 // a database spot that is not a built-in spot: no forecast until opened; plain words say how rough its pin / facing are
 function dbRowHtml(rec, alt) {
   const f = facingOf(rec), pn = pinOf(rec);
-  const tags = [pn === 'town' ? 'pin: nearest town' : pn === 'approx' ? 'approx. pin' : '', f === 'unknown' ? 'facing unknown' : 'approx. rating'].filter(Boolean);
+  const tags = [pn === 'town' ? 'pin: nearest town' : pn === 'approx' ? 'approx. pin' : '', ratable(rec) ? 'approx. rating' : rec.sheltered?.length ? 'sheltered, no rating' : 'facing unknown'].filter(Boolean);
   return `<a class="row db press" href="#/spot/db-${encodeURIComponent(rec.id)}">${dial(null, 28, { compass: true })}<div class="t"><div class="n">${esc(rec.name)}</div>
     <div class="m"><span>${esc([rec.type, rec.dir].filter(x => x && x !== 'unknown').join(' ') || 'spot')}</span></div>${rec.island || rec.region ? `<div class="plc">${esc(rec.island || rec.region)}</div>` : ''}${alt ? `<div class="alt">"${esc(alt)}"</div>` : ''}
     <div class="tg">${tags.map(t => `<span class="nw">${t}</span>`).join(' · ')}</div></div><div class="sc"><b class="nil">-</b><span>open</span></div></a>`;
@@ -233,7 +234,7 @@ function bind() {
   app.querySelector('[data-clear]')?.addEventListener('click', () => { ui.q = ''; ctx.setQ({ q: null }); render(); focusQ(); });
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ctx.setQ({ day: ui.day || null }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
-  app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
+  app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null, S.isIsraelBase())));
   app.querySelectorAll('[data-base]').forEach(b => b.onclick = baseSheet);
   app.querySelector('[data-more]')?.addEventListener('click', () => {
     ui.more = !ui.more; const y = scrollY, x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x;

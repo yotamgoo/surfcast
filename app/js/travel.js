@@ -7,6 +7,11 @@ export const BASES = [
   { id: 'kuta-lombok', name: 'Kuta, Lombok', island: 'Lombok', lat: -8.8955, lon: 116.2830 },
   { id: 'canggu', name: 'Canggu, Bali', island: 'Bali', lat: -8.6478, lon: 115.1385 },
   { id: 'uluwatu', name: 'Bukit (Uluwatu), Bali', island: 'Bali', lat: -8.8091, lon: 115.1186 },
+  // Israel (v56): the board then ranks the Israeli coast (store.js boardSpots). Same reach rule.
+  { id: 'il-haifa', name: 'Haifa (Bat Galim)', island: 'Israel', lat: 32.828, lon: 34.976 },
+  { id: 'il-sharon', name: 'Sharon (Netanya to Herzliya)', island: 'Israel', lat: 32.24, lon: 34.84 },
+  { id: 'il-telaviv', name: 'Tel Aviv', island: 'Israel', lat: 32.08, lon: 34.78 },
+  { id: 'il-south', name: 'South (Ashdod to Ashkelon)', island: 'Israel', lat: 31.74, lon: 34.62 },
 ];
 
 // Areas for grouping on the board.
@@ -17,7 +22,9 @@ export const AREA = {
   'uluwatu': 'Bukit', 'padang-padang': 'Bukit', 'bingin': 'Bukit', 'canggu-echo': 'Canggu', 'canggu-batu-bolong': 'Canggu',
   'keramas': 'Bali east', 'medewi': 'Bali west',
 };
-export const areaOf = s => AREA[s.id] || s.region;
+// A place label is "Country, town" for database spots ("Israel, Tel Aviv"): the island or country is the part before the comma.
+export const islandOf = region => String(region || '').split(',')[0].trim();
+export const areaOf = s => AREA[s.id] || (/^Israel, /.test(s.region || '') ? s.region.slice(8) : s.region);
 
 const R = 6371;
 export function km(a, b) {
@@ -33,7 +40,7 @@ export const isFar = (base, spot) => km(base, spot) > FAR_KM;
 // Minutes, or null when the spot is on another island than the base or far away.
 export function driveMin(base, spot) {
   // any other place label (Nusa Lembongan, Sumbawa, Java, "Portugal, Ericeira") is not a drive from the base's island
-  if (spot.region && base.island && spot.region !== base.island) return null;
+  if (spot.region && base.island && islandOf(spot.region) !== base.island) return null;
   if (isFar(base, spot)) return null;
   return Math.round((km(base, spot) * 1.5 / 35) * 60 + 5);
 }

@@ -12,6 +12,30 @@ Updated: 2026-12-14 (V16 live; follow-ups on v16-ui). Repo: SurfCast (git). Live
 - Trend days (11-16) have no sea level, so tide stays unscored there, exactly as before.
 - Why text (sessions.js explain): level and direction, e.g. "mid, rising: suits this spot". Numbers are not tuned after the comparison.
 
+## Israel rating, the "med" profile (v56; rules fixed before any hindcast)
+- Applies to database records whose id starts `il_` (spot-db.json); `dbSpot()` sets `profile: 'med'` and `rate()` (score.js) takes the med path. The 17
+  Indonesian seeds, user spots and other database spots are untouched: tests/golden-indonesia.test.mjs pins every hour's score, word, size and tide
+  factor on the saved forecast fixture (expected values in tests/fixtures/golden-indonesia.json, generated from the v55 code).
+- score = 10 x class x size x wind x chop; tide = 1 (the tide card stays, tide is not in the score or the "why" line). Each factor is an exported pure
+  function in score.js (`medPeriodFactor`, `medBreakHeight`, `medWindFactor`, `chopFactor`, `medSize`, `medClass`), tested at its edges in tests/med.test.mjs.
+- Period: 0.45 at 3.5 s or less (0.3 before the one hindcast adjustment), rising linearly to 1.0 at 8 s. The period is that of the dominant component (swell when its height is at least the
+  wind-wave height, else the wind sea; the wind sea has no direction in the API, so the wind direction stands in). Missing period: 0.3.
+- Height at the break: total sea height x exposure of the dominant component x its period factor; swell window = facing +/- 60 degrees.
+- Size: the research row's swell min and max where it has them (ideal = 30% to 70% of the way between), the other from the type default (beach and
+  anything not reef or point: 0.4 / 0.7-1.5 / 2.5 m; reef or point: 0.6 / 1.0-2.0 / 3.0 m). Class from the research quality 1-5: 4+ 0.9, 3 0.8, 2 0.7, 1 0.6,
+  none 0.75. These are copied into spot-db.json at build time as `med` and `med_source`; the app never reads the research file.
+- Wind: speed = max(wind, 0.8 x gust). Full marks under 4 kn or offshore (within 60 degrees of straight offshore); otherwise onshoreness x strength, strength full at
+  16 kn; over 20 kn offshore still loses up to 0.3; floor 0.1.
+- Chop: when the wind-wave period is under 4 s, 1 - 0.5 x (wind-wave height / total height), kept between 0.5 and 1.
+- Harbours: one Overpass query for marinas, harbours, ports and the breakwaters that belong to them. A pin within 300 m of one is
+  written as `harbour: [osm ids]` and is rated, with low facing confidence and the swell window shown as an assumption next to a harbour
+  wall. Beach breakwaters do not count. Only a pin inside an enclosed harbour or marina basin would be `sheltered` and unrated; none is.
+- Data: `wind_wave_period` (hour field `wwT`) is requested only when a batch holds a med spot, so Indonesian requests stay at 10 variables; an older
+  cache without it still reads (null: period 0.3, no chop).
+- Bases: Haifa, Sharon, Tel Aviv, South (island "Israel", same reach rule). An Israeli base makes the board the ratable Israeli spots (one batch, own cache
+  key `surfcast.data.il.v1`, no ensemble, Israeli clock); an Indonesian base keeps today's set. `setBase()` in store.js switches between the two.
+- Every number above is an assumption and is labelled as one on the spot's facts sheet. No ground truth was used.
+
 ## What it is
 A personal surf-forecast PWA for the owner's December 2026 trip to Lombok (via Bali). Free open data only
 (Open-Meteo Marine + Forecast). Vanilla JS, ES modules, no build. Run: `./run` → http://localhost:8787.
