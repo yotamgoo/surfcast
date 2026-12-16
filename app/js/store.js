@@ -1,8 +1,8 @@
 // One place that turns raw fetches into everything a screen needs. UI-agnostic: any visual direction reads `state`.
 import { allSpots } from './spots.js';
 import { fetchAll, readCache, model, spotKey, MAX_AGE_MS } from './data.js';
-import { dbRecord, dbSpot, dbList, ratable, isMed } from './spotdb.js';
-import { fetchEnsemble, readEnsemble, cacheEnsemble, confidence } from './ensemble.js';
+import { dbRecord, dbSpot, dbList, ratable } from './spotdb.js';
+import { fetchEnsemble, readEnsemble, confidence, ENS_KEY } from './ensemble.js';
 import { findSessions, daySentence, swellPulses, explain, tideWord, bestWindow } from './sessions.js';
 import { readLogs, calibration } from './log.js';
 import { BASES, driveMin, areaOf } from './travel.js';
@@ -25,14 +25,17 @@ const emit = () => listeners.forEach(fn => fn(state));
 
 export const base = () => BASES.find(b => b.id === prefs.base) || BASES[0];
 
-// The board's spot set follows the home base (v56): an Israeli base ranks the ratable Israeli database spots (med profile, fetched as
-// one batch under its own cache key); any other base ranks the built-in spots, exactly as before. Never both at once.
-export const IL_KEY = 'surfcast.data.il.v1';
+// The board's spot set follows the home base (v56): an Israeli base ranks the ratable Israeli database spots (rated like any other
+// database spot, fetched as one batch under its own cache keys); any other base ranks the built-in spots. Never both at once.
+// v2 (v57): the one rating system; a v1 batch held the retired Israel-only variant and is never read.
+export const IL_KEY = 'surfcast.data.il.v2';
+export const IL_ENS_KEY = 'surfcast.ensemble.il.v1';
 export const isIsraelBase = b => (b || base()).island === 'Israel';
-export const israelSpots = () => dbList().filter(r => isMed(r) && ratable(r)).map(dbSpot);
+export const israelSpots = () => dbList().filter(r => String(r.id || '').startsWith('il_') && ratable(r)).map(dbSpot);
 export const spotsFor = b => (isIsraelBase(b) ? israelSpots() : allSpots());
 export const boardSpots = () => spotsFor(base());
 const dataKey = () => (isIsraelBase() ? IL_KEY : undefined);   // undefined: fetchAll / readCache use their default key
+const ensKey = () => (isIsraelBase() ? IL_ENS_KEY : ENS_KEY);
 // Israel's UTC offset now (2 h, 3 h in summer time), for the clock before any Israeli forecast has arrived.
 export function israelOffset(at = Date.now()) {
   try {
@@ -100,18 +103,17 @@ export function minutesOf(spotId) {
 }
 
 async function loadNow(force = false) {
-  const spots = boardSpots(), il = isIsraelBase(), ck = dataKey();
-  if (!state.data) { state.data = readCache(ck); state.ens = il ? null : readEnsemble(); build(); emit(); }
+  const spots = boardSpots(), ck = dataKey(), ek = ensKey();
+  if (!state.data) { state.data = readCache(ck); state.ens = readEnsemble(ek); build(); emit(); }
   if (!spots.length) { state.loading = false; return; }   // Israeli base before the spot database has loaded: nothing to fetch yet
   const fresh = state.data && state.data.key === spotKey(spots) && Date.now() - state.data.fetched < MAX_AGE_MS;
-  // a fresh forecast cache without the ensemble (first run after an ensemble failure) still refetches, or confidence never appears;
-  // the Israeli board has no ensemble (one more request batch for a label the med rating does not need)
-  if ((fresh && (state.ens || il) && !force) || (!navigator.onLine && state.data)) return;
+  // a fresh forecast cache without the ensemble (first run after an ensemble failure) still refetches, or confidence never appears
+  if ((fresh && state.ens && !force) || (!navigator.onLine && state.data)) return;
   state.loading = true; emit(); tried.set('seed', Date.now());   // any real attempt (startup, Retry, online) starts the gap
   try {
-    const [d, e] = await Promise.all([fetchAll(spots, { cacheKey: ck }), il ? null : fetchEnsemble(spots).catch(() => null)]);
+    const [d, e] = await Promise.all([fetchAll(spots, { cacheKey: ck }), fetchEnsemble(spots, { cacheKey: ek }).catch(() => null)]);
     if (spotKey(boardSpots()) !== spotKey(spots)) { state.loading = false; return; }   // the base changed to the other side meanwhile: drop this
-    state.data = d; if (e) { state.ens = e; cacheEnsemble(e); }
+    state.data = d; if (e) state.ens = e;
     state.error = null;
   } catch (err) {
     state.error = navigator.onLine ? 'fetch-failed' : 'offline'; state.errorDetail = String(err?.message || err);
@@ -167,7 +169,7 @@ function hourView(h) {
     sea: h.sea, tideN: r ? r.tideN : null, tideWord: r ? tideWord(r.tideN) : null, rising: h.rising,
     sst: h.sst ?? null, temp: h.temp ?? null, rain: h.rain ?? null, rainP: h.rainP ?? null, uv: h.uv ?? null,
     conf: confOf(h),
-    factors: r ? { quality: r.quality, size: r.size, wind: r.wind.f, tide: r.tide, calib: r.calib, ...(r.chop != null ? { chop: r.chop } : {}) } : null,
+    factors: r ? { quality: r.quality, size: r.size, wind: r.wind.f, tide: r.tide, calib: r.calib } : null,
     dominantSwT: top ? top.T : h.swT, dominantSwD: top ? top.D : h.swD,
   };
 }
@@ -242,7 +244,7 @@ export function spotView(spotId, dayIndex, { span = 7 } = {}) {
     lat: spot.lat, lon: spot.lon, facing: spot.facing, offshore: offshoreDir(spot), guideWind: spot.offshore,
     swell: spot.swell, tide: spot.tide, tideNote: spot.tideNote ?? null, quality: spot.quality ?? 1, size: spot.size,
     conf: spot.conf || {}, sources: spot.sources || [], notes: spot.notes || '', user: !!spot.user, drive: fresh(e),
-    db: !!spot.db, approx: !!spot.approx, profile: spot.profile || null, sheltered: !!spot.sheltered, harbour: !!spot.harbour, ratable: spot.ratable !== false, facingConf: spot.facingConf || null, pin: spot.pin || 'exact',
+    db: !!spot.db, approx: !!spot.approx, sheltered: !!spot.sheltered, harbour: !!spot.harbour, ratable: spot.ratable !== false, facingConf: spot.facingConf || null, pin: spot.pin || 'exact',
   };
   return {
     spot: facts, cal, next,

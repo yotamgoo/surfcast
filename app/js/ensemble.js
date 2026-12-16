@@ -7,6 +7,7 @@ import * as U from './units.js';
 const MARINE = 'https://marine-api.open-meteo.com/v1/marine';
 const WEATHER = 'https://api.open-meteo.com/v1/forecast';
 const CACHE_KEY = 'surfcast.ensemble.v1';
+export const ENS_KEY = CACHE_KEY;   // the Israeli board keeps its own (store.js IL_ENS_KEY): the cache is keyed by spot id
 
 // Verified 2026-12-13 at Bali (-8.815, 115.0865) and Lombok (-8.9153, 116.3655).
 export const ENSEMBLE = {
@@ -45,7 +46,7 @@ const alignTo = (target, src, vals) => {
   return target.map(t => (idx.has(t) ? vals[idx.get(t)] ?? null : null));
 };
 
-export async function fetchEnsemble(spots) {
+export async function fetchEnsemble(spots, { cacheKey = CACHE_KEY } = {}) {
   const c = coords(spots);
   const [marine, weather] = await Promise.all([
     getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.join(','), models: ENSEMBLE.marine.join(','), forecast_days: 8, timezone: 'auto', cell_selection: 'sea' })}`),
@@ -73,15 +74,15 @@ export async function fetchEnsemble(spots) {
     bySpot[s.id] = out;
   });
   const data = { fetched: Date.now(), bySpot };
-  cacheEnsemble(data);
+  cacheEnsemble(data, cacheKey);
   return data;
 }
 
-export function cacheEnsemble(data) {
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch { /* quota or no storage: run without cache */ }
+export function cacheEnsemble(data, key = CACHE_KEY) {
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* quota or no storage: run without cache */ }
 }
-export function readEnsemble() {
-  try { return JSON.parse(localStorage.getItem(CACHE_KEY)); } catch { return null; }
+export function readEnsemble(key = CACHE_KEY) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 }
 
 const clamp01 = x => Math.max(0, Math.min(1, x));

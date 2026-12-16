@@ -9,11 +9,6 @@ const WEATHER = 'https://api.open-meteo.com/v1/forecast';
 const MARINE_VARS = ['wave_height', 'swell_wave_height', 'swell_wave_period', 'swell_wave_direction',
   'secondary_swell_wave_height', 'secondary_swell_wave_period', 'secondary_swell_wave_direction',
   'wind_wave_height', 'sea_level_height_msl', 'sea_surface_temperature'];
-// wind_wave_period feeds only the Israel (med) rating (chop, and the period of a wind-sea-dominated hour). It is requested only when a
-// batch contains a med spot (11 variables, 1.1 calls' weight per spot-day-unit), so the Indonesian requests stay at 10 variables and
-// their caches are unchanged; mergeMarine and pack always carry it (null when it was not requested).
-const MED_VARS = ['wind_wave_period'];
-export const marineVars = spots => (spots.some(s => s.profile === 'med') ? [...MARINE_VARS, ...MED_VARS] : MARINE_VARS);
 // best-match only (GFS-Wave has neither): sea level, and the water temperature (null at some coastal cells: the screen then
 // leaves it out)
 const BEST_ONLY = new Set(['sea_level_height_msl', 'sea_surface_temperature']);
@@ -65,8 +60,8 @@ export function readCache(key = CACHE_KEY) {
 export async function fetchAll(spots, { cacheKey = CACHE_KEY } = {}) {
   const c = coords(spots);
   const [marine, gfs, weather] = await Promise.all([
-    getJSON(`${MARINE}?${qs({ ...c, hourly: marineVars(spots).join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea' })}`),
-    getJSON(`${MARINE}?${qs({ ...c, hourly: marineVars(spots).filter(v => !BEST_ONLY.has(v)).join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea', models: GFS })}`)
+    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea' })}`),
+    getJSON(`${MARINE}?${qs({ ...c, hourly: MARINE_VARS.filter(v => !BEST_ONLY.has(v)).join(','), forecast_days: DAYS, timezone: 'auto', cell_selection: 'sea', models: GFS })}`)
       .catch(() => null),                                     // no GFS: the app still works on the best-match days
     getJSON(`${WEATHER}?${qs({ ...c, hourly: WEATHER_VARS.join(','), daily: 'sunrise,sunset', forecast_days: DAYS, timezone: 'auto', wind_speed_unit: 'kn' })}`),
   ]);
@@ -89,7 +84,7 @@ export function mergeMarine(best, gfs) {
   const t = best.hourly.time, gh = gfs?.hourly, gi = gh ? new Map(gh.time.map((x, i) => [x, i])) : null;
   const gv = (k, ti) => { if (!gh) return null; const j = gi.get(t[ti]); if (j == null) return null; const a = gh[k] ?? gh[`${k}_${GFS}`]; return a?.[j] ?? null; };
   const hourly = { time: t };
-  for (const k of [...MARINE_VARS, ...MED_VARS]) {
+  for (const k of MARINE_VARS) {
     const b = best.hourly[k] || [];
     hourly[k] = t.map((_, i) => b[i] ?? (BEST_ONLY.has(k) ? null : gv(k, i)));
   }
@@ -107,7 +102,7 @@ export function pack(m, w) {
     time: mh.time,
     waveH: mh.wave_height, swH: mh.swell_wave_height, swT: mh.swell_wave_period, swD: mh.swell_wave_direction,
     sw2H: mh.secondary_swell_wave_height, sw2T: mh.secondary_swell_wave_period, sw2D: mh.secondary_swell_wave_direction,
-    wwH: mh.wind_wave_height, wwT: mh.wind_wave_period || null, sea: mh.sea_level_height_msl, sst: mh.sea_surface_temperature || null,
+    wwH: mh.wind_wave_height, sea: mh.sea_level_height_msl, sst: mh.sea_surface_temperature || null,
     wind: alignTo(mh.time, wh.time, wh.wind_speed_10m), windD: alignTo(mh.time, wh.time, wh.wind_direction_10m),
     gust: alignTo(mh.time, wh.time, wh.wind_gusts_10m), wx: alignTo(mh.time, wh.time, wh.weather_code),
     temp: alignTo(mh.time, wh.time, wh.temperature_2m),
@@ -132,7 +127,7 @@ export function model(spot, d) {
     const h = {
       t, day: t.slice(0, 10), hr: +t.slice(11, 13),
       waveH: d.waveH[i], swH: d.swH[i], swT: d.swT[i], swD: d.swD[i],
-      sw2H: d.sw2H[i], sw2T: d.sw2T[i], sw2D: d.sw2D[i], wwH: d.wwH[i], wwT: d.wwT?.[i] ?? null, sea: sea[i],   // wwT: absent in a cache from before v56
+      sw2H: d.sw2H[i], sw2T: d.sw2T[i], sw2D: d.sw2D[i], wwH: d.wwH[i], sea: sea[i],
       wind: d.wind[i], windD: d.windD[i], gust: d.gust[i], wx: d.wx[i], temp: d.temp[i],
       sst: d.sst?.[i] ?? null, rain: d.rain?.[i] ?? null, rainP: d.rainP?.[i] ?? null, uv: d.uv?.[i] ?? null,   // absent in a cache from before v21
     };

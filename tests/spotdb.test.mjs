@@ -104,7 +104,7 @@ test('search: at equal match and score the spot nearer the home base comes first
   assert.deepEqual(names, ['Zed Near Reef', 'Zed Far Point']);
 });
 
-test('Israel spots: found by English name and by Hebrew name, shipped unrated', async () => {
+test('Israel spots: found by English name and by Hebrew name, facing checked against the OSM coast', async () => {
   const recs = JSON.parse(readFileSync(new URL('../app/data/spot-db.json', import.meta.url), 'utf8')).spots;
   const il = recs.filter(r => r.id.startsWith('il_'));
   assert.equal(il.length, 46);
@@ -114,9 +114,10 @@ test('Israel spots: found by English name and by Hebrew name, shipped unrated', 
   for (const [en, he, id] of [['Gordon', 'גורדון', 'il_telaviv_gordon'], ['Poleg', 'פולג', 'il_netanya_poleg'], ['Hakshtot', 'הקשתות', 'il_ashdod_hakshtot'], ['Hilton', 'הילטון', 'il_telaviv_hilton'], ['Bat Galim Casino', 'קזינו', 'il_haifa_bat_galim_casino'], ['Shimshon', 'שמשון', 'il_ashkelon_shimshon']]) {
     assert.ok(find(en, id), en + ' by English name'); assert.ok(find(he, id), en + ' by Hebrew name');
   }
-  assert.ok(il.filter(r => r.facing_confidence === 'low').length >= 34, 'the 34 new spots carry a low facing');
+  assert.ok(il.every(r => r.facing_method && !('med' in r) && !('med_source' in r)), 'each Israel row says how its facing was checked; no med fields');
+  assert.ok(il.filter(r => r.facing_method === 'OSM coastline normal, open stretch').every(r => r.facing_confidence === 'medium'));
   assert.equal(norm('הילטון'), 'הילטון', 'Hebrew letters survive norm');
-  for (const r of il) { if (r.facing_confidence === 'low') assert.equal(facingOf(r), 'unknown', r.id + ' ships unrated'); assert.ok(r.alt_names.some(a => /[\u0590-\u05ff]/.test(a)), r.id + ' has a Hebrew name'); assert.ok(r.sources.length >= 1 && r.sources.every(u => !/google/i.test(u))); }
+  for (const r of il) { if (r.facing_confidence === 'low') assert.equal(facingOf(r), 'unknown', r.id + ' low facing is unrated'); assert.ok(r.alt_names.some(a => /[\u0590-\u05ff]/.test(a)), r.id + ' has a Hebrew name'); assert.ok(r.sources.length >= 1 && r.sources.every(u => !/google/i.test(u))); }
 });
 test('a shared name far away is another wave: "The Peak" in Haifa and in Krui stay their own rows, not Uluwatu', async () => {
   const fs = await import('node:fs'), m = await import('../app/js/spotdb.js');

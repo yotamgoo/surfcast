@@ -4885,6 +4885,7 @@
    "dir": "both",
    "facing": 316,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 64 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -4892,13 +4893,7 @@
     "https://www.surfnerd.com/surf-forecast/hof-maravi",
     "https://archive.israel21c.org/?p=1227",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
-   ],
-   "med": {
-    "min": 0.3,
-    "max": 2.5,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_telaviv_dolphinarium",
@@ -4916,19 +4911,14 @@
    "dir": "both",
    "facing": 280,
    "facing_confidence": "medium",
+   "facing_method": "coastline bends 59 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surfnerd.com/surf-forecast/dolphinarium",
     "https://en.wannasurf.com/spot/Middle_East/Israel/dolfinraium/index.html",
     "https://archive.israel21c.org/?p=1227"
-   ],
-   "med": {
-    "min": 0.3,
-    "max": 2.0,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_telaviv_frishman",
@@ -4944,18 +4934,13 @@
    "dir": "both",
    "facing": 286,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 89 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/frishman/index.html",
     "https://www.surf-forecast.com/breaks/Frishman"
-   ],
-   "med": {
-    "min": null,
-    "max": 1.0,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_telaviv_hilton",
@@ -4972,6 +4957,7 @@
    "dir": "both",
    "facing": 279,
    "facing_confidence": "medium",
+   "facing_method": "coastline bends 174 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -4980,12 +4966,6 @@
     "https://archive.israel21c.org/?p=1227",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
    ],
-   "med": {
-    "min": 0.3,
-    "max": 2.0,
-    "quality": 3
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default",
    "harbour": [
     "way/417157491",
     "way/1020117323",
@@ -5009,19 +4989,14 @@
    "dir": "both",
    "facing": 280,
    "facing_confidence": "medium",
+   "facing_method": "coastline bends 102 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/topsy/index.html",
     "https://www.surfnerd.com/surf-forecast/topsy",
     "https://archive.israel21c.org/?p=1227"
-   ],
-   "med": {
-    "min": 0.3,
-    "max": 1.5,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_telaviv_metzitzim",
@@ -5037,18 +5012,13 @@
    "dir": "both",
    "facing": 285,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 173 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/sheraton-_metzitzim/index.html",
     "https://www.surf-forecast.com/breaks/Sheraton-Metzizim"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_telaviv_tel_baruch",
@@ -5063,18 +5033,13 @@
    "dir": "both",
    "facing": 283,
    "facing_confidence": "medium",
+   "facing_method": "coastline bends 40 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/tel_baruch/index.html",
     "https://www.surf-forecast.com/breaks/Tel-Baruch-North-Beach"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_telaviv_hatsuk",
@@ -5091,18 +5056,13 @@
    "dir": "both",
    "facing": 278,
    "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surfnerd.com/surf-forecast/hazuk-beach",
     "https://en.wannasurf.com/spot/Middle_East/Israel/hazuk/index.html"
-   ],
-   "med": {
-    "min": 0.3,
-    "max": 1.2,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_haifa_backdoor",
@@ -5119,19 +5079,14 @@
    "dir": "right",
    "facing": 337,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 154 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/buckdoor/index.html",
     "https://archive.israel21c.org/?p=1227",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
-   ],
-   "med": {
-    "min": 1.0,
-    "max": 2.5,
-    "quality": 4
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_haifa_maxim_reef",
@@ -5149,19 +5104,14 @@
    "dir": "both",
    "facing": 266,
    "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/the_reef/index.html",
     "https://en.wannasurf.com/spot/Middle_East/Israel/maxim_beach/index.html",
     "https://en.wannasurf.com/spot/Middle_East/Israel/hof_maxim__hifa_/index.html"
-   ],
-   "med": {
-    "min": 1.0,
-    "max": 3.0,
-    "quality": 4
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_haifa_the_peak",
@@ -5179,19 +5129,14 @@
    "dir": "both",
    "facing": 266,
    "facing_confidence": "medium",
+   "facing_method": "coastline bends 72 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/te_peak/index.html",
     "https://en.wannasurf.com/spot/Middle_East/Israel/pik/index.html",
     "https://www.surfertoday.com/surfing/the-best-surf-spots-in-israel"
-   ],
-   "med": {
-    "min": null,
-    "max": 2.0,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_haifa_kadarim_dado",
@@ -5208,18 +5153,13 @@
    "dir": "both",
    "facing": 272,
    "facing_confidence": "medium",
+   "facing_method": "coastline bends 90 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://en.wannasurf.com/spot/Middle_East/Israel/Kadarim__Haifa_/index.html",
     "https://www.surf-forecast.com/breaks/Kadarim-Haifa"
-   ],
-   "med": {
-    "min": null,
-    "max": 2.0,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_nahariya_nahum_sokolow",
@@ -5235,18 +5175,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 284,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Nahum-Sokolow-Nahariya"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_nahariya_papaya",
@@ -5261,18 +5196,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 288,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Papaya-Nahriya"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_nahariya_shavei_tzion",
@@ -5288,19 +5218,14 @@
    "type": "reef",
    "dir": "both",
    "facing": 278,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Shavei-Tzion",
     "https://www.openstreetmap.org/way/1558209367"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_nahariya_betset",
@@ -5316,19 +5241,14 @@
    "type": "beach",
    "dir": "both",
    "facing": 273,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Betset",
     "https://www.openstreetmap.org/way/611672025"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_akko_acre",
@@ -5346,19 +5266,14 @@
    "type": "rivermouth",
    "dir": "both",
    "facing": 271,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Acre-Mifalim",
     "https://www.openstreetmap.org/way/146254493"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_haifa_bat_galim_casino",
@@ -5377,19 +5292,14 @@
    "dir": "both",
    "facing": 322,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 165 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Bat-Galim",
     "https://www.openstreetmap.org/way/182191792",
     "https://www.openstreetmap.org/way/236675574"
-   ],
-   "med": {
-    "min": 1.5,
-    "max": 2.5,
-    "quality": 4
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default"
+   ]
   },
   {
    "id": "il_atlit_stalbeach",
@@ -5406,17 +5316,12 @@
    "dir": "both",
    "facing": 263,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 46 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Stal-Beach-Haifa"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_caesarea_shonit",
@@ -5432,18 +5337,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 282,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Shonit-Beach-Caesarea"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_ha_arubot",
@@ -5462,19 +5362,14 @@
    "type": "beach",
    "dir": "both",
    "facing": 284,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ha-Arubot",
     "https://www.openstreetmap.org/node/6357921526"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_neurim",
@@ -5491,18 +5386,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 284,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Neurim-Beach"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_dosim",
@@ -5518,18 +5408,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 282,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Dosim-Beach"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_sironit",
@@ -5546,18 +5431,13 @@
    "dir": "both",
    "facing": 263,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 51 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Sironit-Beach",
     "https://www.openstreetmap.org/relation/7155971"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_ambatia",
@@ -5575,17 +5455,12 @@
    "dir": "both",
    "facing": 340,
    "facing_confidence": "low",
+   "facing_method": "facing differs 60 deg from the OSM coast normal; coastline bends 97 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ambatia-Beach"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_argaman",
@@ -5603,19 +5478,14 @@
    "type": "beach",
    "dir": "both",
    "facing": 284,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Argamans-Beach",
     "https://www.openstreetmap.org/way/37420827"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_netanya_poleg",
@@ -5632,19 +5502,14 @@
    "type": "beach",
    "dir": "both",
    "facing": 285,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Netanya",
     "https://www.openstreetmap.org/way/32659614"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_herzliya_apolonia",
@@ -5661,18 +5526,13 @@
    "dir": "both",
    "facing": 294,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 31 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Apolonia",
     "https://www.openstreetmap.org/node/14200615862"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_herzliya_hasharon",
@@ -5689,18 +5549,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 284,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Hasharon-Beach"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_herzliya_bagira",
@@ -5716,18 +5571,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 283,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Bagira"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_herzliya_dabush",
@@ -5742,18 +5592,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 296,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Dabush"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_herzliya_marina",
@@ -5770,17 +5615,12 @@
    "dir": "both",
    "facing": 286,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 75 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Marina_2"
    ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class",
    "harbour": [
     "way/417154181"
    ]
@@ -5801,18 +5641,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 279,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Haambatia-Herzliya"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_telaviv_antenot",
@@ -5831,18 +5666,13 @@
    "type": "other",
    "dir": "both",
    "facing": 287,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Antenot"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_telaviv_danger",
@@ -5858,17 +5688,12 @@
    "dir": "both",
    "facing": 315,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 56 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Danger"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_telaviv_gordon",
@@ -5885,18 +5710,13 @@
    "dir": "both",
    "facing": 274,
    "facing_confidence": "low",
+   "facing_method": "coastline bends 153 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Gordon-Beach",
     "https://www.openstreetmap.org/way/183536462"
    ],
-   "med": {
-    "min": 1.0,
-    "max": 2.0,
-    "quality": 2
-   },
-   "med_source": "spot research file (swell_min_m, swell_max_m, quality), copied at build time; a missing value takes the type default",
    "harbour": [
     "way/417157477",
     "way/1020117323"
@@ -5919,18 +5739,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 285,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Al-Gal"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_batyam_ha_golshim",
@@ -5946,18 +5761,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 291,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ha-Golshim"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_palmachim_htzinorot",
@@ -5975,19 +5785,14 @@
    "type": "beach",
    "dir": "both",
    "facing": 294,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Palmachim-Htzinorot",
     "https://www.openstreetmap.org/way/127788822"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_ashdod_hshover",
@@ -6005,17 +5810,12 @@
    "dir": "both",
    "facing": 317,
    "facing_confidence": "low",
+   "facing_method": "facing differs 21 deg from the OSM coast normal; coastline bends 109 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ashdod-hshover"
    ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class",
    "harbour": [
     "relation/18432567"
    ]
@@ -6034,18 +5834,13 @@
    "type": "reef",
    "dir": "both",
    "facing": 294,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Hilton_2"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_ashdod_hakshtot",
@@ -6063,18 +5858,13 @@
    "dir": "both",
    "facing": 287,
    "facing_confidence": "low",
+   "facing_method": "facing differs 22 deg from the OSM coast normal; coastline bends 72 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Hakshtot-Ashdod",
     "https://www.openstreetmap.org/node/6700359359"
    ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class",
    "harbour": [
     "way/417247289"
    ]
@@ -6096,18 +5886,13 @@
    "dir": "both",
    "facing": 321,
    "facing_confidence": "low",
+   "facing_method": "facing differs 22 deg from the OSM coast normal; coastline bends 133 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Dromi-Ashdod",
     "https://www.openstreetmap.org/node/6700359360"
    ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class",
    "harbour": [
     "way/417248025",
     "way/711695810"
@@ -6127,18 +5912,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 295,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Igolim-Ashdod"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_ashkelon_shimshon",
@@ -6155,18 +5935,13 @@
    "type": "beach",
    "dir": "both",
    "facing": 301,
-   "facing_confidence": "low",
+   "facing_confidence": "medium",
+   "facing_method": "OSM coastline normal, open stretch",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Ashkelon"
-   ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class"
+   ]
   },
   {
    "id": "il_ashkelon_tayelet",
@@ -6183,17 +5958,12 @@
    "dir": "both",
    "facing": 338,
    "facing_confidence": "low",
+   "facing_method": "facing differs 23 deg from the OSM coast normal; coastline bends 180 deg within 300 m",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
     "https://www.surf-forecast.com/breaks/Tayelet"
    ],
-   "med": {
-    "min": null,
-    "max": null,
-    "quality": null
-   },
-   "med_source": "no research row: type default size and the middle class",
    "harbour": [
     "way/417254498",
     "way/1046137193",

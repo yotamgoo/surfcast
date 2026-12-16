@@ -436,10 +436,10 @@ function factsSheet(v) {
     ${s.db && !s.ratable && !s.sheltered ? row('Faces', 'unknown') : `${row('Faces', `${compass(s.facing)} ${Math.round(s.facing)}° · ${s.db ? `${s.facingConf} conf., estimate` : f('facing')}`)}
     ${row('Offshore wind from', `${compass(s.offshore)} ${Math.round(s.offshore)}°${s.db ? ' · from the facing' : ''}`)}
     ${row('Swell window', `${s.swell[0]}-${s.swell[1]}° · ${f('swell')}${s.harbour ? ', harbour wall nearby' : ''}`)}
-    ${s.profile === 'med' ? '' : row('Best tide', `${esc(s.tide)} · ${f('tide')}`)}
+    ${row('Best tide', `${esc(s.tide)} · ${f('tide')}`)}
     ${row('Working size', `${U.sizeRange(s.size.min, s.size.max)} ${U.hUnit()} · assumption`)}`}</dl>
     ${src.length ? `<p class="src">Sources: ${src.map(x => `<span class="s1">${x}</span>`).join(' ')}</p>` : ''}
-    ${s.db ? `<p class="sm">${s.ratable ? (s.profile === 'med' ? 'From the spot database. Swell window (facing +/- 60 degrees), offshore wind and working size (the spot research where it has one, else the type) are assumptions, so the rating is approximate. The tide does not change the score.' : 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.') : s.sheltered ? 'From the spot database. A breakwater, pier, harbour or marina lies within 300 m of its pin, so the open-sea swell does not describe it: SurfCast shows swell and wind only and gives no break height or rating.' : 'From the spot database. Its facing is unknown, so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
+    ${s.db ? `<p class="sm">${s.ratable ? 'From the spot database. Swell window, offshore wind and working size are derived from its estimated facing, so the rating is approximate.' : s.sheltered ? 'From the spot database. Its pin lies inside a harbour or marina basin, so the open-sea swell does not describe it: SurfCast shows swell and wind only and gives no break height or rating.' : 'From the spot database. Its facing is unknown, so SurfCast shows swell and wind only and gives no break height or rating.'}</p>` : ''}
     <div class="lg"><span>${arrowSvg(0, 'off')} offshore</span><span>${arrowSvg(90, 'cross')} cross</span><span>${arrowSvg(180, 'on')} onshore</span>
       <span><svg width="10" height="16" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="15" stroke="var(--ink)" stroke-opacity=".3"/></svg> first and last light</span></div>
     <p class="sm">Scroll a graph sideways to read any hour at its marker; tap an hour to bring it there. Coloured bars are Fun and Firing hours (on a day whose best is Surfable, Surfable too); the shaded column is the best window; the score is for daylight hours only. Arrows point where the wind blows, drawn against the coast: down is offshore.</p>`);
@@ -465,7 +465,7 @@ function bind(v, isToday, s) {
   app.querySelectorAll('[data-goday]').forEach(b => b.onclick = () => { ui.day = +b.dataset.goday; ui.dayPicked = true; ui.hr = +b.dataset.gohr; ui.sx = {}; ui.view = 'graph'; ctx.setQ({ day: ui.day || null, hr: ui.hr, view: null }); render(); scrollTo({ top: 0 }); });
   app.querySelectorAll('[data-facts]').forEach(b => b.onclick = () => factsSheet(v));
   bindSat(v, isToday);
-  app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null, v.spot.profile === 'med')); };
+  app.querySelector('.foot [data-rating]').onclick = () => { const h = v.hours.find(x => x.hr === ui.nowHr); sheet('Rating words', ratingHtml(h?.light && v.spot.ratable ? scoreParts(h.score, h.factors?.size).num : null)); };
   app.querySelector('.foot [data-est]').onclick = () => estSheet(v, isToday);
   app.querySelectorAll('[data-retry]').forEach(b => b.onclick = () => S.load(true));
   const go = app.querySelector('.hero [data-gohr]');

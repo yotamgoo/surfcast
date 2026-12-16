@@ -19,7 +19,7 @@ function whyOf(spot, h) {
   const r = h.r;
   const top = [...r.parts].sort((a, b) => b.hb - a.hb)[0];            // swell train that dominates at the break
   return {
-    size: r.size, wind: r.wind.f, tide: r.tide, chop: r.chop ?? null, hb: r.hb,
+    size: r.size, wind: r.wind.f, tide: r.tide, hb: r.hb,
     swT: top ? top.T : h.swT, swD: top ? top.D : h.swD,
     windKn: h.wind, windKind: r.wind.kind, tideWord: tideWord(r.tideN),
     // extras explain() needs, so it can run from the session alone:
@@ -80,7 +80,6 @@ export function explain(s) {
   const tideMatters = levelMatters || !!w.tideDir;
   const f = [['wind', w.wind], ['size', w.size]];
   if (tideMatters) f.push(['tide', w.tide]);
-  if (w.chop != null) f.push(['chop', w.chop]);   // med profile only (Israel): short-period wind waves; tide is not a factor there
 
   // win = strongest factor (ties go to the order wind > size > tide)
   const win = f.reduce((a, b) => (b[1] > a[1] + 0.05 ? b : a));
@@ -90,7 +89,6 @@ export function explain(s) {
       w.windKind === 'offshore' ? `offshore ${km(w.windKn)}${allOff ? ' all session' : ''}` : `light ${w.windKind} ${km(w.windKn)}`,
     size: () => `${m1(w.hb)} at ${Math.round(w.swT)} s${w.size >= 0.95 ? ", the spot's sweet spot" : ''}`,
     tide: () => tideDirText(w) ? `tide ${tideDirText(w)}` : `tide ${w.tideWord} as it likes`,
-    chop: () => 'clean, little wind chop',
   }[win[0]]();
 
   // risk: weakest factor if clearly weak, else a warning, else weakest if mediocre, else nothing
@@ -98,7 +96,6 @@ export function explain(s) {
   const weakText = () => ({
     wind: () => w.windKind === 'onshore' ? `onshore ${km(w.windKn)}` : w.windKind === 'cross' ? `cross-shore ${km(w.windKn)}` : `offshore ${km(w.windKn)} is strong`,
     size: () => w.hb < w.ideal[0] ? `small, ${m1(w.hb)} is under its ${m1(w.ideal[0])} sweet spot` : `big, ${m1(w.hb)} is over its ${m1(w.ideal[1])} sweet spot`,
-    chop: () => 'choppy, short wind waves on the swell',
     tide: () => {
       const lvlOff = levelMatters && w.tideLevel < OKAY, dir = tideDirText(w);
       if (lvlOff && dir && w.tideState !== w.tideDir) return `tide ${w.tideWord}, it wants ${w.tidePref}, ${w.tideState}: prefers ${w.tideDir}`;

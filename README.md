@@ -49,7 +49,7 @@ Offline, the service worker serves the app files and the last fetched forecast c
 
 ## Score
 
-`score = 10 × spot class × size × wind × tide`, with every factor kept so it can be shown. Israeli spots use a variant for a short-period wind-swell coast (`10 × class × size × wind × chop`, no tide; rules in [HANDOFF.md](docs/HANDOFF.md)). Details and the data API: [DATA_API.md](docs/DATA_API.md).
+`score = 10 × spot class × size × wind × tide`, with every factor kept so it can be shown. Details and the data API: [DATA_API.md](docs/DATA_API.md).
 
 ## Deploy
 
