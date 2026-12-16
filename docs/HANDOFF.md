@@ -12,6 +12,13 @@ Updated: 2026-12-14 (V16 live; follow-ups on v16-ui). Repo: SurfCast (git). Live
 - Trend days (11-16) have no sea level, so tide stays unscored there, exactly as before.
 - Why text (sessions.js explain): level and direction, e.g. "mid, rising: suits this spot". Numbers are not tuned after the comparison.
 
+## The look (v58: glass A made the default, compacted)
+From the glass-variants trial (67c354f), the owner picked variant A. B, C, the `?look=` switch and the body classes are gone; the rules are plain selectors at the end of `css/app.css`, card values are the `--card-*` tokens in `css/tokens.css`.
+- Cards: 1 px stroke (`--card-stroke`, blue .16), fill white .76 (js/sky.js raises it to .92 over a dark band), `blur(10px) saturate(130%)`, no sheen. The page tint is the two pale fields that were already under the page; below the band the cards differ from flat white by a few RGB levels at most.
+- Small text on the first card keeps 4.5:1 over the band (measured worst 4.68 spot, 4.91 Home; the fill alpha is what holds it, do not go below .75).
+- No blur inside blur: the value pills have none, and the satellite card (it holds the blurred disc) is the one card that does not blur. Blurred layers on Home: 6 in the first screen (search, 4 charts, tab bar), 8 in the page.
+- Compact plots: `TRK_H` in js/ui/draw.js (76/56/88/76, `scoreTop`, `windTop`); the board's card headers drop what the hero says. Home at 390x844 shows hero and all four charts above the tab bar. Fallbacks (`@supports not`, `prefers-reduced-transparency`) cover every rule.
+
 ## Israel (v57: one rating system)
 - Israel is rated by the same code as every other spot. A database record whose id starts `il_` goes through `dbSpot()` and `rate()` exactly like any
   other database record; there is no Israel-only profile or formula. If the rating is bad in Israel, it is bad. tests/one-rating.test.mjs

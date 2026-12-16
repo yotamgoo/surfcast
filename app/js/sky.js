@@ -40,6 +40,8 @@ export function skyAt(hr, sun) {
 const lum = c => hex(c).map(v => v / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
 // .44 (the V16 glass) on the day band, up to .70 on the night band, in proportion to how much darker the band's top is
 export const glassAlpha = top => { const d = Math.max(0, Math.min(1, (lum(STOPS.day.top) - lum(top)) / (lum(STOPS.day.top) - lum(STOPS.night.top)))); return +(.44 + .26 * d).toFixed(3); };
+// the v58 card's fill: .76 over the day band, up to .92 over the night band (same darkness measure), so small text on the first card keeps 4.5:1
+export const cardAlpha = top => { const d = Math.max(0, Math.min(1, (lum(STOPS.day.top) - lum(top)) / (lum(STOPS.day.top) - lum(STOPS.night.top)))); return +(.76 + .16 * d).toFixed(3); };
 // The owner's choice (v38): the light (day) look is the default for everyone, whatever the hour; the time-of-day band is an
 // option ("Appearance: Follow time of day", prefs.look = 'sky'). Only an explicit 'sky' turns it on, so existing installs
 // (no look stored, or the old unused theme: 'auto') stay light. Screens still say which sky they would show (applySky);
@@ -61,5 +63,6 @@ function paint(sky) {
   // glass over a darker band lets more of it through: make the card glass more opaque as the band darkens, so grey text on
   // the first card keeps 4.5:1 (measured: 4.1:1 at night with the day glass, 4.6:1 or more with this)
   root.style.setProperty('--glass-bg', `rgba(255, 255, 255, ${glassAlpha(s.top)})`);
+  root.style.setProperty('--card-bg', `rgba(255, 255, 255, ${cardAlpha(s.top)})`);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', s.top);
 }

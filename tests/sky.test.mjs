@@ -1,7 +1,7 @@
 // N: the band follows the hour. White text must stay readable at every hour; the stops sit on the day's sun times.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { skyAt, timeline, STOPS, glassAlpha } from '../app/js/sky.js';
+import { skyAt, timeline, STOPS, glassAlpha, cardAlpha } from '../app/js/sky.js';
 
 const lum = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(v => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
@@ -46,6 +46,7 @@ test('the card glass thickens as the band darkens (keeps grey text on the first 
   assert.equal(glassAlpha(STOPS.day.top), .44); assert.equal(glassAlpha(STOPS.night.top), .7);
   assert.ok(glassAlpha(STOPS.dusk.top) > .55 && glassAlpha(STOPS.dusk.top) < .7);
   assert.ok(glassAlpha(STOPS.rise.top) >= .44 && glassAlpha(STOPS.rise.top) < .55);
+  assert.equal(cardAlpha(STOPS.day.top), .76); assert.equal(cardAlpha(STOPS.night.top), .92);   // v58 card: 76% over the day band, 92% over the night band
 });
 
 // v38 (owner): the light look is the default for everyone; "Follow time of day" is an option. A minimal document records what

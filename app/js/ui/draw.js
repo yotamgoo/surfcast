@@ -238,7 +238,7 @@ const tickIn = kind => v => tickTxt(U.tickValue(kind, v));   // a base position 
 // to y functions, and AXH, the hour axis height, for the overlay.
 export const AXW = 34;   // the scale's gutter: "+1.5" at 12.5 px
 export const AXH = 26;   // a scrolling chart's own hour axis
-export const TRK_H = { score: 112, waves: 84, wind: 104, tide: 112 };
+export const TRK_H = { score: 76, waves: 56, wind: 88, tide: 76, scoreTop: 20, windTop: 28 };   // v58: compact plots (scoreTop, windTop: the plot's own top margins for the score and the wind arrows' row)
 // Zoom (v41): Detail (the default) scrolls; "Whole day" fits 00:00-24:00 in the plot (vw px) with a small pad at both ends and
 // moves the marker instead. Pure, so the tests can check the geometry the spot screen uses.
 export const zoomOf = prefs => (prefs && prefs.zoom === 'day' ? 'day' : 'detail');
@@ -273,7 +273,12 @@ export function boardTracks(o) {
   const hlab = h => (h < 0 ? h + 24 : h > 24 ? h - 24 : h);   // the neighbouring days' hours, run on past 0 and 24
   // the scale: faint lines across the plot at each tick; the labels in the gutter (inside the svg when fitted, a separate svg when scrolling)
   const lines = (vals, y, noLine = null) => vals.map(v => (v === noLine ? '' : `<line x1="${x0}" x2="${w}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}"/>`)).join('');
-  const labels = (vals, y, label = tickTxt) => vals.map(v => `<text x="${AXW - 6}" y="${(y(v) + 4.5).toFixed(1)}" text-anchor="end" class="yl">${label(v)}</text>`).join('');
+  // v58: the compact plots leave about 13 px between some ticks: the first and the top label always show (they give the scale), a
+  // middle one only 16 px or more from both its kept neighbour below and the top (the grid lines stay), so the 12.5 px numbers never overlap
+  const labels = (vals, y, label = tickTxt) => { const n = vals.length, top = n ? y(vals[n - 1]) : 0; let last = null;
+    return vals.filter((v, i) => { const yy = y(v);
+      if (i > 0 && i < n - 1 && (Math.abs(yy - last) < 14 || Math.abs(yy - top) < 14)) return false; last = yy; return true; })
+      .map(v => `<text x="${AXW - 6}" y="${(y(v) + 4.5).toFixed(1)}" text-anchor="end" class="yl">${label(v)}</text>`).join(''); };
   const gutters = {};
   const hourAxis = H => (scroll ? `<line x1="${X(h0)}" x2="${X(h1)}" y1="${H + .5}" y2="${H + .5}" stroke="${C.grid}"/>` + hx.map(h => `<text x="${X(h).toFixed(1)}" y="${H + 18}" text-anchor="middle" class="ax hx" data-h="${h}">${hlab(h)}</text>`).join('') : '');
   const svg = (k, H, vals, y, body, label, noLine) => {
@@ -293,7 +298,7 @@ export function boardTracks(o) {
   // line starts at its first daylight hour and stops at the end of its last, with a dot at both ends (run-on days are separate)
   let score = '';
   if (rated) {
-    const H = TRK_H.score, top = 24, sy = ys.score = s => top + (1 - s / 10) * (H - top - 8), base = sy(0), used = [];
+    const H = TRK_H.score, top = TRK_H.scoreTop, sy = ys.score = s => top + (1 - s / 10) * (H - top - 8), base = sy(0), used = [];
     const g = id('sg'), cl = id('sc');
     let b = `<defs><linearGradient id="${g}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--c-mid);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c-mid);stop-opacity:.02"/></linearGradient>
       <clipPath id="${cl}"><rect x="${xw0}" y="0" width="${Math.max(0, xw1 - xw0)}" height="${H}"/></clipPath></defs>`;
@@ -336,7 +341,7 @@ export function boardTracks(o) {
   // wind: one arrow per hour in a row along the top (all at full strength), the speed as a line on the spot's knot scale below it
   let wind = '';
   {
-    const H = TRK_H.wind, top = 36, base = H - 8, kmax = sc0.kmax, ky = ys.wind = k => base - Math.min(k, kmax) / kmax * (base - top), sc = Math.min(1.35, st / 16);
+    const H = TRK_H.wind, top = TRK_H.windTop, base = H - 8, kmax = sc0.kmax, ky = ys.wind = k => base - Math.min(k, kmax) / kmax * (base - top), sc = Math.min(1.35, st / 16);
     let b = '';
     hours.filter(h => h.wind != null).forEach(h => { b += arrow(X(h.hr), 14, (off != null ? relOf(h.windD, off) : h.windD) ?? 0, rated ? kindOf(h.wind, h.windKind) : 'cross', 1, sc); });
     runs(hours, h => (h.wind == null ? null : [X(h.hr), ky(h.wind)])).forEach(r => { b += `<path d="${mono(r)}" fill="none" stroke="${C.deep}" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".8"/>`; });

@@ -10,7 +10,7 @@ body { color: var(--ink); font: 500 var(--fs-15)/1.3 var(--font); font-variant-n
    (the band sits under the status bar), the page colour once scrolled (the title bar or the board's glass strip is on top,
    and the page's bottom end is the page colour) */
 body.scrolled { background: var(--bg); }
-#app { min-height: 100dvh; background: radial-gradient(circle 360px at 104% 620px, var(--field-a), transparent 72%), radial-gradient(circle 420px at -6% 1380px, var(--field-b), transparent 72%), var(--bg); }
+#app { min-height: 100dvh; background: radial-gradient(circle 360px at 104% 620px, var(--field-a), transparent 72%), radial-gradient(circle 420px at -6% 1380px, var(--field-b), transparent 72%), var(--bg); }   /* the two pale fields are the faint tint under the see-through cards */
 [data-shot] body { overflow-x: hidden; }
 button, a, [role="button"] { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
@@ -24,7 +24,7 @@ svg { display: block; font-family: var(--font); }
 u { text-decoration: none; }
 
 /* ---------- glass ---------- */
-.card { border-radius: var(--rad-card); background: var(--glass-sheen), var(--glass-bg); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shadow); }
+.card { border-radius: var(--rad-card); background: var(--card-bg); -webkit-backdrop-filter: var(--card-filter); backdrop-filter: var(--card-filter); box-shadow: var(--card-shadow); }   /* v58: a hairline stroke, a see-through fill, a light blur; no sheen, no heavy shadow */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .card { background: var(--glass-solid); } .sheet { background: var(--white); } .tabbar { background: var(--white); } .minibar { background: var(--white); } .seg { background: var(--fill); } }
 @media (prefers-reduced-transparency: reduce) { .card, .sheet, .minibar, .seg, .tabbar { background: var(--white) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
 
@@ -274,7 +274,7 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .mb-back, .mb-info { flex: none; width: 40px; height: 40px; display: grid; place-items: center; color: var(--deep); border-radius: 20px; }
 
 /* ---------- the bottom tab bar: clear glass (iOS 26 style) floating above the home indicator (js/ui/tabs.js) ---------- */
-:root { --tab-h: 64px; --tab-gap: 12px; --tab-room: calc(var(--tab-h) + var(--tab-gap) + var(--sp-22)); }   /* bar + its gap + air above it */
+:root { --tab-h: 56px; --tab-gap: 8px; --tab-room: calc(var(--tab-h) + var(--tab-gap) + var(--sp-22)); }   /* bar + its gap + air above it */
 /* A low white tint (.34) lets the page show through; blur + saturate soften it. Specular rim: bright at the top, faint at the
    bottom (inset shadows); a soft inner glow; a wide soft outer shadow. Legibility over the deep band: labels are full ink, and
    the tint plus the inner glow lift the glass behind them (ink on the blurred band measures above 5:1). */
@@ -574,4 +574,74 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
   .trkc.dr0 [data-ln], .trkc.dr1 [data-ln] { stroke-dasharray: none; stroke-dashoffset: 0; transition: none; }
   .trkc.dr0 [data-ar], .trkc.dr1 [data-ar] { opacity: 1; transition: none; }
   .sheet, .open .sheet, .scrim, .open .scrim { transition: opacity 200ms ease; }
+}
+
+/* =====================================================================================================================
+   v58 look (glass A, compacted): cards with a hairline stroke and a light see-through fill (--card-* in tokens.css); clearer
+   glass on the chrome (tab bar, title bar, band controls, segment control, sheets); a weight step lighter type in the cards;
+   compact plots (TRK_H in js/ui/draw.js). The fallbacks for every rule here are at the end of the block.
+   ===================================================================================================================== */
+.band { padding-top: calc(env(safe-area-inset-top, 0px) + var(--sp-10)); padding-bottom: calc(var(--sp-12) + var(--page-overlap)); }
+.search { height: 38px; position: relative; }
+.search::after { content: ''; position: absolute; inset: -3px 0; }   /* the tap area stays 44 px */
+.hero { margin-top: var(--sp-8); }
+.hero .lab.when { margin-top: var(--sp-6); }
+.hero .hm { margin-top: var(--sp-2); }
+.win { font-size: 36px !important; line-height: .95; }
+.score b { font-size: 32px; }
+.score b small { font-size: var(--fs-13); }
+.ess { margin-top: var(--sp-8); }
+.ess .spot { font-size: 17px; }
+.bwx { margin-top: var(--sp-4); }
+.ess .num u { font-size: var(--fs-12_5); }
+.trk2 { gap: var(--sp-8); margin-top: 0; }
+.trkc { padding: 9px var(--card-pad) 8px; }
+.trkc .th { margin-bottom: 0; }
+.tab { font-size: var(--fs-12_5); }
+.tabbar { padding: var(--sp-6); }
+.lens { top: var(--sp-6); bottom: var(--sp-6); }
+@media (max-width: 374px) { .ess { gap: var(--sp-4) var(--sp-10); } .ess .nums { gap: var(--sp-10); } .ess .num { font-size: var(--fs-14); } .ess .spot { font-size: var(--fs-16); } }
+
+/* ---- the lens on the chrome: clearer glass, a specular rim, blur + saturate + brightness ---- */
+.tabbar { background: var(--lg-spec), linear-gradient(180deg, rgba(255, 255, 255, .36), rgba(255, 255, 255, .24));
+  -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  box-shadow: var(--lg-rim), 0 0 0 .5px rgba(14, 23, 48, .1), 0 10px 28px rgba(15, 40, 110, .14); }
+.lens { background: var(--lg-spec), linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .62));
+  box-shadow: var(--lg-rim), 0 2px 8px rgba(15, 40, 110, .12); }
+.tab svg { transition: transform 260ms var(--ease); }
+.tab[aria-current="page"] svg { transform: scale(1.12); }   /* the one small scale-up under the lens; no distortion of anything */
+.minibar { background: var(--lg-spec), rgba(255, 255, 255, .42); -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter); box-shadow: var(--lg-rim), 0 .5px 0 rgba(14, 23, 48, .1); }
+.seg { background: var(--lg-spec), rgba(255, 255, 255, .3); -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter); box-shadow: var(--lg-rim), 0 0 0 .5px rgba(14, 23, 48, .08); }
+.seg button[aria-pressed="true"] { background: rgba(255, 255, 255, .8); }
+.sheet { --sheet-bg: rgba(255, 255, 255, .84); --sheet-filter: blur(30px) saturate(190%) brightness(1.04); box-shadow: var(--lg-rim), var(--sheet-shadow); }
+.search, .ib, .pill { background: rgba(255, 255, 255, .12); -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 -1px 0 rgba(255, 255, 255, .2), inset 0 0 14px rgba(255, 255, 255, .12), 0 6px 16px rgba(8, 30, 90, .12); }
+/* the value pills sit inside a blurred card: no blur of their own (no blur inside blur) */
+.vpill, .tpill { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .88); box-shadow: var(--lg-rim), 0 0 0 .5px rgba(14, 23, 48, .1), 0 2px 8px rgba(15, 40, 110, .12); }
+
+/* ---- type: one weight step lighter in the cards ---- */
+.th > span, .th > b, .oh b, .hs b, .hv b, .f b { font-weight: 650; }
+.tracks .tv { font-weight: 600; }
+.win, .score b, .bw b { font-weight: 600; }
+
+/* ---- plots a little lighter so the strokes lead ---- */
+.tracks path[fill^="url(#"] { opacity: .8; }
+.tracks path[fill-opacity=".5"] { fill-opacity: .36; }
+.tracks path[fill-opacity=".3"], .tracks rect[fill-opacity=".3"] { fill-opacity: .22; }
+.tracks rect[fill-opacity=".07"] { fill-opacity: .05; }
+
+/* the satellite card holds the smoked-glass disc, which blurs the picture: this one card does not blur (no blur inside blur) */
+.card.sat { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, .9); }
+
+/* ---- fallbacks for the rules above ---- */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tabbar, .minibar { background: var(--white); } .lens { background: var(--fill2); box-shadow: none; }
+  .seg { background: var(--fill); } .sheet { background: var(--white); }
+  .card, .card.sat { background: var(--white); }
+  .search, .ib, .pill { background: rgba(255, 255, 255, .26); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar, .minibar, .sheet, .seg, .card, .card.sat { background: var(--white) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lens { background: var(--fill2); box-shadow: none; }
+  .search, .ib, .pill { background: rgba(255, 255, 255, .26); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

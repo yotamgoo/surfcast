@@ -53,7 +53,7 @@ test('board tracks (fitted): four svgs on one width and X, a vertical scale on e
     const vals = k => [...T[k].matchAll(/class="tv(?: halo)?">([^<]+)</g)].map(m => m[1]), yl = k => [...T[k].matchAll(/class="yl">([^<]+)</g)].map(m => m[1]);
     assert.ok(vals('score').length >= 3 && vals('score').every(v => /^\d+\.\d$/.test(v)), 'score to one decimal');
     assert.deepEqual(yl('score'), ['0', '5', '10']);
-    assert.deepEqual(yl('waves'), ['0', '0.5', '1', '1.5'], 'waves 1.2-1.5 m: the tightest round scale, 1.5 m');
+    assert.deepEqual(yl('waves'), ['0', '1.5'], 'waves 1.2-1.5 m: the tightest round scale, 1.5 m; the compact plot (v58) labels 0 and the top only, the middle ticks keep their grid lines');
     assert.deepEqual(yl('wind'), ['0', '5', '10'], 'wind up to 8 kn: a 10 kn scale');
     assert.deepEqual(yl('tide'), ['+1', '0', '-1'], 'tide around the mean');
     assert.equal(vals('waves').length + vals('wind').length, 0, 'waves and wind read off the scale');

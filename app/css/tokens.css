@@ -60,9 +60,17 @@
   --ctl-bg: rgba(255, 255, 255, .42);            /* segmented controls as glass */
   --ctl-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(14, 23, 48, .08), 0 6px 18px rgba(15, 40, 110, .09);
   --band-ctl-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .38), inset 0 -1px 0 rgba(255, 255, 255, .18), 0 8px 20px rgba(8, 30, 90, .16);
-  --page-overlap: 100px;     /* how far the first card sits up into the band */
+  --page-overlap: 64px;     /* how far the first card sits up into the band */
   --field-a: rgba(60, 178, 234, .16);   /* the two pale light fields under the glass */
   --field-b: rgba(30, 91, 224, .09);
+  /* the card (v58): hairline stroke, see-through fill, light blur, nothing heavier; js/sky.js raises the fill's alpha over a dark band */
+  --card-bg: rgba(255, 255, 255, .76);
+  --card-filter: blur(10px) saturate(130%);
+  --card-stroke: rgba(30, 91, 224, .16);
+  --card-shadow: 0 0 0 1px var(--card-stroke), inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(15, 40, 110, .04);
+  --lg-filter: blur(18px) saturate(200%) brightness(1.05);   /* the chrome's lens */
+  --lg-rim: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .5), inset 1.5px 0 1px -1px rgba(255, 255, 255, .9), inset -1.5px 0 1px -1px rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .45), inset 0 0 16px rgba(255, 255, 255, .3);
+  --lg-spec: radial-gradient(120% 160% at 12% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 52%);
   --sheet-bg: rgba(255, 255, 255, .74);
   --sheet-filter: blur(40px) saturate(200%);
   --sheet-shadow: 0 -10px 40px rgba(14, 23, 48, .18);
@@ -83,7 +91,7 @@
   --fs-30: 30px; --fs-34: 34px; --fs-40: 40px; --fs-58: 58px; --fs-72: 72px;
 
   /* ---- radii ---- */
-  --rad-card: 26px; --rad-sheet: 28px; --rad-pill: 999px; --rad-4: 4px; --rad-7: 7px; --rad-10: 10px; --rad-14: 14px;
+  --rad-card: 20px; --rad-sheet: 28px; --rad-pill: 999px; --rad-4: 4px; --rad-7: 7px; --rad-10: 10px; --rad-14: 14px;
 
   /* ---- layout: ONE page margin and ONE card padding. Nothing sits flush to a screen or card edge. ---- */
   --page-x: 20px;            /* 16 px below 375 px wide (media query below); draw.js mirrors this rule */

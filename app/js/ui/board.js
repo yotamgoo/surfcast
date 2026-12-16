@@ -109,7 +109,9 @@ function tracksCard(H) {
     ['Wind', U.wUnit(), `${kn(s.windKn)} ${U.wUnit()} ${windText(s.windKn, s.windKind)}`, T.wind],
     ['Tide', U.hUnit(), hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} ${U.hUnit()}` : 'not forecast', T.tide],
   ];
-  const head = (n, unit, val) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span><b>${esc(val)}</b></div>`;
+  // the board's headers are not scrubbed, so what the hero already says is not said again (score and window, height, the tide's own chart label; wind keeps its word)
+  const dup = { Score: '', Waves: '', Wind: windText(s.windKn, s.windKind), Tide: '' };
+  const head = (n, unit, val) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span>${dup[n] ? `<b>${esc(dup[n])}</b>` : ''}</div>`;
   // the cards are plain (owner: a tap anywhere on the board threw him to the spot screen); the hero and one explicit button
   // under the last card are the ways in, to the same day and peak hour
   return `<div class="trk2">${rowsT.map(([n, unit, val, g], i) => `<div class="card trkc">${head(n, unit, val)}${g}${i === 3 ? T.axis : ''}</div>`).join('')}</div>
