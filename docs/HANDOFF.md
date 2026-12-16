@@ -309,3 +309,20 @@ the support. 40 of 46 are rated; unrated: Bat Galim Casino, Ambatia, Danger, Hsh
 ## v63: the best pill when the day's best has passed
 When now lies inside the best window still to come today and the day's best window is over, the pill reads "Best left today: now, until 14"
 (kind 'left' in `js/ui/hero.js`), without a score: the hero shows this hour's, the sheet the window's. All other pill cases are unchanged.
+
+## v64: swell and wind map
+The page is `#/map?box=indo|med` (`js/map/`: grid, view, coast, swell, particles, slider, pins, readout, map; `css/map.css`), reached for now from a
+Settings row. The data contract is in the header of `js/map/grid.js` and `tests/map-data.test.mjs`. `data/map/*` is not in the shell: network first in
+its own cache `surfcast-map-v1` (kept across releases); the box file is asked for as `<box>.bin?run=<meta.run>` so a cached pair always matches, and
+the worker keeps one run per file. The page shows the run and a stale note after 36 h. Particles are off under reduced motion and `?shot=1`.
+
+### Map data
+Releases after the first data run: the workflow's bot commits put `origin/main` ahead of local `public`, so `git push origin public:main` is refused
+(non fast-forward). Before a release push: `git fetch origin` and `git rebase origin/main` on `public`. Never force-push main (it would drop the fresh
+data). Release commits do not touch `app/data/map/` (that folder belongs to the workflow).
+`tools/map-prep.py` builds `app/data/map/{meta.json,indo.bin,med.bin}` from NOAA GFS-Wave 0.25 deg (AWS open-data bucket noaa-gfs-bdp-pds by byte ranges, NOMADS grib filter subsets as the fallback; 53 frames, 6 channels); `tools/map-coast.py`
+builds the two coastline files once from Natural Earth 10m land. `.github/workflows/map-data.yml` runs at 23:10 and 11:10 UTC (about 5 h after the 18z and 06z cycles), falls
+back to the previous cycle when the wanted one is not complete, commits only `app/data/map/*` when the run changed, and dispatches `pages.yml`.
+Repo growth (the fixed files are committed over and over, option a): about 0.41 MB per run (indo.bin + med.bin + meta.json, 0.91 MB raw, zlib-compressed by git; consecutive runs share almost no bytes, so no delta saving is assumed), so about 0.8 MB a day and about 300 MB a year at two runs a day. 150 MB of map history is reached after roughly 6 months.
+To revisit after the trip (mid January 2027) or at 150 MB of map history, whichever comes first. The likely fix is fetching at deploy time instead of committing, which
+changes `pages.yml` and needs a separate yes.

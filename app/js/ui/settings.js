@@ -26,11 +26,15 @@ export function chooseUnit(key, val) {
 export const unitsSection = cur => `<section class="card setc"><h2>Units</h2>${UNIT_ROWS.map(r => `<div class="urow"><span id="u-${r.key}">${r.label}</span><div class="seg" role="group" aria-labelledby="u-${r.key}">${r.opts.map(([v, t]) =>
   `<button class="press" type="button" aria-pressed="${cur[r.key] === v}" data-unit="${r.key}" data-val="${v}">${t}</button>`).join('')}</div></div>`).join('')}</section>`;
 
+// the map is reached from here for now (Home gets its own entry later)
+export const mapSection = () => `<section class="card setc"><div class="bases"><a class="mapro press" href="#/map"><span><b>Map</b></span>${ICON.chev}</a></div></section>`;
+
 let app = null;
 function render() {
   app.innerHTML = `<main class="page plain">
     ${lookSection(currentLook())}
     ${unitsSection(U.getUnits())}
+    ${mapSection()}
   </main>`;
   app.querySelectorAll('[data-lookpick]').forEach(b => b.onclick = () => { chooseLook(b.dataset.lookpick); render(); });
   app.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { chooseUnit(b.dataset.unit, b.dataset.val); render(); });

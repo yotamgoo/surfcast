@@ -1,0 +1,57 @@
+name: Refresh map data
+
+# Twice a day, about 5 h after the 18z and 06z GFS-Wave cycles (fresh for Bali at 07:10 and 19:10 WITA).
+# tools/map-prep.py walks back to the previous cycle when the wanted one is not complete on NOMADS.
+on:
+  schedule:
+    - cron: '10 23 * * *'
+    - cron: '10 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: map-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0 (the commit v4 points to on 2026-12-16)
+        with:
+          ref: main
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0 (the commit v5 points to on 2026-12-16)
+        with:
+          python-version: '3.12'
+      - name: Install pinned numpy and Pillow
+        run: python -m pip install numpy==2.1.3 Pillow==11.0.0
+      - name: Build map data (fails the job, commits nothing, on any problem)
+        run: python tools/map-prep.py
+      - name: Commit if the run or the bytes changed
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain -- app/data/map)" ]; then
+            echo "No change (same cycle already committed, or identical bytes); nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- app/data/map
+          RUN=$(python -c "import json;print(json.load(open('app/data/map/meta.json'))['run'])")
+          git commit -m "Map data: GFS-Wave run ${RUN}" -- app/data/map
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then break; fi
+            [ "$i" = 3 ] && exit 1
+            git pull --rebase origin main
+          done
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Deploy Pages (a push made with GITHUB_TOKEN does not start pages.yml, a dispatch does)
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

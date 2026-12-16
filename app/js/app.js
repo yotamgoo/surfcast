@@ -1,6 +1,6 @@
 // SurfCast app shell (V16): hash router, data load, service worker, bottom tab bar.
 // Routes (js/route.js): #/ board = Home (?day=&win=&q=) · #/search the spot search (old #/?s=1 and #/?q= still land there) ·
-// #/spot/<id> (?day=&hr=&view=table) · #/long 16 days (?spot=) · #/settings. #/pulses = 16 days; #/add and #/how land on the board.
+// #/spot/<id> (?day=&hr=&view=table) · #/long 16 days (?spot=) · #/settings · #/map (?box=indo|med&layer=wind|swell, js/map/map.js). #/pulses = 16 days; #/add and #/how land on the board.
 // The tab bar's active tab is derived from the route; the spot screen keeps the tab he came from.
 // Page flags in location.search (screenshots and demos only): ?state=loading|offline|failed|stale, ?sheet=rating|height|facts|base, ?base=<id>,
 // ?scroll=N, ?shot=1.
@@ -17,6 +17,7 @@ import { board } from './ui/board.js';
 import { settings } from './ui/settings.js';
 import { spot } from './ui/spot.js';
 import { long } from './ui/long.js';
+import { map } from './map/map.js';
 import { closeSheet, ageText } from './ui/kit.js';
 
 const app = document.getElementById('app');
@@ -56,7 +57,8 @@ function route() {
   if (r.name === 'long') applySky(null);   // the long range shows many days: the day band
   syncTab();
   enterScreen(location.hash);
-  cur = { board, spot, long, settings }[r.name];
+  cur?.unmount?.();   // the map stops its animation when the page is left
+  cur = { board, spot, long, settings, map }[r.name];
   cur.mount(app, r.p, ctx, r.id);
   if (!flags.get('scroll')) scrollTo(0, 0);
 }

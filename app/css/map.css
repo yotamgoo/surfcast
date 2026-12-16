@@ -1,0 +1,60 @@
+/* The Map page (js/map/map.js). One blue family plus ink and grey for the chrome; labels 12.5 px and up; 44 px targets.
+   The page is one fixed stage (canvases, pins) with glass controls over it; the tab bar stays. */
+.setc .mapro { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); min-height: 56px; padding: var(--sp-8) var(--sp-4); color: var(--ink); text-decoration: none; }
+.setc .mapro b { font-size: var(--fs-15); font-weight: 650; }
+.setc .mapro svg { color: var(--ink3); flex: none; }
+
+.mp { --mp-glass: rgba(255, 255, 255, .88); position: fixed; inset: 0; z-index: 5; max-width: 480px; margin: 0 auto; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; background: #EDF3FB; }
+.mp canvas, .mp-sea { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.mp-sea { background: #EDF3FB; }
+.mp-fx { pointer-events: none; }
+.mp .glass { background: var(--mp-glass); -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .7), 0 0 0 .5px rgba(14, 23, 48, .07), 0 8px 22px rgba(15, 40, 110, .10); }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .mp .glass { background: #fff; } }
+@media (prefers-reduced-transparency: reduce) { .mp .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* top: the region switch (low) and the layer switch (normal) */
+.mp-top { position: absolute; z-index: 3; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mp-seg { display: flex; padding: 3px; border-radius: 24px; }
+.mp-seg button { font: inherit; font-size: var(--fs-13_5); font-weight: 600; color: var(--ink2); background: none; border: 0; border-radius: 21px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer; }
+.mp-seg button[aria-pressed="true"] { background: #fff; color: var(--deep); box-shadow: 0 1px 3px rgba(15, 40, 110, .18); }
+.mp-lay button { font-size: var(--fs-15); font-weight: 650; }
+.mp-seg button:focus-visible, .mp-info:focus-visible, .mp-empty button:focus-visible, .mp-slider:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.mp-stale { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 66px); max-width: calc(100% - 20px); padding: 5px 12px; border-radius: 15px; font-size: var(--fs-12_5); font-weight: 600; color: var(--ink2); white-space: nowrap; }
+
+/* bottom: time (high), slider, legend (low) above the tab bar */
+.mp-bot { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: calc(var(--tab-h) + var(--tab-gap) + 8px + env(safe-area-inset-bottom, 0px)); border-radius: 24px; padding: 10px 16px 0; }
+.mp-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mp-when { font-size: var(--fs-19); font-weight: 700; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.mp-when small { font-size: var(--fs-12_5); font-weight: 600; color: var(--ink3); letter-spacing: 0; margin-left: 2px; }
+.mp-run { font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); white-space: nowrap; margin: -6px 0 0; padding-bottom: 10px; }
+.mp-slider { position: relative; height: 50px; margin: 0 -4px; touch-action: none; cursor: pointer; border-radius: 12px; }
+.mp-slider .track { position: absolute; left: 12px; right: 12px; top: 15px; height: 4px; border-radius: 2px; background: rgba(14, 23, 48, .14); }
+.mp-slider .fillbar { position: absolute; left: 12px; top: 15px; height: 4px; border-radius: 2px; background: var(--mid, #1E5BE0); width: calc((100% - 24px) * var(--f, 0)); }
+.mp-slider .tick { position: absolute; top: 11px; width: 2px; height: 12px; margin-left: -1px; background: var(--ink4); border-radius: 1px; left: calc(12px + (100% - 24px) * var(--f, 0)); }
+.mp-slider .thumb { position: absolute; top: 7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(14, 23, 48, .12), 0 2px 6px rgba(15, 40, 110, .3); left: calc(12px + (100% - 24px) * var(--f, 0)); }
+.mp-slider .lbl { position: absolute; top: 28px; transform: translateX(-50%); font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); left: calc(12px + (100% - 24px) * var(--f, 0)); }
+.mp-leg { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: -4px; }
+.mp-leg span { font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); white-space: nowrap; }
+.mp-leg .bar { flex: 1; height: 8px; border-radius: 4px; }
+.mp-info { flex: none; width: 44px; height: 44px; margin: 0 -10px 0 -2px; display: grid; place-items: center; border: 0; background: none; color: var(--ink3); border-radius: 22px; cursor: pointer; }
+.mp-cap { position: absolute; z-index: 4; left: 10px; right: 10px; padding: 10px 14px; border-radius: 18px; font-size: var(--fs-12_5); font-weight: 500; line-height: 1.35; color: var(--ink2); }
+
+/* pins */
+.mp-pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.pin { position: absolute; width: 0; height: 0; color: var(--ink); text-decoration: none; pointer-events: none; }
+.pin::before { content: ''; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; pointer-events: auto; }
+.pin i { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3px solid var(--deep); box-shadow: 0 1px 4px rgba(15, 40, 110, .35); }
+.pin b { position: absolute; white-space: nowrap; font-size: var(--fs-13); font-weight: 650; line-height: 22px; height: 22px; padding: 0 8px; border-radius: 11px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 .5px rgba(14, 23, 48, .1), 0 2px 6px rgba(15, 40, 110, .14); pointer-events: auto; }
+.pin:focus-visible i { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+/* the tap readout: a ring at the point and one line of glass above it */
+.mp-mark { position: absolute; z-index: 2; width: 14px; height: 14px; margin: -7px 0 0 -7px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); background: rgba(255, 255, 255, .85); pointer-events: none; }
+.mp-read { position: absolute; z-index: 3; padding: 0 14px; height: 36px; line-height: 36px; border-radius: 18px; font-size: var(--fs-15); font-weight: 650; color: var(--ink); white-space: nowrap; pointer-events: none; }
+.mp [hidden] { display: none; }
+
+.mp-empty { position: absolute; left: 20px; right: 20px; top: 38%; z-index: 3; padding: 20px; border-radius: 24px; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.mp-empty b { font-size: var(--fs-16); font-weight: 650; }
+.mp-empty button { font: inherit; font-size: var(--fs-15); font-weight: 650; color: var(--deep); background: #fff; border: 0; border-radius: 22px; min-height: 44px; padding: 0 22px; box-shadow: 0 1px 3px rgba(15, 40, 110, .18); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .mp * { transition: none !important; animation: none !important; } }
+@media (max-width: 374px) { .mp-when { font-size: var(--fs-16); } .mp-seg button { padding: 0 10px; } .mp-lay button { font-size: var(--fs-14); } }
