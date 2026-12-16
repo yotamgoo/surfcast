@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 
 const src = readFileSync(new URL('../app/js/ui/board.js', import.meta.url), 'utf8');
 const fn = name => { const i = src.indexOf(`function ${name}(`); assert.ok(i >= 0, name); const j = src.indexOf('\n}\n', i); return src.slice(i, j); };
-const SPOT_HREF = '#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}';
+const SPOT_HREF = '#/spot/${s.spotId}?day=${eff}&hr=${s.peakHr}';
 
 test('board: the track cards are not links; one Open button under them goes to the spot at the day and peak hour', () => {
   const t = fn('tracksCard');

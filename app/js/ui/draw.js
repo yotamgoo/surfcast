@@ -253,7 +253,7 @@ export const hourAtX = (x, { pxh, pad }, h0 = 0, h1 = 24) => Math.min(h1, Math.m
 export const timePillX = (m, w, W) => Math.min(W - w / 2, Math.max(w / 2, m));
 export const valuePillX = (m, w, W) => (m + 8 + w <= W ? m + 8 : Math.max(0, m - 8 - w));
 export function boardTracks(o) {
-  const { h0, h1, off = null, win = null, weak = false, trend = false, rated = true, marks = [], scroll = null } = o;
+  const { h0, h1, off = null, win = null, weak = false, trend = false, rated = true, marks = [], scroll = null, now = null } = o;   // now: the current hour (fractional), a hairline on today's cards (v59)
   const sc0 = o.scale || trackScale([{ hours: o.hours, rated }], trend ? 0 : 99);
   const PL = scroll ? scroll.padL : AXW + 12, PR = scroll ? scroll.padR : 14;
   const w = scroll ? Math.round(PL + PR + (h1 - h0) * scroll.pxh) : o.w;
@@ -270,6 +270,7 @@ export function boardTracks(o) {
   const grid = H => all.map(h => `<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="${C.grid}"/>`).join('');
   // first and last light: a hairline each, nothing else for night
   const night = H => marks.filter(m => m != null && X(m) > x0 && X(m) < w).map(m => `<line class="lt" x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="0" y2="${H}" stroke="${C.ink}" stroke-opacity=".3" stroke-width="1"/>`).join('');
+  const nowLine = H => (now != null && now >= h0 && now <= h1 ? `<line class="nowl" x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="0" y2="${H}" stroke="${C.deep}" stroke-opacity=".8" stroke-width="1"/>` : '');
   const hlab = h => (h < 0 ? h + 24 : h > 24 ? h - 24 : h);   // the neighbouring days' hours, run on past 0 and 24
   // the scale: faint lines across the plot at each tick; the labels in the gutter (inside the svg when fitted, a separate svg when scrolling)
   const lines = (vals, y, noLine = null) => vals.map(v => (v === noLine ? '' : `<line x1="${x0}" x2="${w}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}"/>`)).join('');
@@ -283,7 +284,7 @@ export function boardTracks(o) {
   const hourAxis = H => (scroll ? `<line x1="${X(h0)}" x2="${X(h1)}" y1="${H + .5}" y2="${H + .5}" stroke="${C.grid}"/>` + hx.map(h => `<text x="${X(h).toFixed(1)}" y="${H + 18}" text-anchor="middle" class="ax hx" data-h="${h}">${hlab(h)}</text>`).join('') : '');
   const svg = (k, H, vals, y, body, label, noLine) => {
     if (scroll) gutters[k] = `<svg class="tracks gut" width="${AXW}" height="${H + AH}" viewBox="0 0 ${AXW} ${H + AH}" aria-hidden="true">${labels(vals, y, label)}</svg>`;
-    return `<svg class="tracks" width="${w}" height="${H + AH}" viewBox="0 0 ${w} ${H + AH}" aria-hidden="true" data-track="${k}">${night(H)}${colW(H)}${grid(H)}${lines(vals, y, noLine)}${scroll ? '' : labels(vals, y, label)}${body}${hourAxis(H)}</svg>`;
+    return `<svg class="tracks" width="${w}" height="${H + AH}" viewBox="0 0 ${w} ${H + AH}" aria-hidden="true" data-track="${k}">${night(H)}${colW(H)}${grid(H)}${lines(vals, y, noLine)}${scroll ? '' : labels(vals, y, label)}${body}${nowLine(H)}${hourAxis(H)}</svg>`;
   };
   const tv = (x, y, t, used, halo = true) => {   // a value at a tick, centred on it, kept inside the plot and clear of earlier labels
     const tw = textW(t, 12.5, 650), cx = clampX(x, tw / 2, x0, w);

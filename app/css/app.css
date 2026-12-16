@@ -429,6 +429,15 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
   font-size: var(--fs-13_5); font-weight: 650; color: var(--deep); }
 .openbtn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .openbtn svg { flex: none; }
+/* v59 hero for today: one dominant number (the score at the hour shown), the best time as a glass pill under the facts */
+.nowsc { display: flex; align-items: baseline; gap: var(--sp-10); min-width: 0; }
+.nowsc b { font-size: 44px; font-weight: 700; line-height: .95; letter-spacing: -.04em; white-space: nowrap; }
+.nowsc b small { font-size: var(--fs-16); font-weight: 600; color: var(--on-band2); margin-left: var(--sp-2); letter-spacing: 0; }
+.nowsc span { font-size: var(--fs-20); font-weight: 650; color: var(--on-band-word); white-space: nowrap; }
+.herobest { width: fit-content; max-width: 100%; height: 36px; margin-top: var(--sp-8); padding: 0 14px 0 16px; gap: var(--sp-10); font-size: var(--fs-15); }   /* 36 px + the pill's 4 px reach each side = a 44 px tap target */
+.herobest span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.herobest svg { flex: none; opacity: .85; }
+.sheet .openbtn { width: 100%; margin-top: var(--sp-16); background: var(--deep); color: #fff; box-shadow: none; }
 .basebtn { display: inline-flex; align-items: center; gap: 5px; position: relative; margin-right: 3px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .basebtn::after { content: ''; position: absolute; inset: -14px -6px; }
 .basebtn svg { transform: rotate(90deg); opacity: .85; }

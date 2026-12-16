@@ -40,7 +40,7 @@ test('the board hero time: no colon, hours 44-48 px by width, small raised minut
 });
 test('labels sit on what they name: "Best time <day>" over the time, the base on its own line', () => {
   const b = src('board.js'), s = src('spot.js');
-  assert.match(b, /<div class="lab when">Best time \$\{esc\(dayLong\(H\.date, ui\.day\)\)\}<\/div>/);
+  assert.match(b, /<div class="lab when">Best time \$\{esc\(dayLong\(H\.date, eff\)\)\}<\/div>/);
   assert.match(b, />Near \$\{esc\(baseShort\(S\.base\(\)\)\)\}\$\{ICON\.chev\}<\/button><\/div>/);
   assert.match(s, /<small>Best time \$\{esc\(when\)\}<\/small>/);
   assert.ok(!/Best hours|'Best'\} near/.test(b + s), 'no "Best hours" / "Best near" label left');
@@ -48,7 +48,7 @@ test('labels sit on what they name: "Best time <day>" over the time, the base on
 test('hour ranges he sees are clock time, or short only under a word naming the window', () => {
   const b = src('board.js'), s = src('spot.js'), l = src('long.js');
   assert.ok(!/\bhrs\(/.test(b) && !/\bhrs\(/.test(l), 'board and 16 days: clock form only');
-  assert.match(b, /\['Score', '', `\$\{p\.num\} · \$\{hrsT\(s\.from, s\.to\)\}`/);
+  assert.match(b, /When', `\$\{pill\.kind === 'tomorrow' \? 'Tomorrow' : 'Today'\} \$\{hrsT\(w\.from, w\.to\)\}`/, 'the sheet gives the window as clock time');
   assert.match(b, /const tabText = W => \(W\.w \? W\.word : W\.label\)/, 'the capsules show the window word');
   assert.match(s, /<div class="n">\$\{hrsT\(r\.from, r\.to\)\}<\/div>/, 'the day rows');
   // the table keeps "06-09" only under its window word (Dawn, Morn, Mid, Late)

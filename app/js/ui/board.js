@@ -14,6 +14,8 @@ import { bindPinch } from './pinch.js';
 import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
+import { findSessions } from '../sessions.js';
+import { heroChoice, nowHrOf } from './hero.js';
 
 // time-of-day tabs: "Best", then each scoring window by its hours (score.js WINDOWS), its word kept for screen readers
 const WINS = [{ id: 'best', label: 'Best' }, ...WINDOWS.map(w => ({ id: w.id, word: w.label, w: [w.from, w.to] }))];
@@ -23,6 +25,9 @@ const tabAria = W => (W.w ? `${W.word}, ${clock(W.w[0])} to ${clock(W.w[1])}` : 
 const ui = { day: 0, win: 'best', q: '', search: false, dayPicked: false, more: false };   // more: list expanded, kept for the visit
 const TOP = 5;   // spots shown before "All N spots"
 let app = null, ctx = null, cache = new Map(), reach = null;
+// eff: the day the page shows. It is the picked day, except on Today at night, when the hero looks ahead to tomorrow's first light
+// (then the strip, the cards and the list follow it). curH / curChoice: what the hero shows now, for the pill, the sheet and the pinch.
+let eff = 0, curH = null, curChoice = null, bfMemo = new Map(), HERO_HOUR = null;
 
 const sv = (id, d) => { const k = id + '|' + d; if (!cache.has(k)) cache.set(k, S.spotView(id, d, { span: 16 })); return cache.get(k); };
 const nDays = () => Math.max(1, Math.min(16, S.dayDates().length));
@@ -39,13 +44,56 @@ function slot(id, d, win) {
   return { score: w.score, size: w.size, hr: w.hr, w, h, hours: v.hours, off: v.spot.offshore };
 }
 const rk = x => sortKey(x.score, x.size);   // the displayed (capped) score
-const rows = () => S.state.entries.map(e => ({ id: e.spot.id, name: e.spot.name, ...slot(e.spot.id, ui.day, ui.win) })).sort((a, b) => rk(b) - rk(a));
+const rows = () => S.state.entries.map(e => ({ id: e.spot.id, name: e.spot.name, ...slot(e.spot.id, eff, ui.win) })).sort((a, b) => rk(b) - rk(a));
 
 // strip cell: the day's best reachable session, the same window and number the hero shows for that day
 function dayInfo(d) {
   const { s, size } = reachDay(d), date = S.dayDates()[d];
   if (!s) return { date, score: null };
   return { date, score: s.score, size, hb: s.hb };
+}
+
+
+// ---------- the hero's inputs (v59): the top spot at an hour, the best window from an hour on, both within reach ----------
+// rankAt: the spot the board would put first at that hour, by the displayed (capped) score, as the list ranks it
+function rankAt(d, hr) {
+  let top = null, key = -2;
+  for (const e of S.reachableEntries()) {
+    const v = sv(e.spot.id, d), h = v?.hours.find(x => x.hr === hr);
+    if (!v?.spot.ratable || !h || !h.light || h.score == null) continue;
+    const k = sortKey(h.score, h.factors?.size);
+    if (k > key) { key = k; top = { spotId: e.spot.id, name: e.spot.name }; }
+  }
+  return top;
+}
+// bestFrom: the best 2-3 h window on day d from hour hr on (the current hour counts), the session rule of the strip and the list
+function bestFrom(d, hr) {
+  const k = d + '|' + hr; if (bfMemo.has(k)) return bfMemo.get(k);
+  const date = S.dayDates()[d]; let out = null;
+  if (date) {
+    const s = findSessions(S.reachableEntries().filter(e => e.spot.ratable !== false), { startIso: `${date}T${String(hr).padStart(2, '0')}:00`, days: 16 }).find(x => x.day === date);
+    if (s) { const top = s.hours.reduce((a, h) => (h.r.score > a.r.score ? h : a)); out = { spotId: s.spotId, name: s.name, from: s.from, to: s.to, score: s.score, size: top.r.size, peakHr: top.hr, num: scoreParts(s.score, top.r.size).num }; }
+  }
+  bfMemo.set(k, out); return out;
+}
+const sunOf = d => { const e = S.reachableEntries()[0] || S.state.entries[0]; return e ? sv(e.spot.id, d)?.sun || null : null; };
+// the hero as data: the chosen spot at the chosen hour; the window shaded in the cards is that spot's best of the day
+function heroNow(ch) {
+  const id = ch.spot.spotId, d = ch.day, v = sv(id, d), ph = v.hours.find(x => x.hr === ch.hour), p = scoreParts(ph.score, ph.factors?.size);
+  // the window shaded in the cards is the pill's, and only when the pill is about this spot (one definition, one window on screen)
+  const pw = ch.pill && ch.pill.window.spotId === id && ch.pill.day === d ? ch.pill.window : null, win = pw, wp = win ? scoreParts(win.score, win.size) : null;
+  return { mode: ch.mode, label: ch.label, s: { spotId: id, name: ch.spot.name, peakHr: ch.hour, from: win ? win.from : null, to: win ? win.to : null }, v, ph, p,
+    weak: !wp || wp.r === 'n' || wp.r < 2, date: S.dayDates()[d], nowHr: ch.mode === 'now' ? nowHrOf(S.localNowIso()) : null };
+}
+// The hero's hour in one object (the motion lane reads it): { mode, spotId, name, day, hr, height: [lo, hi] (m), hb, periodS, windKn, windD, score, num, word }
+// from heroHour(), and the same object on document as the 'surfcast:herohour' event
+export const heroHour = () => HERO_HOUR;
+function setHeroHour(H) {
+  if (!H) { HERO_HOUR = null; return; }
+  const { ph, s, p } = H;
+  HERO_HOUR = { mode: H.mode, spotId: s.spotId, name: s.name, day: eff, hr: s.peakHr, hb: ph.hb, height: ph.hb == null ? null : range(ph.hb, tier(eff) === 'trend'), periodS: ph.dominantSwT ?? null,
+    windKn: ph.wind ?? null, windD: ph.windD ?? null, score: ph.score, num: p.num, word: p.word };
+  document.dispatchEvent(new CustomEvent('surfcast:herohour', { detail: HERO_HOUR }));
 }
 
 // ---------- band: hero ----------
@@ -58,8 +106,8 @@ function heroOf(d) {
 }
 function heroHtml(H) {
   if (!H) {
-    const late = ui.day === 0;
-    return `<div class="hero none"><div class="lab">${late ? 'Today' : esc(dayLong(S.dayDates()[ui.day], ui.day))}</div>
+    const late = eff === 0;
+    return `<div class="hero none"><div class="lab">${late ? 'Today' : esc(dayLong(S.dayDates()[eff], eff))}</div>
       <div class="msg">${late ? 'No daylight window left' : 'Nothing within reach'}</div><div class="lab">${late ? 'Pick a day below' : `near <button class="basebtn press" type="button" data-base aria-haspopup="dialog">${esc(S.base().name)}${ICON.chev}</button>`}</div></div>`;
   }
   const { s, v, ph, p, weak } = H;
@@ -68,12 +116,36 @@ function heroHtml(H) {
   // then the spot (the chevron after its name says the rest of the hero opens it). No drive time (owner: "no need for it").
   const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, boardHeroPx(vw()), 'board');
   return `<div class="hero"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">Near ${esc(baseShort(S.base()))}${ICON.chev}</button></div>
-    <a class="herolink press" href="#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}, best time ${esc(dayLong(H.date, ui.day))} ${T.aria}">
-    <div class="lab when">Best time ${esc(dayLong(H.date, ui.day))}</div>
+    <a class="herolink press" href="#/spot/${s.spotId}?day=${eff}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}, best time ${esc(dayLong(H.date, eff))} ${T.aria}">
+    <div class="lab when">Best time ${esc(dayLong(H.date, eff))}</div>
     <div class="hm"><div class="win${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
-    <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, ui.day)}<u>${U.hUnit()}</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
+    <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, eff)}<u>${U.hUnit()}</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
       <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 24, { band: true, min: true })}${kn(s.windKn)}<u>${U.wUnit()}</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
+}
+
+// the hero for today (v59): "Now" (or the first light ahead) over one dominant number, the score at that hour with its word; under it the
+// spot and that hour's height, period and wind, then water and rain. No clock range: the best time is the pill under it.
+function nowHeroHtml(H) {
+  const { s, v, ph, p } = H, href = `#/spot/${s.spotId}?day=${eff}&hr=${s.peakHr}`;
+  const wx = dayWx(v.hours, s.peakHr);
+  return `<div class="hero now"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">Near ${esc(baseShort(S.base()))}${ICON.chev}</button></div>
+    <a class="herolink press" href="${href}" aria-label="Open ${esc(s.name)}, ${esc(H.label)}, ${p.num} out of 10 ${esc(p.word)}">
+    <div class="lab when">${esc(H.label)}</div>
+    <div class="hm"><div class="nowsc"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
+    <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(ph.hb, eff)}<u>${U.hUnit()}</u></span><span class="num">${Math.round(ph.dominantSwT)}<u>s</u></span>
+      <span class="num">${dial(relOf(ph.windD, v.spot.offshore), 24, { band: true, min: true })}${kn(ph.wind)}<u>${U.wUnit()}</u></span></span></div>${wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''}</a>${pillHtml(curChoice.pill)}</div>`;
+}
+// the best time as an answer under the facts, not a generic button: "Best today 15-17 · 6.2" with a chevron; it opens the sheet
+const pillHtml = pill => (pill ? `<button class="pill herobest press" type="button" data-best aria-haspopup="dialog" aria-label="${esc(pill.text.replace(' · ', ', '))}, details"><span>${esc(pill.text)}</span>${ICON.chev}</button>` : '');
+function bestSheet(pill) {
+  const w = pill.window, d = pill.day, v = sv(w.spotId, d), h = v.hours.find(x => x.hr === w.peakHr), p = scoreParts(w.score, w.size);
+  const row = (k, val) => `<dt>${k}</dt><dd>${val}</dd>`, href = `#/spot/${w.spotId}?day=${d}&hr=${w.peakHr}`;
+  const tide = h.sea == null || h.tideWord == null || h.tideWord === 'unknown' ? null : `${h.tideWord}${h.rising == null ? '' : h.rising ? ', rising' : ', falling'}`;
+  sheet(w.name, `<dl>${row('When', `${pill.kind === 'tomorrow' ? 'Tomorrow' : 'Today'} ${hrsT(w.from, w.to)}`)}${row('Score', `${p.num}/10 ${wordHtml(p)}`)}
+    ${row('Height', `${rangeFor(h.hb, d)} ${U.hUnit()}`)}${row('Period', `${Math.round(h.dominantSwT)} s`)}${row('Wind', `${kn(h.wind)} ${U.wUnit()} ${windText(h.wind, h.windKind)}`)}${tide ? row('Tide', tide) : ''}</dl>
+    <a class="openbtn press" href="${href}"><span>Open ${esc(w.name)}</span>${ICON.chev}</a>`);
+  document.querySelector('#sheet-root .openbtn').onclick = closeSheet;
 }
 // ---------- home base: a bottom sheet listing the bases; the choice is kept in prefs (no location prompt) ----------
 const baseShort = b => b.name.split(',')[0].replace(/ \(.*\)$/, '');
@@ -95,26 +167,24 @@ function dayCard(H) {
 // Separated tracks (owner's pick, V16 I): four small glass cards, each a name and its headline number, then its marks with
 // values at the ticks; the shared hour axis under the last one.
 function tracksCard(H) {
-  const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${ui.day}&hr=${s.peakHr}`;
+  const { s, v, p, ph, weak } = H, w = cardW(), href = `#/spot/${s.spotId}?day=${eff}&hr=${s.peakHr}`;
   // zoom (v54, the spot screen's pref, set by a pinch): Detail draws first light to last light (v40), Whole day 00:00-24:00 in
   // the same width; the score is daylight only either way, the other charts draw the real night hours
-  const Z = zoomOf(S.prefs), R = boardRange(Z, v.sun, s.to);
-  const T = boardTracks({ w, hours: v.hours, ...R, off: v.spot.offshore, win: { from: s.from, to: s.to }, weak, tide: v.tide, trend: tier(ui.day) === 'trend', scale: scaleOf(s.spotId, Z),
+  const Z = zoomOf(S.prefs), R = boardRange(Z, v.sun, s.to ?? 0), win = s.from == null ? null : { from: s.from, to: s.to };
+  const T = boardTracks({ w, hours: v.hours, ...R, off: v.spot.offshore, win, weak, now: H.nowHr, tide: v.tide, trend: tier(eff) === 'trend', scale: scaleOf(s.spotId, Z),
     marks: Z === 'day' ? [v.sun?.dawn, v.sun?.dusk] : [] });
-  const ext = [...(v.tide?.highs || []).map(e => ({ ...e, k: 'high' })), ...(v.tide?.lows || []).map(e => ({ ...e, k: 'low' }))].filter(e => e.hr >= T.h0 && e.hr <= T.h1);
-  const hi = ext.filter(e => e.k === 'high').sort((a, b) => b.sea - a.sea)[0] || ext.sort((a, b) => a.sea - b.sea)[0];
-  const rowsT = [
-    ['Score', '', `${p.num} · ${hrsT(s.from, s.to)}`, T.score],
-    ['Waves', U.hUnit(), `${rangeFor(s.hb, ui.day)} ${U.hUnit()}`, T.waves],
-    ['Wind', U.wUnit(), `${kn(s.windKn)} ${U.wUnit()} ${windText(s.windKn, s.windKind)}`, T.wind],
-    ['Tide', U.hUnit(), hi ? `${hi.k} ${hhmm(hi.hr)} ${sgn1(hi.sea)} ${U.hUnit()}` : 'not forecast', T.tide],
-  ];
-  // the board's headers are not scrubbed, so what the hero already says is not said again (score and window, height, the tide's own chart label; wind keeps its word)
-  const dup = { Score: '', Waves: '', Wind: windText(s.windKn, s.windKind), Tide: '' };
-  const head = (n, unit, val) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span>${dup[n] ? `<b>${esc(dup[n])}</b>` : ''}</div>`;
+  const rowsT = [['Score', '', T.score], ['Waves', U.hUnit(), T.waves], ['Wind', U.wUnit(), T.wind], ['Tide', U.hUnit(), T.tide]];
+  // the board's headers are not scrubbed, so what the hero already says is not said again. A future day (hero = its best time, v58):
+  // score and window, height, the tide's own chart label are dropped, wind keeps its word. Today (hero = one hour, v59): the hero
+  // has that hour's score, height, period and wind speed, so Score and Waves say nothing (the shaded column is the pill's window, drawn
+  // only when the pill is about this spot), Wind the word for the hero's hour, Tide that hour's state.
+  const tideSt = ph.sea == null || ph.tideWord == null || ph.tideWord === 'unknown' ? '' : `${ph.tideWord}${ph.rising == null ? '' : ph.rising ? ', rising' : ', falling'}`;
+  const dup = H.mode === 'best' ? { Score: '', Waves: '', Wind: windText(ph.wind, ph.windKind), Tide: '' }
+    : { Score: '', Waves: '', Wind: windText(ph.wind, ph.windKind), Tide: tideSt };
+  const head = (n, unit) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span>${dup[n] ? `<b>${esc(dup[n])}</b>` : ''}</div>`;
   // the cards are plain (owner: a tap anywhere on the board threw him to the spot screen); the hero and one explicit button
   // under the last card are the ways in, to the same day and peak hour
-  return `<div class="trk2">${rowsT.map(([n, unit, val, g], i) => `<div class="card trkc">${head(n, unit, val)}${g}${i === 3 ? T.axis : ''}</div>`).join('')}</div>
+  return `<div class="trk2">${rowsT.map(([n, unit, g], i) => `<div class="card trkc">${head(n, unit)}${g}${i === 3 ? T.axis : ''}</div>`).join('')}</div>
     <a class="openbtn press" href="${href}" data-open><span>Open ${esc(s.name)}</span>${ICON.chev}</a>`;
 }
 // pinch on the board (v54): in = Whole day, out = first to last light; only the track cards are redrawn, the page stays put
@@ -123,7 +193,7 @@ function bindPinchCards() {
 }
 function setZoom(z) {
   if (z === zoomOf(S.prefs)) return;
-  const H = heroOf(ui.day), old = app.querySelector('.trk2'); if (!H || !old) return;
+  const H = curH, old = app.querySelector('.trk2'); if (!H || !old) return;
   S.prefs.zoom = z; S.savePrefs();
   const y = scrollY; const t = document.createElement('div'); t.innerHTML = tracksCard(H); old.replaceWith(t.querySelector('.trk2')); bindPinchCards(); scrollTo(0, y);
 }
@@ -140,7 +210,7 @@ function scaleOf(id, Z = 'detail') {
 }
 function strip() {
   return `<div class="strip" role="group" aria-label="Day">${Array.from({ length: nDays() }, (_, i) => {
-    const c = dayInfo(i), on = i === ui.day, t = tier(i) === 'trend', p = scoreParts(c.score, c.size), r = c.hb == null ? null : range(c.hb, t);
+    const c = dayInfo(i), on = i === eff, t = tier(i) === 'trend', p = scoreParts(c.score, c.size), r = c.hb == null ? null : range(c.hb, t);
     return `<button class="dc press${on ? ' on' : ''}${i === 10 ? ' t0' : ''}" aria-pressed="${on}" data-day="${i}" aria-label="${esc(dayLong(c.date, i))}, best ${p.num}">
       ${dayBar(c.score == null ? null : +p.num, { on, trend: t })}
       <span class="dn">${i === 0 ? 'Today' : `${dow(c.date)} ${dnum(c.date)}`}</span><span class="ds">${p.num}</span><span class="dh">${r ? `${t ? '~' : ''}${U.hv(r[1])}${U.hUnit()}` : ''}</span></button>`;
@@ -148,11 +218,11 @@ function strip() {
 }
 
 function rowHtml(r) {
-  const href = `#/spot/${r.id}?day=${ui.day}${r.hr != null ? '&hr=' + r.hr : ''}`;
+  const href = `#/spot/${r.id}?day=${eff}${r.hr != null ? '&hr=' + r.hr : ''}`;
   if (r.score == null) return `<a class="row press" href="${href}">${dial(null, 28)}<div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>no daylight score</span></div></div><div class="sc"><b class="nil">-</b><span>dark</span></div></a>`;
   const h = r.h, W = WINS.find(w => w.id === ui.win), win = W.w || (r.w ? [r.w.from, r.w.to] : null), p = scoreParts(r.score, r.size);
   return `<a class="row press" href="${href}">${dial(relOf(h.windD, r.off), 28)}
-    <div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>${rangeFor(h.hb, ui.day)} ${U.hUnit()}<i></i>${kn(h.wind)} ${U.wUnit()}</span>${mini(r.hours, win)}</div></div>
+    <div class="t"><div class="n">${esc(r.name)}</div><div class="m"><span>${rangeFor(h.hb, eff)} ${U.hUnit()}<i></i>${kn(h.wind)} ${U.wUnit()}</span>${mini(r.hours, win)}</div></div>
     <div class="sc"><b>${p.num}</b><span>${wordHtml(p)}</span></div></a>`;
 }
 // a database spot that is not a built-in spot: no forecast until opened; plain words say how rough its pin / facing are
@@ -170,24 +240,31 @@ const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">$
 const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
 
 function render() {
-  cache = new Map(); reach = null;
+  cache = new Map(); reach = null; bfMemo = new Map();
   if (ctx.state === 'loading' || (!S.state.entries.length && S.state.loading)) return renderLoading();
   if (!S.state.entries.length) return renderEmpty();
   ui.day = Math.min(ui.day, nDays() - 1);
-  // after today's last daylight window (evening), the board opens on tomorrow unless a day was picked
-  if (!ui.dayPicked && ui.day === 0 && nDays() > 1 && !heroOf(0)) ui.day = 1;
+  // the hero: today = the top spot now (or at the first light ahead, at night); a picked future day = its best time (v58)
+  const nowIso = S.localNowIso(), ch = heroChoice({ nowIso, day: ui.day, days: [0, 1].map(i => ({ date: S.dayDates()[i], sun: sunOf(i) })), rank: rankAt, bestFrom });
+  let H;
+  if (ch.mode === 'now' || ch.mode === 'firstLight') { eff = ch.day; curChoice = ch; H = heroNow(ch); }
+  else {   // a future day, or nothing in reach now: the day's best time; with no window left today the board opens on tomorrow unless a day was picked
+    eff = ui.day; if (!ui.dayPicked && eff === 0 && nDays() > 1 && !heroOf(0)) eff = 1;
+    curChoice = { ...ch, pill: null }; H = heroOf(eff); if (H) H.mode = 'best';
+  }
+  curH = H; setHeroHour(H);
   const n = dbSource() === 'db' ? dbList().length : S.state.entries.length;
   if (ui.search || ui.q) return renderSearch(n);
-  const H = heroOf(ui.day), all = rows(), W = WINS.find(w => w.id === ui.win);
-  // N: the band follows the best window's hour at that spot (the hour its spot screen opens on); no window today: now
-  const nowT = S.localNowIso(); applySky(H ? skyAt(H.s.peakHr, H.v.sun) : ui.day === 0 ? skyAt(+nowT.slice(11, 13) + +nowT.slice(14, 16) / 60, null) : null);
+  const all = rows(), W = WINS.find(w => w.id === ui.win);
+  // N: the band follows the hour the hero shows (now, the first daylight hour ahead, or the best window's peak hour); nothing to show: now
+  applySky(H ? skyAt(H.mode === 'now' ? H.nowHr : H.s.peakHr, H.v.sun) : eff === 0 ? skyAt(nowHrOf(nowIso), null) : null);
   app.innerHTML = `
-  ${band(`<div class="bandtop">${searchField(n, false)}</div>${statusBanner(ctx.state)}${heroHtml(H)}`)}
+  ${band(`<div class="bandtop">${searchField(n, false)}</div>${statusBanner(ctx.state)}${H && H.mode !== 'best' ? nowHeroHtml(H) : heroHtml(H)}`)}
   <main class="page">
     ${dayCard(H)}
     ${strip()}
     <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}" aria-label="${tabAria(w)}">${tabText(w)}</button>`).join('')}</div></div>
-    <div class="cap"><span>${capText(all.length, W.w, tier(ui.day) === 'trend')}</span>
+    <div class="cap"><span>${capText(all.length, W.w, tier(eff) === 'trend')}</span>
       <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
     <div class="card rows" id="spotrows">${(ui.more ? all : all.slice(0, TOP)).map(rowHtml).join('')}${all.length > TOP ? `<button class="morebtn press" type="button" aria-expanded="${ui.more}" aria-controls="spotrows" data-more>${ui.more ? 'Show less' : `All ${all.length} spots`}${ICON.chev}</button>` : ''}</div>
     ${foot()}
@@ -201,7 +278,7 @@ function renderSearch(n) {
   const near = id => { const e = S.state.entries.find(x => x.spot.id === id), m = e && driveMin(S.base(), e.spot); return m != null && m <= S.prefs.maxDrive; };
   const dist = id => { const e = S.state.entries.find(x => x.spot.id === id); return e ? km(S.base(), e.spot) : 1e9; };
   const byNear = [...all].sort((a, b) => near(b.id) - near(a.id) || (near(a.id) ? rk(b) - rk(a) : dist(a.id) - dist(b.id)));
-  const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[ui.day], ui.day)} · ${W.w ? hrsT(W.w[0], W.w[1]) : 'best time'}`;
+  const W = WINS.find(w => w.id === ui.win), when = `${dayLong(S.dayDates()[eff], eff)} · ${W.w ? hrsT(W.w[0], W.w[1]) : 'best time'}`;
   let body;
   if (!ui.q) body = `<div class="card rows"><div class="gh"><span>Near ${esc(baseShort(S.base()))} first</span><span>${esc(when)}</span></div>${byNear.map(rowHtml).join('')}</div>`;
   else if (res.total) body = `<div class="card rows">${res.groups.map(g => `<div class="gh"><span>${esc(g.group)}</span><span>${g.hits.length}</span></div>${g.hits.map(h => {
@@ -238,13 +315,14 @@ function bind() {
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
   app.querySelectorAll('[data-base]').forEach(b => b.onclick = baseSheet);
+  app.querySelector('[data-best]')?.addEventListener('click', () => bestSheet(curChoice.pill));
   app.querySelector('[data-more]')?.addEventListener('click', () => {
     ui.more = !ui.more; const y = scrollY, x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x;
     scrollTo(0, y); app.querySelector('[data-more]')?.focus({ preventScroll: true });
   });
   bindRetry();
   bindPinchCards();
-  revealDay(app, ui.day);
+  revealDay(app, eff);
 }
 
 export const board = {

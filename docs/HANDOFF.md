@@ -281,3 +281,9 @@ Branches and history (local):
 - Repo-local git identity is the noreply one. On `public`, `docs/references/*` (except BOARD.md) and `docs/directions/board-d1-d2.jpg` exist only as untracked
   local files. Never `git add` them (add them to `.git/info/exclude`).
 - Bump `CACHE` in `app/sw.js` whenever a shell file changes.
+
+## v59: Home leads with the conditions right now
+`js/ui/hero.js` holds the pure `heroChoice({ nowIso, day, days, rank, bestFrom })` (tested in `tests/hero-choice.test.mjs`): today in daylight = "Now" with the top spot at the
+current hour in reach; night = the first daylight hour ahead ("First light tomorrow 05:48" before midnight, "First light 05:48" after); a picked future day keeps its best time.
+The best time is a glass pill under the hero facts ("Best today 15-17 · 6.2", "Best is now, until 17") opening a sheet with an "Open <spot>" button. The hero's hour is one
+object: `heroHour()` exported from `ui/board.js` and the `surfcast:herohour` event on `document` (height, periodS, windKn, windD, score) for the motion lane.
