@@ -299,3 +299,9 @@ Home's future-day hero now sizes its raised minutes for the 36 px the CSS shows 
 cross-fade after a pinch. transform and opacity only; off under reduced motion and `?shot=1`, paused when the tab is hidden or the thing is off screen. Pure helpers tested in
 `tests/life.test.mjs`. The mock-up's now pulse is not ported (v59's now hairline stays). The mock-up's wind arrow drift is not shipped: inside the chart svg it repainted
 the whole Wind card about 8 times a second (idle main thread about 4x) for a drift of 1-4 px.
+
+## v62: Israel facing from the general coastline
+One rule for all 46 il_ rows (fixed before the result): a robust straight line (Tukey-weighted total least squares) through the OSM coastline
+within 1 km of the pin, breakwaters, groynes, piers, marinas and ports removed; medium when the stored facing is within 20 deg of the line's
+seaward normal and at least 600 m of coast supports it, else low (unrated). `facing_method` in each row gives the normal, the difference and
+the support. 40 of 46 are rated; unrated: Bat Galim Casino, Ambatia, Danger, Hshover, Dromi, Tayelet (their stored facing differs 23 to 58 deg).

@@ -50,8 +50,12 @@ test('shipped Israeli rows: no med fields, each says how its facing was checked,
   for (const r of il) {
     assert.ok(!('med' in r) && !('med_source' in r), r.id);
     assert.ok(typeof r.facing_method === 'string' && r.facing_method.length > 0, r.id);
-    if (r.facing_method === 'OSM coastline normal, open stretch') assert.equal(r.facing_confidence, 'medium', r.id);
-    else assert.ok(/differs \d+ deg|bends \d+ deg/.test(r.facing_method), r.id);
+    // v62: one rule for all 46 rows (a robust straight line through the OSM coastline within 1 km, man-made features removed):
+    // medium when the stored facing is within 20 deg of its normal and at least 600 m of coast supports the line, else low (unrated)
+    const m = /^general coastline fit(, open stretch)?: (?:normal (\d+) deg, (?:within|facing differs) (\d+) deg(?:, (\d+) m of straight coast)?|only (\d+) m of straight coast)$/.exec(r.facing_method);
+    assert.ok(m, r.id + ': ' + r.facing_method);
+    const pass = !!m[1]; assert.equal(r.facing_confidence, pass ? 'medium' : 'low', r.id);
+    if (pass) assert.ok(+m[3] <= 20 && +m[4] >= 600, r.id); else assert.ok(+m[3] > 20 || +m[5] < 600, r.id);
     assert.equal(ratable(r), facingOf(r) !== 'unknown' && !(r.sheltered && r.sheltered.length), r.id);
   }
   setDb(il);

@@ -4884,8 +4884,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 316,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 64 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 316 deg, within 0 deg, 680 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -4911,7 +4911,7 @@
    "dir": "both",
    "facing": 280,
    "facing_confidence": "medium",
-   "facing_method": "coastline bends 59 deg within 300 m",
+   "facing_method": "general coastline fit, open stretch: normal 289 deg, within 9 deg, 1880 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -4933,8 +4933,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 286,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 89 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 286 deg, within 0 deg, 1980 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -4957,7 +4957,7 @@
    "dir": "both",
    "facing": 279,
    "facing_confidence": "medium",
-   "facing_method": "coastline bends 174 deg within 300 m",
+   "facing_method": "general coastline fit, open stretch: normal 288 deg, within 9 deg, 1540 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -4989,7 +4989,7 @@
    "dir": "both",
    "facing": 280,
    "facing_confidence": "medium",
-   "facing_method": "coastline bends 102 deg within 300 m",
+   "facing_method": "general coastline fit, open stretch: normal 288 deg, within 8 deg, 1600 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5011,8 +5011,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 285,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 173 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 292 deg, within 8 deg, 1800 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5033,7 +5033,7 @@
    "dir": "both",
    "facing": 283,
    "facing_confidence": "medium",
-   "facing_method": "coastline bends 40 deg within 300 m",
+   "facing_method": "general coastline fit, open stretch: normal 288 deg, within 5 deg, 1910 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5056,7 +5056,7 @@
    "dir": "both",
    "facing": 278,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 286 deg, within 8 deg, 1970 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5078,8 +5078,8 @@
    "type": "reef",
    "dir": "right",
    "facing": 337,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 154 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 344 deg, within 7 deg, 1090 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5104,7 +5104,7 @@
    "dir": "both",
    "facing": 266,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 263 deg, within 3 deg, 1830 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5129,7 +5129,7 @@
    "dir": "both",
    "facing": 266,
    "facing_confidence": "medium",
-   "facing_method": "coastline bends 72 deg within 300 m",
+   "facing_method": "general coastline fit, open stretch: normal 262 deg, within 4 deg, 1570 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5153,7 +5153,7 @@
    "dir": "both",
    "facing": 272,
    "facing_confidence": "medium",
-   "facing_method": "coastline bends 90 deg within 300 m",
+   "facing_method": "general coastline fit, open stretch: normal 275 deg, within 3 deg, 1830 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5176,7 +5176,7 @@
    "dir": "both",
    "facing": 284,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 0 deg, 1910 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5197,7 +5197,7 @@
    "dir": "both",
    "facing": 288,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 4 deg, 1920 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5219,7 +5219,7 @@
    "dir": "both",
    "facing": 278,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 278 deg, within 0 deg, 1650 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5242,7 +5242,7 @@
    "dir": "both",
    "facing": 273,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 273 deg, within 0 deg, 1960 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5267,7 +5267,7 @@
    "dir": "both",
    "facing": 271,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 272 deg, within 1 deg, 1740 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5292,7 +5292,7 @@
    "dir": "both",
    "facing": 322,
    "facing_confidence": "low",
-   "facing_method": "coastline bends 165 deg within 300 m",
+   "facing_method": "general coastline fit: normal 345 deg, facing differs 23 deg",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5315,8 +5315,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 263,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 46 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 268 deg, within 5 deg, 1030 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5338,7 +5338,7 @@
    "dir": "both",
    "facing": 282,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 276 deg, within 6 deg, 1180 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5363,7 +5363,7 @@
    "dir": "both",
    "facing": 284,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 0 deg, 1970 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5387,7 +5387,7 @@
    "dir": "both",
    "facing": 284,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 283 deg, within 1 deg, 1990 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5409,7 +5409,7 @@
    "dir": "both",
    "facing": 282,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 282 deg, within 0 deg, 1990 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5430,8 +5430,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 263,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 51 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 282 deg, within 19 deg, 1870 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5455,7 +5455,7 @@
    "dir": "both",
    "facing": 340,
    "facing_confidence": "low",
-   "facing_method": "facing differs 60 deg from the OSM coast normal; coastline bends 97 deg within 300 m",
+   "facing_method": "general coastline fit: normal 282 deg, facing differs 58 deg",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5479,7 +5479,7 @@
    "dir": "both",
    "facing": 284,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 0 deg, 1960 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5503,7 +5503,7 @@
    "dir": "both",
    "facing": 285,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 283 deg, within 2 deg, 1890 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5525,8 +5525,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 294,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 31 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 286 deg, within 8 deg, 1890 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5550,7 +5550,7 @@
    "dir": "both",
    "facing": 284,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 0 deg, 1900 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5572,7 +5572,7 @@
    "dir": "both",
    "facing": 283,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 1 deg, 1660 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5593,7 +5593,7 @@
    "dir": "both",
    "facing": 296,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 287 deg, within 9 deg, 1800 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5614,8 +5614,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 286,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 75 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 290 deg, within 4 deg, 1160 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5642,7 +5642,7 @@
    "dir": "both",
    "facing": 279,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 284 deg, within 6 deg, 1390 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5667,7 +5667,7 @@
    "dir": "both",
    "facing": 287,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 287 deg, within 0 deg, 1970 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5688,7 +5688,7 @@
    "dir": "both",
    "facing": 315,
    "facing_confidence": "low",
-   "facing_method": "coastline bends 56 deg within 300 m",
+   "facing_method": "general coastline fit: normal 285 deg, facing differs 30 deg",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5709,8 +5709,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 274,
-   "facing_confidence": "low",
-   "facing_method": "coastline bends 153 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 288 deg, within 14 deg, 1680 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5740,7 +5740,7 @@
    "dir": "both",
    "facing": 285,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 287 deg, within 2 deg, 1840 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5762,7 +5762,7 @@
    "dir": "both",
    "facing": 291,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 282 deg, within 9 deg, 1480 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5786,7 +5786,7 @@
    "dir": "both",
    "facing": 294,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 293 deg, within 1 deg, 1520 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5810,7 +5810,7 @@
    "dir": "both",
    "facing": 317,
    "facing_confidence": "low",
-   "facing_method": "facing differs 21 deg from the OSM coast normal; coastline bends 109 deg within 300 m",
+   "facing_method": "general coastline fit: normal 290 deg, facing differs 27 deg",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5835,7 +5835,7 @@
    "dir": "both",
    "facing": 294,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 294 deg, within 0 deg, 1750 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5857,8 +5857,8 @@
    "type": "beach",
    "dir": "both",
    "facing": 287,
-   "facing_confidence": "low",
-   "facing_method": "facing differs 22 deg from the OSM coast normal; coastline bends 72 deg within 300 m",
+   "facing_confidence": "medium",
+   "facing_method": "general coastline fit, open stretch: normal 297 deg, within 10 deg, 1750 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5886,7 +5886,7 @@
    "dir": "both",
    "facing": 321,
    "facing_confidence": "low",
-   "facing_method": "facing differs 22 deg from the OSM coast normal; coastline bends 133 deg within 300 m",
+   "facing_method": "general coastline fit: normal 295 deg, facing differs 26 deg",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5913,7 +5913,7 @@
    "dir": "both",
    "facing": 295,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 295 deg, within 0 deg, 2000 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5936,7 +5936,7 @@
    "dir": "both",
    "facing": 301,
    "facing_confidence": "medium",
-   "facing_method": "OSM coastline normal, open stretch",
+   "facing_method": "general coastline fit, open stretch: normal 302 deg, within 1 deg, 1960 m of straight coast",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [
@@ -5958,7 +5958,7 @@
    "dir": "both",
    "facing": 338,
    "facing_confidence": "low",
-   "facing_method": "facing differs 23 deg from the OSM coast normal; coastline bends 180 deg within 300 m",
+   "facing_method": "general coastline fit: normal 308 deg, facing differs 30 deg",
    "facing_is_estimate": true,
    "pin_precision": "approx",
    "sources": [

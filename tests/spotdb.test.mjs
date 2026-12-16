@@ -115,7 +115,7 @@ test('Israel spots: found by English name and by Hebrew name, facing checked aga
     assert.ok(find(en, id), en + ' by English name'); assert.ok(find(he, id), en + ' by Hebrew name');
   }
   assert.ok(il.every(r => r.facing_method && !('med' in r) && !('med_source' in r)), 'each Israel row says how its facing was checked; no med fields');
-  assert.ok(il.filter(r => r.facing_method === 'OSM coastline normal, open stretch').every(r => r.facing_confidence === 'medium'));
+  assert.ok(il.filter(r => r.facing_method.startsWith('general coastline fit, open stretch')).every(r => r.facing_confidence === 'medium'));
   assert.equal(norm('הילטון'), 'הילטון', 'Hebrew letters survive norm');
   for (const r of il) { if (r.facing_confidence === 'low') assert.equal(facingOf(r), 'unknown', r.id + ' low facing is unrated'); assert.ok(r.alt_names.some(a => /[\u0590-\u05ff]/.test(a)), r.id + ' has a Hebrew name'); assert.ok(r.sources.length >= 1 && r.sources.every(u => !/google/i.test(u))); }
 });
