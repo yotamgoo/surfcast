@@ -6,7 +6,7 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf, ratable } from '../spotdb.js';
-import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, capText, clock, heroTime, boardHeroPx, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
+import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, capText, clock, heroTime, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
 import { titleIcon } from './icons.js';
 import * as U from '../units.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1, zoomOf, boardRange } from './draw.js';
@@ -114,7 +114,7 @@ function heroHtml(H) {
   // each label sits on what it names (owner: "What does this 06-08 symbolise?"): the home base on its own line ("Near Bukit",
   // tappable, opens the base sheet), then "Best time tomorrow" right over the time, the time as clock time beside the score,
   // then the spot (the chevron after its name says the rest of the hero opens it). No drive time (owner: "no need for it").
-  const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, boardHeroPx(vw()), 'board');
+  const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, 36, 'board');   // v60: the minutes sized and raised for the 36 px the CSS shows (v58 sized them for 48)
   return `<div class="hero"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">Near ${esc(baseShort(S.base()))}${ICON.chev}</button></div>
     <a class="herolink press" href="#/spot/${s.spotId}?day=${eff}&hr=${s.peakHr}" aria-label="Open ${esc(s.name)}, best time ${esc(dayLong(H.date, eff))} ${T.aria}">
     <div class="lab when">Best time ${esc(dayLong(H.date, eff))}</div>

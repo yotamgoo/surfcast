@@ -18,6 +18,8 @@ import { bindPinch } from './pinch.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
+const HERO_PX = 36;   // the band's time numerals: the size Home's .win has (app.css v58)
+const DIAL = 50;   // the now card's wind and swell dials (v60; 62 before)
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
 let app = null, ctx = null, cache = new Map(), pending = null, SCALE = null;
 
@@ -94,7 +96,7 @@ function heroHtml(v, s, rated) {
   if (!s) return `<div class="hero sp"><div class="bw"><small>${ui.day === 0 ? 'Today' : esc(when)}</small><b class="msg">No daylight window left</b></div></div>`;
   const p = scoreParts(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size), weak = p.r === 'n' || p.r < 2;
   // "Best time today" right over the time, the time as clock time beside the score (owner: "What does this 06-08 symbolise?")
-  const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, 58);
+  const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, HERO_PX, 'board');   // v60: Home's hero style (no colon, small raised minutes) at Home's 36 px
   return `<div class="hero sp"><button class="bw press" data-gohr="${s.from}" aria-label="Best time ${esc(when)}, ${T.aria}: scroll the graphs to it"><small>Best time ${esc(when)}</small><b class="tm${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</b></button>
     <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>`;
 }
@@ -128,7 +130,7 @@ function nowCard(v, isToday, s) {
       <div class="hc">${rated ? `${bodyHigh(h.hb)}${conf}` : `open ocean · ${v.spot.sheltered ? 'inside a harbour or marina' : 'facing unknown'}, so no break height or rating`}</div></div>
       <div class="hs">${right}</div></div>
     <div class="facts">
-      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, 62, { compass: !rated })}<div><b>${kn(h.wind)}<u>${U.wUnit()}</u></b><span data-windw="${esc(windLine(h, rated))}">${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
+      <div class="f">${dial(rated ? relOf(h.windD, v.spot.offshore) : h.windD, DIAL, { compass: !rated })}<div><b>${kn(h.wind)}<u>${U.wUnit()}</u></b><span data-windw="${esc(windLine(h, rated))}">${rated ? windWord(h.wind, h.windKind) : `from ${compass(h.windD)}`}</span><span>gust ${kn(h.gust)}</span></div></div>
       <div class="f">${swDial(v, h)}<div><b>${U.hv(h.swH)}<u>${U.hUnit()}</u> ${h.swT == null ? '' : Math.round(h.swT)}<u>s</u></b><span>Swell ${compass(h.swD)} ${h.swD == null ? '' : Math.round(h.swD) + '°'}</span>${blocked ? '<span>blocked</span>' : ''}${(!blocked || pic) && sec(h) ? `<span>+ ${sec(h)}</span>` : ''}</div></div>
     </div>
     <div class="tline">${icon('tide', 20, 'Tide')}<b>${h.sea == null || !h.tideWord ? '-' : h.tideWord[0].toUpperCase() + h.tideWord.slice(1)}${h.sea == null ? '' : ` <i>${h.rising ? '↑' : '↓'}</i>`}</b><span>${tideTxt}</span></div>${wxStrip(h)}`;
@@ -142,8 +144,8 @@ const SEC_MIN = .3;   // a secondary swell under 0.3 m is left out
 const sec = h => (h.sw2H != null && h.sw2H >= SEC_MIN && h.sw2D != null ? `${U.hu(h.sw2H)} ${h.sw2T == null ? '' : Math.round(h.sw2T) + ' s '}${compass(h.sw2D)}` : '');
 function swDial(v, h) {
   const sp = v.spot, rated = sp.ratable, two = sec(h) ? h.sw2D : null;
-  if (!rated) return swellDial(h.swD, 62, { compass: true, rel2: two });
-  return swellDial(relOf(h.swD, sp.offshore), 62, { win: [relOf(sp.swell[0], sp.offshore), relOf(sp.swell[1], sp.offshore)],
+  if (!rated) return swellDial(h.swD, DIAL, { compass: true, rel2: two });
+  return swellDial(relOf(h.swD, sp.offshore), DIAL, { win: [relOf(sp.swell[0], sp.offshore), relOf(sp.swell[1], sp.offshore)],
     in: (h.dominantSwD ?? h.swD) != null && outsideWindow(h.dominantSwD ?? h.swD, sp.swell) === 0, rel2: two == null ? null : relOf(two, sp.offshore), in2: two != null && outsideWindow(two, sp.swell) === 0 });
 }
 // L: water, air, rain and UV at the cursor hour, one slim row of plain numbers; a value the forecast lacks is left out

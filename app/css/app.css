@@ -654,3 +654,46 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
   .lens { background: var(--fill2); box-shadow: none; }
   .search, .ib, .pill { background: rgba(255, 255, 255, .26); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* v60: spot screen compaction */
+/* the band: Home's rhythm (title bar row, name, sub line, then the hero); the hero's time is Home's style (js/ui/spot.js HERO_PX) */
+.nav { min-height: 36px; }
+.band h1 { margin-top: var(--sp-6); font-size: 28px; }
+.band .sub { margin-top: var(--sp-2); }
+.band .hero.sp { margin-top: var(--sp-10); }
+.bw small { margin-bottom: 0; }
+.bw b { line-height: .95; }
+.mb-back, .mb-info { position: relative; }
+.mb-back::after, .mb-info::after { content: ''; position: absolute; inset: -4px; }   /* the 36 px button keeps a 44 px hit area */
+/* the cards: Home's gaps (8) and padding */
+.page > .card, .page > .views, .page > .trk2 { margin-top: var(--sp-8); }
+.page > .card:first-child, .page > .trk2:first-child { margin-top: 0; }
+.hero2 { padding: 10px var(--card-pad); }
+.hero2 .hm { margin-top: var(--sp-2); }
+.hv b { font-size: 28px; }
+.hv u { font-size: var(--fs-14); }
+.hc { margin-top: var(--sp-3); }
+.hs b { font-size: 26px; }
+.hs span { margin-top: var(--sp-2); font-size: var(--fs-12_5); }
+.hv .est, .f b u, .row .sc span { font-size: var(--fs-12_5); }   /* no label under 12.5 px on the spot screen */
+.facts { margin-top: var(--sp-8); padding-top: var(--sp-8); }
+.f span { font-size: var(--fs-12_5); margin-top: 1px; }
+.tline { margin-top: var(--sp-8); padding-top: var(--sp-6); }
+.tline > span:first-child { font-size: var(--fs-12_5); }
+.wxs { margin-top: var(--sp-8); padding-top: var(--sp-6); }
+.wxs span { font-size: var(--fs-12_5); }
+.gfoot { font-size: var(--fs-12_5); margin-top: 0; padding-top: var(--sp-6); }
+.sat { padding: var(--sp-8); }
+.sat img { height: clamp(120px, 34vw, 140px); border-radius: 12px; }
+.sat .satb { border-radius: 12px; }
+.days { padding: 10px var(--card-pad) 2px; }
+.drow { min-height: 48px; padding-top: var(--sp-5); padding-bottom: var(--sp-5); }
+.drow .m { margin-top: var(--sp-2); }
+.days .morebtn { min-height: 44px; }
+.dsub > span { font-size: var(--fs-12_5); }
+.views { margin-top: var(--sp-10); }
+.lane { height: 28px; }
+.vpill, .tpill { height: 24px; line-height: 24px; }
+.foot { margin-top: var(--sp-12); }
+.foot .src { font-size: var(--fs-12_5); }
+@media (max-width: 374px) { .hero2 .facts .f .dial { width: 46px; height: 46px; } }

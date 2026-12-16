@@ -32,11 +32,13 @@ test('the board hero time: no colon, hours 44-48 px by width, small raised minut
   }
   assert.equal(heroTime(6, 8, 2000, boardHeroPx(390), 'board').size, 48); assert.equal(heroTime(6, 8, 2000, boardHeroPx(360), 'board').size, 44);
   const tight = heroTime(10, 13, 120, 48, 'board'); assert.ok(tight.size < 48 && tight.size >= 28 && tight.min >= 12.5, 'shrinks when it will not fit');
-  // the spot hero is unchanged
+  // the plain 'raised' form (colons) is still there for callers that ask for it
   assert.equal(heroTime(6, 8, 202, 58).html, '06<sup>:00</sup>-08<sup>:00</sup>');
   const b = src('board.js'), s = src('spot.js');
-  assert.match(b, /heroTime\(s\.from, s\.to, bandW\(\) - scoreW\(p\) - 12, boardHeroPx\(vw\(\)\), 'board'\)/);
-  assert.match(s, /heroTime\(s\.from, s\.to, bandW\(\) - scoreW\(p\) - 12, 58\)/);
+  assert.match(b, /heroTime\(s\.from, s\.to, bandW\(\) - scoreW\(p\) - 12, 36, 'board'\)/);   // v60: the CSS shows .win at 36 px, so the minutes are sized and raised for 36
+  // v60: the spot hero is Home's style (no colon, small raised minutes) at Home's 36 px
+  assert.match(s, /const HERO_PX = 36;/); assert.match(s, /heroTime\(s\.from, s\.to, bandW\(\) - scoreW\(p\) - 12, HERO_PX, 'board'\)/);
+  assert.equal(heroTime(6, 8, 2000, 36, 'board').size, 36); assert.ok(!heroTime(6, 8, 2000, 36, 'board').html.replace(/<[^>]*>/g, '').includes(':'));
 });
 test('labels sit on what they name: "Best time <day>" over the time, the base on its own line', () => {
   const b = src('board.js'), s = src('spot.js');

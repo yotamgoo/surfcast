@@ -287,3 +287,8 @@ Branches and history (local):
 current hour in reach; night = the first daylight hour ahead ("First light tomorrow 05:48" before midnight, "First light 05:48" after); a picked future day keeps its best time.
 The best time is a glass pill under the hero facts ("Best today 15-17 · 6.2", "Best is now, until 17") opening a sheet with an "Open <spot>" button. The hero's hour is one
 object: `heroHour()` exported from `ui/board.js` and the `surfcast:herohour` event on `document` (height, periodS, windKn, windD, score) for the motion lane.
+
+## v60: spot screen compaction
+The spot screen got Home's v58 compaction: the band's time in Home's board style (36 px, no colon, small raised minutes; `HERO_PX` in `ui/spot.js`), 8 px gaps between
+cards, a compact now card (50 px dials), a shorter satellite picture, tighter 16-day rows and chart value lanes, 44 px hit areas on the title bar buttons, no label under 12.5 px.
+Home's future-day hero now sizes its raised minutes for the 36 px the CSS shows (v58 sized them for 48, so they sat high).
