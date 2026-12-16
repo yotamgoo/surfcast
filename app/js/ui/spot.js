@@ -15,6 +15,7 @@ import { dbList } from '../spotdb.js';
 import { icon, titleIcon } from './icons.js';
 import * as U from '../units.js';
 import { bindPinch } from './pinch.js';
+import { crossfade } from './life.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
 const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
@@ -86,15 +87,19 @@ function fitTitle() {
 }
 
 // ---------- band hero: the day's best window, tap to put the cursor on it ----------
+// the hour the spot hero shows, for life.js (the swell line follows it): the same object Home's hero sends (board.js heroHour)
+const sendHeroHour = d => document.dispatchEvent(new CustomEvent('surfcast:herohour', { detail: d }));
 function heroHtml(v, s, rated) {
   const when = dayLong(v.date, ui.day);
+  sendHeroHour(null);
   if (!rated) {
     const pk = v.hours.filter(h => h.light && h.swH != null).reduce((a, h) => (!a || h.swH > a.swH ? h : a), null);
     return `<div class="hero sp"><div class="bw"><small>Open-ocean swell, ${esc(when)}</small><b class="mid">${pk ? `${U.hv(pk.swH)}<u>${U.hUnit()}</u>` : '-'}</b></div>
       <div class="score"><span class="nr">no rating</span></div></div>`;
   }
   if (!s) return `<div class="hero sp"><div class="bw"><small>${ui.day === 0 ? 'Today' : esc(when)}</small><b class="msg">No daylight window left</b></div></div>`;
-  const p = scoreParts(s.score, v.hours.find(h => h.hr === s.peakHr)?.factors?.size), weak = p.r === 'n' || p.r < 2;
+  const ph = v.hours.find(h => h.hr === s.peakHr), p = scoreParts(s.score, ph?.factors?.size), weak = p.r === 'n' || p.r < 2;
+  sendHeroHour({ mode: 'spot', spotId: ui.id, name: v.spot.name, day: ui.day, hr: s.peakHr, hb: ph?.hb ?? null, periodS: ph?.dominantSwT ?? null, windKn: ph?.wind ?? null, windD: ph?.windD ?? null, score: s.score, num: p.num, word: p.word });
   // "Best time today" right over the time, the time as clock time beside the score (owner: "What does this 06-08 symbolise?")
   const T = heroTime(s.from, s.to, bandW() - scoreW(p) - 12, HERO_PX, 'board');   // v60: Home's hero style (no colon, small raised minutes) at Home's 36 px
   return `<div class="hero sp"><button class="bw press" data-gohr="${s.from}" aria-label="Best time ${esc(when)}, ${T.aria}: scroll the graphs to it"><small>Best time ${esc(when)}</small><b class="tm${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</b></button>
@@ -459,7 +464,9 @@ function bind(v, isToday, s) {
     if ((z === 'day') === zoomDay()) return;
     S.prefs.zoom = z; S.savePrefs();
     app.querySelectorAll('[data-zoom]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.zoom === 'day') === (z === 'day'))));
+    const gw = document.getElementById('gw'), snap = gw?.cloneNode(true), sl = gw ? [...gw.querySelectorAll('.scr')].map(e => e.scrollLeft) : [];   // the old cards fade out under the new (life.js)
     draw(v, isToday, s); bindGraph();   // in place: each card keeps its hour (ui.sx)
+    if (snap) crossfade(snap, gw, sl);
   };
   ZSET = setZoom;
   app.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => setZoom(b.dataset.zoom));

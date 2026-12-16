@@ -11,6 +11,7 @@ import { titleIcon } from './icons.js';
 import * as U from '../units.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1, zoomOf, boardRange } from './draw.js';
 import { bindPinch } from './pinch.js';
+import { crossfade } from './life.js';
 import { skyAt, applySky } from '../sky.js';
 import { WINDOWS } from '../score.js';
 import { BASES, driveMin, km } from '../travel.js';
@@ -89,7 +90,7 @@ function heroNow(ch) {
 // from heroHour(), and the same object on document as the 'surfcast:herohour' event
 export const heroHour = () => HERO_HOUR;
 function setHeroHour(H) {
-  if (!H) { HERO_HOUR = null; return; }
+  if (!H) { HERO_HOUR = null; document.dispatchEvent(new CustomEvent('surfcast:herohour', { detail: null })); return; }
   const { ph, s, p } = H;
   HERO_HOUR = { mode: H.mode, spotId: s.spotId, name: s.name, day: eff, hr: s.peakHr, hb: ph.hb, height: ph.hb == null ? null : range(ph.hb, tier(eff) === 'trend'), periodS: ph.dominantSwT ?? null,
     windKn: ph.wind ?? null, windD: ph.windD ?? null, score: ph.score, num: p.num, word: p.word };
@@ -195,7 +196,7 @@ function setZoom(z) {
   if (z === zoomOf(S.prefs)) return;
   const H = curH, old = app.querySelector('.trk2'); if (!H || !old) return;
   S.prefs.zoom = z; S.savePrefs();
-  const y = scrollY; const t = document.createElement('div'); t.innerHTML = tracksCard(H); old.replaceWith(t.querySelector('.trk2')); bindPinchCards(); scrollTo(0, y);
+  const y = scrollY; const t = document.createElement('div'); t.innerHTML = tracksCard(H); const nu = t.querySelector('.trk2'); old.replaceWith(nu); bindPinchCards(); scrollTo(0, y); crossfade(old, nu);   // v61: the old chart fades out under the new (life.js)
 }
 // the track scales of one spot over all its days (the same as on its spot screen), kept until the data changes
 let scData = null, scUnits = ''; const scMemo = new Map();

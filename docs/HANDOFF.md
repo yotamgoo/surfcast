@@ -292,3 +292,10 @@ object: `heroHour()` exported from `ui/board.js` and the `surfcast:herohour` eve
 The spot screen got Home's v58 compaction: the band's time in Home's board style (36 px, no colon, small raised minutes; `HERO_PX` in `ui/spot.js`), 8 px gaps between
 cards, a compact now card (50 px dials), a shorter satellite picture, tighter 16-day rows and chart value lanes, 44 px hit areas on the title bar buttons, no label under 12.5 px.
 Home's future-day hero now sizes its raised minutes for the 36 px the CSS shows (v58 sized them for 48, so they sat high).
+
+## v61: motion on the glass look
+`js/ui/life.js` (ported from the glass-motion mock-up, no variants, no gate): the swell line along the hero band's bottom (height and period of the hero hour, read from the
+`surfcast:herohour` event that `ui/board.js` sends for Home and `ui/spot.js` sends for the hour the spot hero shows), a sheen on the cards and the tab bar from scroll position, the tab lens stretch, a squash on press, Home's hero count-up (once per page load), and a Detail / Whole day
+cross-fade after a pinch. transform and opacity only; off under reduced motion and `?shot=1`, paused when the tab is hidden or the thing is off screen. Pure helpers tested in
+`tests/life.test.mjs`. The mock-up's now pulse is not ported (v59's now hairline stays). The mock-up's wind arrow drift is not shipped: inside the chart svg it repainted
+the whole Wind card about 8 times a second (idle main thread about 4x) for a drift of 1-4 px.

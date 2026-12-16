@@ -697,3 +697,40 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .foot { margin-top: var(--sp-12); }
 .foot .src { font-size: var(--fs-12_5); }
 @media (max-width: 374px) { .hero2 .facts .f .dial { width: 46px; height: 46px; } }
+
+/* =====================================================================================================================
+   LIFE (v61, js/ui/life.js). Quiet continuous motion that means something, and livelier responses. transform and opacity only.
+   Ambient loops: slow, low contrast, paused while the tab is hidden (html.lf-hidden) or the thing is off screen (.lf-off), and
+   gone under reduced motion and ?shot=1.
+   ===================================================================================================================== */
+/* water along the hero band's bottom edge, behind every word and under the first card: the wave's height = the hero hour's height,
+   its length and pace = that hour's period (waveRhythm). Each line is an svg of its own, so the loop runs on the compositor. */
+.band { isolation: isolate; }
+.swell { position: absolute; left: 0; right: 0; bottom: calc(var(--page-overlap) - 8px); height: 36px; overflow: hidden; z-index: -1; pointer-events: none; }
+.swell .sw { position: absolute; left: 0; bottom: 0; max-width: none; transform: translate3d(0, 0, 0); will-change: transform; }
+.swell .sw path { fill: rgba(255, 255, 255, .13); }
+.swell .sw.b path { fill: rgba(255, 255, 255, .08); }
+@keyframes lf-swell { to { transform: translate3d(calc(-1 * var(--wl)), 0, 0); } }
+.swell .sw { animation: lf-swell var(--ws) linear var(--wd, 0s) infinite; }
+.swell.lf-off .sw, .lf-hidden .sw { animation-play-state: paused; }
+/* the specular highlight: a soft band of light inside the tab bar and the cards, moved by transform from the scroll position */
+.card { position: relative; isolation: isolate; }
+.gl-sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: -1; }
+.tabbar > .gl-sheen { z-index: 0; }
+.gl-sheen > b { position: absolute; top: 0; bottom: 0; left: -22%; width: 55%; will-change: transform;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, .3) 48%, rgba(255, 255, 255, 0) 100%); }
+.tabbar > .gl-sheen > b { background: linear-gradient(105deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 100%); }
+/* pressed controls squash (wider, lower) and spring back past rest; big surfaces keep the plain press */
+:is(.tab, .ib, .pill, .search, .openbtn, .basebtn).press { transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1), background-color 140ms ease, opacity 140ms ease; }
+:is(.tab, .ib, .pill, .search, .openbtn, .basebtn).press:active { transform: scale(1.03, .94); transition: transform 80ms var(--ease), background-color 140ms ease, opacity 140ms ease; }
+.tab.press:active { transform: scale(1.04, .93); }
+/* the count-up: figures keep one width while they change */
+.cnt { font-variant-numeric: tabular-nums; }
+/* nothing here ever takes a tap */
+.swell, .gl-sheen { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .swell .sw { animation: none; }
+  .gl-sheen { display: none; }
+  :is(.tab, .ib, .pill, .search, .openbtn, .basebtn).press:active { transform: none; }
+}
+html[data-shot] .swell .sw { animation: none; }

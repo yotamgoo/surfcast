@@ -12,6 +12,7 @@ import { loadSat } from './sat.js';
 import { parseHash, activeTab } from './route.js';
 import { mountTabs, setActiveTab } from './ui/tabs.js';
 import { initMotion, enterScreen } from './ui/motion.js';
+import { initLife } from './ui/life.js';
 import { board } from './ui/board.js';
 import { settings } from './ui/settings.js';
 import { spot } from './ui/spot.js';
@@ -26,6 +27,7 @@ setLook(lookOf(S.prefs));   // the light look unless "Follow time of day" was ch
 const html = document.documentElement;
 mountTabs();
 initMotion(app);   // micro-animations, added from outside the screens (js/ui/motion.js)
+initLife(app);   // ambient water, sheen, lens stretch, count-up (js/ui/life.js)
 if (flags.get('shot')) html.dataset.shot = '1';
 let cur = null, internalNav = false;
 
