@@ -21,9 +21,11 @@ export function parseHash(hash) {
   return { name: 'board', p };
 }
 
-// The tab a route belongs to. The spot screen has no tab of its own: it keeps the tab he came from (Home by default).
-export function activeTab(r, from = 'home') {
-  if (r.name === 'spot' || r.name === 'map') return from;
+// The tab a route belongs to. The spot screen and the map have no tab of their own: they keep the tab they were opened from. With no
+// tab behind it (a direct link) the spot screen shows Home and the map shows none (null: no tab selected, no lens).
+export function activeTab(r, from) {
+  if (r.name === 'spot') return from === undefined ? 'home' : from;
+  if (r.name === 'map') return from ?? null;
   if (r.name === 'long') return 'long';
   if (r.name === 'settings') return 'settings';
   return r.search || r.p.get('s') || r.p.get('q') ? 'search' : 'home';

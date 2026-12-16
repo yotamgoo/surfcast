@@ -8,9 +8,9 @@ import * as V from '../app/js/map/view.js';
 import { pinsInBox, layoutPins, spotHref, inBox } from '../app/js/map/pins.js';
 import { parseHash, activeTab, mapBoxKey } from '../app/js/route.js';
 import { hourNow, isStale, staleText, fmtRun, fmtLocal, dayTicks, validMs, frac } from '../app/js/map/slider.js';
-import { swellMarks, strokeOn, lumOf, contrast, blueAt, L_SWITCH } from '../app/js/map/swell.js';
-import { decodeRings, onLand } from '../app/js/map/coast.js';
-import { zoneOf } from '../app/js/map/map.js';
+import { swellMarks, strokeOn, lumOf, contrast, blueAt, L_SWITCH, groundS, isGround } from '../app/js/map/swell.js';
+import { decodeRings, onLand, coastPath, clipOf } from '../app/js/map/coast.js';
+import { zoneOf, BOX_UI, FOCUS_DEG } from '../app/js/map/map.js';
 import { HALO, STROKE } from '../app/js/map/particles.js';
 
 const FX = new URL('./fixtures/map/', import.meta.url).pathname;
@@ -75,7 +75,9 @@ test('tap readout: wind in kn and the side it blows FROM, swell height, period a
   assert.equal(windReadout({ u: NaN, v: 1 }), null);
   const s = grid.sampleAt(1.5, 10.75, 4.25), r = swellReadout(s);
   assert.ok(Math.abs(r.h - 3) < 1e-5); assert.ok(Math.abs(r.t - ((42 + 79) / 2) * .1) < 1e-4, 'period: the mean of four nodes, then of two frames: ' + r.t);
-  assert.equal(r.text, '3.0 m, 6 s, from N');
+  assert.equal(r.text, 'Wind sea: 3.0 m, 6 s, from N', 'under 8 s the readout says it is local wind sea'); assert.equal(r.windSea, true);
+  const g = swellReadout({ swh: 1.24, swp: 12.4, swd: 220 }); assert.equal(g.text, '1.2 m, 12 s, from SW'); assert.equal(g.windSea, false);
+  assert.equal(swellReadout({ swh: 1, swp: 8, swd: 220 }).windSea, false, '8 s is ground swell');
   assert.equal(readoutText('swell', grid.sampleAt(0, 10, 5)), 'No swell', 'a sea point with no swell partition');
   assert.equal(readoutText('wind', grid.sampleAt(0, 10.75, 4.25)).split(' from ')[1].length > 0, true);
   const u = grid.sampleAt(0, 10.75, 4.25); assert.ok(Math.abs(windReadout(u).kn - Math.hypot(u.u, u.v) * 1.94384) < 1e-6);
@@ -101,6 +103,9 @@ test('pins: only the spots inside the box, built-in first, the app\'s own spot i
   assert.equal(ps[0].href, '#/spot/a'); assert.equal(ps[1].href, '#/spot/db-d%20y');
   assert.ok(inBox({ lat: 4, lon: 11.5 }, box) && !inBox({ lat: 3.9, lon: 11.5 }, box) && !inBox({ lat: 4, lon: 11.6 }, box));
   assert.deepEqual(pinsInBox(null, box), []);
+  // with a home base: the spots the app can rate, nearest the base first, then the rest nearest first
+  assert.deepEqual(pinsInBox(L, box, r => r.id === 'd y', { lat: 4.15, lon: 11.35 }).map(p => p.name), ['Delta', 'Alpha', 'Bravo']);
+  assert.deepEqual(pinsInBox(L, box, r => r.id === 'd y', { lat: 4.9, lon: 10.2 }).map(p => p.name), ['Alpha', 'Delta', 'Bravo']);
 });
 test('pin layout: dots keep their distance, labels never cover a dot or each other, nothing leaves the clear area', () => {
   const many = Array.from({ length: 60 }, (_, i) => ({ id: 'p' + i, href: '#/spot/p' + i, name: 'Spot number ' + i, lat: 5 - (i % 10) * .04, lon: 10 + Math.floor(i / 10) * .06, rank: 0 }));
@@ -119,7 +124,8 @@ test('route: #/map and its box and layer, the default box from the home base, th
   assert.equal(parseHash('#/map').name, 'map'); assert.equal(parseHash('#/map/').name, 'map');
   assert.equal(mapBoxKey(r.p, false), 'med'); assert.equal(mapBoxKey(new URLSearchParams(''), true), 'med', 'an Israeli base opens med'); assert.equal(mapBoxKey(new URLSearchParams(''), false), 'indo');
   assert.equal(mapBoxKey(new URLSearchParams('box=zzz'), true), 'med', 'an unknown box falls back to the base default'); assert.equal(mapBoxKey(new URLSearchParams('box=med'), false, ['indo']), 'indo', 'a box the data lacks');
-  assert.equal(activeTab(parseHash('#/map'), 'settings'), 'settings'); assert.equal(activeTab(parseHash('#/map')), 'home');
+  assert.equal(activeTab(parseHash('#/map'), 'settings'), 'settings'); assert.equal(activeTab(parseHash('#/map')), null, 'a map opened by a direct link selects no tab');
+  assert.equal(activeTab(parseHash('#/map'), null), null); assert.equal(activeTab(parseHash('#/spot/x'), null), null, 'a spot opened from that map: still none'); assert.equal(activeTab(parseHash('#/spot/x')), 'home');
   assert.equal(parseHash('#/settings').name, 'settings'); assert.equal(parseHash('#/spot/x').name, 'spot');
 });
 
@@ -142,7 +148,7 @@ test('slider time: local time in the box zone, the run label, staleness over 36 
 });
 
 test('swell marks: never on a missing node, one per snapped grid cell; strokes switch from ink to white at the equal-contrast luminance', () => {
-  const fr = grid.at(0), view = { s: 100 }, project = (lon, lat) => [(lon - 10) * 100, (5 - lat) * 100];
+  const f0 = grid.at(0), fr = { ...f0, swp: f0.swp.map(t => t + 8) }, view = { s: 100 }, project = (lon, lat) => [(lon - 10) * 100, (5 - lat) * 100];   // the fixture's 4-8 s periods lifted to ground swell
   const marks = swellMarks(fr, box, view, project, { x0: -10, y0: -10, x1: 500, y1: 500 }, 40);
   assert.ok(marks.length > 0 && marks.length < 12, 'fewer than nodes (spacing)'); assert.ok(!marks.some(m => m.x === 0 && m.y === 0), 'node (0, 0) has no swell data');
   const all = swellMarks(fr, box, { s: 1000 }, (lon, lat) => [(lon - 10) * 1000, (5 - lat) * 1000], { x0: -1, y0: -1, x1: 1e5, y1: 1e5 }, 10);
@@ -150,6 +156,8 @@ test('swell marks: never on a missing node, one per snapped grid cell; strokes s
   assert.ok(dry.length < all.length && dry.every(m => m.x >= 600), 'nodes on land (by the coastline) get no mark');
   assert.equal(all.length, 12 - 1 - fr.swh.filter(Number.isNaN).length + 1, 'every valid node, no missing ones');
   for (const m of all) assert.ok(m.len >= 10 && m.len <= 26);
+  const raw = swellMarks(f0, box, { s: 1000 }, (lon, lat) => [(lon - 10) * 1000, (5 - lat) * 1000], { x0: -1, y0: -1, x1: 1e5, y1: 1e5 }, 10);
+  assert.equal(raw.length, Array.from(f0.swp).filter((t, k) => Math.round(t) >= 8 && f0.swh[k] >= .1).length, 'wind sea (under 8 s) gets no mark');
   assert.equal(strokeOn(.9), 'ink'); assert.equal(strokeOn(.02), 'white');
   const lo = lumOf(blueAt(0)), hi = lumOf(blueAt(1)); assert.ok(lo > .8 && hi < .05, 'light to deep');
   assert.ok(Math.abs(contrast(L_SWITCH, lumOf([14, 23, 48])) - contrast(1, L_SWITCH)) < 1e-3, 'equal contrast at the switch');
@@ -183,4 +191,42 @@ test('the page stops itself: reduced motion and ?shot=1 have no particles, a hid
   const p = readFileSync(new URL('../app/js/map/particles.js', import.meta.url), 'utf8');
   assert.match(p, /prefers-reduced-motion: reduce/); assert.match(p, /dataset\.shot/); assert.match(p, /visibilitychange/); assert.match(p, /FPS = 30/);
   const a = readFileSync(new URL('../app/js/app.js', import.meta.url), 'utf8'); assert.match(a, /cur\?\.unmount\?\.\(\)/);
+});
+
+test('ground swell period per box: indo 8 s, med 5 s (a 6-9 s Med swell stays swell); the readout and the marks follow the box', () => {
+  assert.equal(groundS('indo'), 8); assert.equal(groundS('med'), 5); assert.equal(groundS('zzz'), 8, 'an unknown box: 8 s');
+  assert.ok(isGround(1.2, 7, groundS('med')) && !isGround(1.2, 7, groundS('indo')) && !isGround(NaN, 12, 5));
+  assert.equal(swellReadout({ swh: 1.2, swp: 7.4, swd: 295 }, groundS('med')).text, '1.2 m, 7 s, from WNW');
+  assert.equal(swellReadout({ swh: 1.2, swp: 7.4, swd: 295 }, groundS('indo')).text, 'Wind sea: 1.2 m, 7 s, from WNW');
+  assert.equal(readoutText('swell', { swh: 0.4, swp: 4.4, swd: 20 }, 5), 'Wind sea: 0.4 m, 4 s, from NNE');
+  assert.equal(readoutText('swell', { swh: 0.4, swp: 4.6, swd: 20 }, 5), '0.4 m, 5 s, from NNE', 'shown as 5 s: swell under a 5 s caption');
+  const f0 = grid.at(0), all = (g) => swellMarks(f0, box, { s: 1000 }, (lon, lat) => [(lon - 10) * 1000, (5 - lat) * 1000], { x0: -1, y0: -1, x1: 1e5, y1: 1e5 }, 10, [], null, g).length;
+  assert.ok(all(5) > all(8), 'a lower box threshold keeps more marks');
+});
+
+test('opening view: about FOCUS_DEG wide on the home base, the base a third down in indo and two thirds across in med; a kept view comes back', () => {
+  const ib = { west: 110, north: -5, step: .25, nx: 49, ny: 41 }, W = 390, H = 844, tb = { top: 70, bot: 300 };
+  const base = { lon: 115.13, lat: -8.65 };   // Canggu
+  const v = V.focusView(ib, W, H, { ...base, deg: FOCUS_DEG, ...BOX_UI.indo.focus, ...tb });
+  const [x, y] = V.project(v, base.lon, base.lat), wide = W / (v.kx * v.s);
+  assert.ok(Math.abs(wide - FOCUS_DEG) < .05, 'about 4 degrees wide: ' + wide);
+  assert.ok(Math.abs(x - W / 2) < 1 && Math.abs(y - (tb.top + (H - tb.top - tb.bot) / 3)) < 1, 'the base a third down the clear part: ' + [x, y]);
+  const mb = { west: 29, north: 37, step: .25, nx: 29, ny: 29 }, tlv = { lon: 34.77, lat: 32.08 };
+  const m = V.focusView(mb, W, H, { ...tlv, deg: FOCUS_DEG, ...BOX_UI.med.focus, ...tb }), [mx] = V.project(m, tlv.lon, tlv.lat);
+  assert.ok(mx > W * .55, 'med: the coast to the right, the sea to the west: ' + mx);
+  const back = V.makeView(ib, W, H, { ...V.viewState(v), ...tb });
+  assert.ok(Math.abs(back.s - v.s) < 1e-9 && Math.abs(back.lonC - v.lonC) < 1e-9 && Math.abs(back.latC - v.latC) < 1e-9, 'viewState rebuilds the same view');
+  const whole = V.makeView(ib, W, H, tb); assert.ok(v.s > whole.s, 'zoomed in from the whole box');
+});
+
+test('coast line: the stretches where a ring was cut (along the clip rectangle) are not drawn, the real coast is', () => {
+  const segs = [];
+  globalThis.Path2D = class { moveTo(x, y) { this.a = [x, y]; } lineTo(x, y) { segs.push([...this.a, x, y]); } };
+  // one land ring cut by the rectangle 10..12 x 4..6: its south and east sides lie on the cut, the diagonal is coast
+  const rings = [[10, 4, 12, 4, 12, 6], [11, 5.5, 11.2, 5.5, 11.1, 5.6]];
+  assert.deepEqual(clipOf(rings), { w: 10, e: 12, s: 4, n: 6 });
+  coastPath(rings, (lon, lat) => [lon, lat]);
+  assert.equal(segs.length, 4, 'the diagonal and the island three sides; not the two cut sides');
+  assert.ok(!segs.some(([x0, y0, x1, y1]) => (y0 === 4 && y1 === 4) || (x0 === 12 && x1 === 12)));
+  delete globalThis.Path2D;
 });

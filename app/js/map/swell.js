@@ -1,6 +1,13 @@
 // Colour fields and swell marks. One blue family, light to deep, for BOTH layers: swell height 0..SWELL_MAX m and wind speed
 // 0..WIND_MAX kn run along the same ramp, so strength reads at a glance. Marks come from swd (degrees FROM) and swp (period).
 export const SWELL_MAX = 4, WIND_MAX = 20, KN = 1.94384;
+// GROUND_S, per box: a primary partition shorter than this is local wind sea, not swell reaching a surf coast. The swell colour and marks
+// show ground swell only; a tap still reads the wind sea. indo: 8 s (north of the islands 3-5 s from the north, the surf coast 11-16 s
+// from the south west). med: 5 s (a surfable East Med swell is mostly 6-9 s; 8 s would hide it).
+export const GROUND_S = { indo: 8, med: 5 }, GROUND_DEFAULT = 8;
+export const groundS = key => GROUND_S[key] ?? GROUND_DEFAULT;
+// on the period as shown (whole seconds), so a readout of "5 s" is never called wind sea under a 5 s caption
+export const isGround = (h, t, g = GROUND_DEFAULT) => h === h && Math.round(t) >= g;
 const hx = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16));
 export const STOPS = [[0, '#EDF3FC'], [.125, '#C9DBF8'], [.25, '#93B3EF'], [.375, '#5A87E8'], [.5, '#1E5BE0'], [.75, '#0F3FB8'], [1, '#0A2A80']].map(([t, c]) => [t, hx(c)]);
 export function blueAt(t) {   // t 0..1 -> [r, g, b]
@@ -30,8 +37,7 @@ export function paintField(cv, view, box, arr, toT, res = .5) {
     const lat = view.latC - (y / res - view.H / 2) / view.s, ry = (box.north - lat) / box.step, fy = Math.min(ny - 1.0001, Math.max(0, ry)), y0 = fy | 0, ty = fy - y0;
     for (let x = 0; x < w; x++) {
       const lon = view.lonC + (x / res - view.W / 2) / kx, rx = (lon - box.west) / box.step;
-      if (ry < 0 || ry > ny - 1 || rx < 0 || rx > nx - 1) { d[y * w + x] = 0; continue; }   // past the box (under the controls): no data, no colour
-      const fx = Math.min(nx - 1.0001, rx), x0 = fx | 0, tx = fx - x0, i = y0 * nx + x0;
+      const fx = Math.min(nx - 1.0001, Math.max(0, rx)), x0 = fx | 0, tx = fx - x0, i = y0 * nx + x0;   // past the box the edge values run on (no seam)
       const v = (arr[i] * (1 - tx) + arr[i + 1] * tx) * (1 - ty) + (arr[i + nx] * (1 - tx) + arr[i + nx + 1] * tx) * ty;
       d[y * w + x] = lut[Math.max(0, Math.min(255, Math.round(toT(v) * 255)))];
     }
@@ -41,11 +47,11 @@ export function paintField(cv, view, box, arr, toT, res = .5) {
 
 // Swell marks on data nodes (never on land or where the swell is missing). -> [{ x, y, ang (rad, clockwise from up), len, deep }]
 // rect: the clear part of the screen { x0, y0, x1, y1 }; spacing in px between marks, snapped to whole grid cells; avoid: rectangles { x, y, w, h } to keep clear.
-export function swellMarks(fr, box, view, project, rect, spacing = 46, avoid = [], isLand = null) {
+export function swellMarks(fr, box, view, project, rect, spacing = 46, avoid = [], isLand = null, g = GROUND_DEFAULT) {
   const cell = view.s * box.step, n = Math.max(1, Math.round(spacing / cell)), out = [];
   for (let j = 0; j < box.ny; j += n) for (let i = 0; i < box.nx; i += n) {
     const k = j * box.nx + i, h = fr.swh[k], t = fr.swp[k], d = fr.swd[k];
-    if (!(h >= .1) || !(t > 0) || !(d === d)) continue;
+    if (!(h >= .1) || !isGround(h, t, g) || !(d === d)) continue;   // no mark on wind sea
     const lon = box.west + i * box.step, lat = box.north - j * box.step;
     if (isLand && isLand(lon, lat)) continue;   // land is the coastline's, whatever the cell holds
     const [x, y] = project(lon, lat);

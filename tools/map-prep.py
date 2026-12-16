@@ -105,25 +105,34 @@ def aws_url(c, h):
     return '%s/gfs.%s/%02d/wave/gridded/%s' % (AWS, c.strftime('%Y%m%d'), c.hour, fname(c, h))
 
 
-def find_cycle(net, forced, aws=None):
+def candidates(forced, now=None):
+    """The cycles to try, newest first: the forced one alone, or the current 6-hour cycle and the four before it."""
     if forced:
-        cands = [dt.datetime.strptime(forced, '%Y%m%d%H').replace(tzinfo=dt.timezone.utc)]
-    else:
-        now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
-        c = now.replace(hour=now.hour - now.hour % 6)
-        cands = [c - dt.timedelta(hours=6 * i) for i in range(5)]
-    for c in cands:
-        # complete = the last hour we need is on the server (its .idx is written last)
-        idx = None
-        if aws:  # AWS first (S3 answers 403 or 404 for a missing key); NOMADS idx as the fallback
+        return [dt.datetime.strptime(forced, '%Y%m%d%H').replace(tzinfo=dt.timezone.utc)]
+    now = (now or dt.datetime.now(dt.timezone.utc)).replace(minute=0, second=0, microsecond=0)
+    c = now.replace(hour=now.hour - now.hour % 6)
+    return [c - dt.timedelta(hours=6 * i) for i in range(5)]
+
+
+def find_cycle(net, forced, aws=None, now=None):
+    """-> (cycle, 'aws' | 'nomads'). Complete = the .idx of the last hour we need is there and lists SWDIR (it is written last).
+    The newest cycle AWS has complete wins, even when NOMADS already has a newer one (the hours are then read from AWS);
+    NOMADS is asked only when AWS has none of the candidates complete. The log says which server answered."""
+    cands = candidates(forced, now)
+    tag = lambda c: c.strftime('%Y%m%d %Hz')
+    if aws:
+        for c in cands:
             try: idx = aws.get(aws_url(c, HOURS[-1]) + '.idx', ok404=True, tries=2)
             except Fail: idx = None
-        if not (idx and b'SWDIR' in idx):
-            idx = net.get(BASE + cyc_dir(c) + '/' + fname(c, HOURS[-1]) + '.idx', ok404=True)
+            if idx and b'SWDIR' in idx:
+                print('cycle %s complete on AWS' % tag(c)); return c, 'aws'
+            print('cycle %s not complete on AWS' % tag(c))
+    for c in cands:
+        idx = net.get(BASE + cyc_dir(c) + '/' + fname(c, HOURS[-1]) + '.idx', ok404=True)   # a NOMADS 403/429 stops the run (code 3)
         if idx and b'SWDIR' in idx:
-            return c
-        print('cycle %s not complete yet, trying the previous one' % c.strftime('%Y%m%d %Hz'))
-    raise Fail('no complete GFS-Wave cycle found among %d candidates' % len(cands), 4)
+            print('cycle %s complete on NOMADS%s' % (tag(c), ' (AWS has none of the %d candidates)' % len(cands) if aws else '')); return c, 'nomads'
+        print('cycle %s not complete on NOMADS' % tag(c))
+    raise Fail('no complete GFS-Wave cycle found among %d candidates on %s' % (len(cands), 'AWS or NOMADS' if aws else 'NOMADS'), 4)
 
 
 def subset_url(c, h, box):
@@ -329,9 +338,10 @@ def main():
     except (OSError, ValueError, KeyError): pass
     tmp = tempfile.mkdtemp(prefix='.map-prep-', dir=out)
     try:
-        c = find_cycle(net, args.cycle, aws)
+        c, src = find_cycle(net, args.cycle, aws)
         run = c.strftime('%Y-%m-%dT%H:00Z')
-        print('cycle', run)
+        print('cycle', run, 'from', src.upper())
+        if src == 'nomads': aws = None   # AWS does not have this cycle: every hour from NOMADS
         if prev_run and run == prev_run:
             print('already published (%s), nothing to do' % run); return 0
         if prev_run and run < prev_run: raise Fail('newest complete cycle %s is older than published %s' % (run, prev_run))

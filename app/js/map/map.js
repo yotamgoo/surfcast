@@ -7,21 +7,25 @@ import { dbList, ratable } from '../spotdb.js';
 import { mapBoxKey } from '../route.js';
 import * as G from './grid.js';
 import * as V from './view.js';
-import { loadCoast, drawLand, onLand } from './coast.js';
-import { paintField, swellMarks, drawMarks, gradientCss, SWELL_MAX, WIND_MAX, KN } from './swell.js';
+import { loadCoast, drawLand, extendPastBox, onLand } from './coast.js';
+import { paintField, swellMarks, drawMarks, gradientCss, isGround, groundS, SWELL_MAX, WIND_MAX, KN } from './swell.js';
 import { makeParticles, stillMode } from './particles.js';
 import { mountSlider, fmtLocal, fmtRun, hourNow, isStale, staleText, validMs } from './slider.js';
 import { inBox, pinsInBox, layoutPins, pinHtml, estWidth } from './pins.js';
 import { readoutText } from './readout.js';
 
 // per box: the switch label, the IANA zone and the name the time is shown with (a box in meta.json may carry its own label, tz, zone)
-export const BOX_UI = { indo: { label: 'Indonesia', tz: 'Asia/Makassar', zone: 'WITA' }, med: { label: 'East Med', tz: 'Asia/Jerusalem', zone: 'Israel time' } };
+// focus: where the home base sits in the opening view (fraction across, fraction down), the sea the swell comes from filling the rest:
+// indo south of the islands (the base a third from the top), med west of the coast (the base two thirds across)
+export const BOX_UI = { indo: { label: 'Indonesia', tz: 'Asia/Makassar', zone: 'WITA', focus: { fx: 1 / 2, fy: 1 / 3 } }, med: { label: 'East Med', tz: 'Asia/Jerusalem', zone: 'Israel time', focus: { fx: 2 / 3, fy: 1 / 2 } } };
+export const FOCUS_DEG = 4;   // the opening view on the home base is about this many degrees of longitude wide
+const lastView = new Map();   // box -> viewState of the view the user left (this run of the app only)
 export function zoneOf(boxKey, box) {
   const u = BOX_UI[boxKey] || {}, off = Math.round((box.west + (box.nx - 1) * box.step / 2) / 15);
   return { label: box.label || u.label || box.name, tz: box.tz || u.tz || off, zone: box.zone || u.zone || `UTC${off >= 0 ? '+' : '-'}${Math.abs(off)}` };
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CAP = { wind: 'Strokes follow the 10 m wind. Over land the wind is filled in from the sea.', swell: 'Marks point where the swell travels. A longer mark is a longer period.' };
+const CAP = { wind: 'Strokes follow the 10 m wind. Over land the wind is filled in from the sea.', swell: g => `Colour and marks show ground swell, ${g} s and longer; a longer mark is a longer period. Shorter waves are local wind sea: tap to read them.` };
 const CAP_KEY = 'surfcast.map.cap', SEA = '#EDF3FB';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const LUMLUT = Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
@@ -51,6 +55,7 @@ function createPage(app, p) {
   const seenT = setTimeout(() => { try { localStorage.setItem(CAP_KEY, '1'); } catch { /* private mode */ } }, 2500);   // seen once the page has stayed open
 
   async function load(boxKey) {
+    keepView();
     me.boxKey = boxKey; me.grid = null; me.parts?.destroy(); me.parts = null; me.slider?.destroy(); me.slider = null; me.at = null;
     root.innerHTML = '<div class="mp-sea"></div>';
     try { const { g, r } = await cached(boxKey); if (!alive) return; me.grid = g; me.rings = r; }
@@ -81,12 +86,15 @@ function createPage(app, p) {
       </div>`;
     me.base = $('.mp-base'); me.fx = $('.mp-fx'); me.fieldCv = document.createElement('canvas'); me.smallCv = document.createElement('canvas');
     if (isStale(grid.meta.run, Date.now())) { const s = $('.mp-stale'); s.hidden = false; s.textContent = staleText(grid.meta.run, Date.now()); }
-    me.pins = pinsInBox(dbList(), grid.box, ratable);
+    // pins nearest the home base first (the middle of the box's spots when the base is elsewhere); a pin's spot screen goes back to this map
+    const b = S.base(), all = pinsInBox(dbList(), grid.box, ratable), c = all.length ? { lon: all.reduce((a, q) => a + q.lon, 0) / all.length, lat: all.reduce((a, q) => a + q.lat, 0) / all.length } : {};
+    me.pins = pinsInBox(dbList(), grid.box, ratable, b && inBox(b, grid.box) ? b : c).map(q => ({ ...q, href: q.href + '?from=map&box=' + me.boxKey }));
     measureStage();
-    // the home base when it lies in the box, else the middle of the box's spots
-    const b = S.base(), c = me.pins.length ? { lon: me.pins.reduce((a, q) => a + q.lon, 0) / me.pins.length, lat: me.pins.reduce((a, q) => a + q.lat, 0) / me.pins.length } : {};
-    const start = b && inBox(b, grid.box) ? { lon: b.lon, lat: b.lat } : c;
-    const cr = clearRect(); me.view = V.makeView(grid.box, W, H, { ...start, top: cr.y0 - 8, bot: H - cr.y1 - 8 });
+    // the view the user left on this box; else zoomed on the home base when it lies in the box; else the whole box
+    const cr = clearRect(), tb = { top: cr.y0 - 8, bot: H - cr.y1 - 8 }, kept = lastView.get(me.boxKey);
+    me.view = kept ? V.makeView(grid.box, W, H, { ...kept, ...tb })
+      : b && inBox(b, grid.box) ? V.focusView(grid.box, W, H, { lon: b.lon, lat: b.lat, deg: FOCUS_DEG, ...(BOX_UI[me.boxKey]?.focus || {}), ...tb })
+      : V.makeView(grid.box, W, H, { ...c, ...tb });
     me.slider = mountSlider($('.mp-slider'), grid.meta, me.zone.tz, { hour: me.hr, onInput: h => { me.hr = h; onTime(); } });
     me.parts = makeParticles(me.fx, { box: grid.box, view: () => me.view, field: () => grid.at(me.hr), lum: (x, y) => lumAt(x, y), rect: () => ({ x0: 0, y0: 0, x1: W, y1: H }) });
     me.parts.resize(W, H, dpr);
@@ -117,7 +125,7 @@ function createPage(app, p) {
   function fieldPlane() {
     const key = me.layer + ':' + me.hr + ':' + me.boxKey; if (planes.key === key) return planes.arr;
     const fr = me.grid.at(me.hr), n = me.grid.nx * me.grid.ny;
-    let arr; if (me.layer === 'wind') { arr = new Float32Array(n); for (let i = 0; i < n; i++) arr[i] = Math.hypot(fr.u[i], fr.v[i]) * KN; } else arr = fr.swh.map(v => (v === v ? v : 0));   // a sea cell with no swell partition is the lowest step (no swell); land is the coastline's
+    let arr; if (me.layer === 'wind') { arr = new Float32Array(n); for (let i = 0; i < n; i++) arr[i] = Math.hypot(fr.u[i], fr.v[i]) * KN; } else arr = fr.swh.map((v, i) => (isGround(v, fr.swp[i], groundS(me.boxKey)) ? v : 0));   // wind sea (under GROUND_S) colours as no ground swell;   // a sea cell with no swell partition is the lowest step (no swell); land is the coastline's
     planes.key = key; planes.arr = arr; return arr;
   }
   function paintBase(withLum) {
@@ -125,8 +133,8 @@ function createPage(app, p) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = SEA; c.fillRect(0, 0, me.base.width, me.base.height);
     paintField(me.fieldCv, me.view, box, fieldPlane(), v => v / (wind ? WIND_MAX : SWELL_MAX));
     c.imageSmoothingEnabled = true; c.drawImage(me.fieldCv, 0, 0, me.base.width, me.base.height);
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); drawLand(c, me.rings, project);
-    if (!wind) drawMarks(c, swellMarks(me.grid.at(me.hr), box, me.view, project, (r => ({ x0: r.x0 + 14, x1: r.x1 - 14, y0: r.y0, y1: r.y1 }))(clearRect()), 46, pinRects(layoutNow()), (lo, la) => onLand(me.rings, lo, la)));
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); extendPastBox(c, me.rings, me.view, project, (x, y) => V.unproject(me.view, x, y)); drawLand(c, me.rings, project);
+    if (!wind) drawMarks(c, swellMarks(me.grid.at(me.hr), box, me.view, project, (r => ({ x0: r.x0 + 14, x1: r.x1 - 14, y0: r.y0, y1: r.y1 }))(clearRect()), 46, pinRects(layoutNow()), (lo, la) => onLand(me.rings, lo, la), groundS(me.boxKey)));
     if (withLum && wind) {   // luminance under every stroke, at a quarter of the resolution
       lumW = Math.ceil(W / 4); lumH = Math.ceil(H / 4); me.smallCv.width = lumW; me.smallCv.height = lumH;
       const sc = me.smallCv.getContext('2d', { willReadFrequently: true }); sc.drawImage(me.base, 0, 0, lumW, lumH);
@@ -152,7 +160,7 @@ function createPage(app, p) {
     $('.mp-leg .l0').textContent = '0'; $('.mp-leg .l1').textContent = wind ? U.speedTxt(WIND_MAX) : U.hu(SWELL_MAX);
     root.querySelectorAll('[data-layer]').forEach(b => b.setAttribute('aria-pressed', b.dataset.layer === me.layer));
   }
-  function syncCap() { const c = $('.mp-cap'); c.hidden = !capOpen; c.textContent = CAP[me.layer]; c.style.bottom = (root.clientHeight - $('.mp-bot').offsetTop + 8) + 'px'; $('.mp-info').setAttribute('aria-expanded', capOpen); }
+  function syncCap() { const c = $('.mp-cap'); c.hidden = !capOpen; c.textContent = typeof CAP[me.layer] === 'function' ? CAP[me.layer](groundS(me.boxKey)) : CAP[me.layer]; c.style.bottom = (root.clientHeight - $('.mp-bot').offsetTop + 8) + 'px'; $('.mp-info').setAttribute('aria-expanded', capOpen); }
   function setLayer(l, first) {
     me.layer = l; hideReadout(); whenText(); legend(); syncCap(); planes.key = '';
     paintBase(true); drawPins();
@@ -166,7 +174,7 @@ function createPage(app, p) {
 
   // ---- readout ----
   const readEl = () => $('.mp-read'), markEl = () => $('.mp-mark');
-  function refreshReadout() { const s = me.grid.sampleAt(me.hr, me.at.lon, me.at.lat), t = readoutText(me.layer, s); if (t == null) return hideReadout(); readEl().textContent = t; placeReadout(); }
+  function refreshReadout() { const s = me.grid.sampleAt(me.hr, me.at.lon, me.at.lat), t = readoutText(me.layer, s, groundS(me.boxKey)); if (t == null) return hideReadout(); readEl().textContent = t; placeReadout(); }
   function placeReadout() {
     const [x, y] = project(me.at.lon, me.at.lat), el = readEl(), mk = markEl(), r = clearRect();
     el.hidden = false; mk.hidden = false; mk.style.left = x + 'px'; mk.style.top = y + 'px';
@@ -207,10 +215,11 @@ function createPage(app, p) {
     root.addEventListener('wheel', wheel, { passive: false });
     root.addEventListener('dblclick', e => { if (e.target.closest('.mp-ui, .pin')) return; const q = pos(e); me.view = V.zoomAt(me.view, 2, q.x, q.y); hideReadout(); schedule(); settle(); });
   }
+  function keepView() { if (me.view && me.boxKey) lastView.set(me.boxKey, V.viewState(me.view)); }
   // test and measurement handle
   root.__map = { me, stats: () => me.parts?.stats || [] };
   load(mapBoxKey(p, S.isIsraelBase()));
-  return { destroy() { alive = false; cancelAnimationFrame(raf); clearTimeout(settleT); clearTimeout(seenT); me.parts?.destroy(); me.slider?.destroy(); ro?.disconnect(); cleanups.forEach(f => f()); root.remove(); } };
+  return { destroy() { keepView(); alive = false; cancelAnimationFrame(raf); clearTimeout(settleT); clearTimeout(seenT); me.parts?.destroy(); me.slider?.destroy(); ro?.disconnect(); cleanups.forEach(f => f()); root.remove(); } };
 }
 
 export const map = {

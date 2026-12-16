@@ -33,7 +33,7 @@ if (flags.get('shot')) html.dataset.shot = '1';
 let cur = null, internalNav = false;
 
 const parse = () => parseHash(location.hash);
-let lastTab = 'home';   // the tab of the last non-spot screen: the spot screen shows it as active
+let lastTab;   // the tab of the last non-spot screen (null: a map opened by a direct link): the spot screen shows it as active
 function syncTab() { const r = parse(); const t = activeTab(r, lastTab); if (r.name !== 'spot') lastTab = t; setActiveTab(t); }
 // Screens keep their own UI state in the hash without adding history entries.
 function setQ(patch) {

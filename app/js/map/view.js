@@ -34,3 +34,13 @@ export const resizeView = (v, W, H, top = v.top, bot = v.bot) => {
   const sh = ((v.top || 0) - (v.bot || 0)) / 2 / v.s;   // the centre of the clear part, which makeView wants back
   return makeView(v.box, W, H, { lon: v.lonC, lat: v.latC - sh, zoom: v.s / v.minS, top, bot });
 };
+
+// the centre and zoom a view can be rebuilt from (makeView's own terms): kept per box while the app runs, so a return from a spot
+// screen finds the map as it was left
+export const viewState = v => ({ lon: v.lonC, lat: v.latC - ((v.top || 0) - (v.bot || 0)) / 2 / v.s, zoom: v.s / v.minS });
+// the opening view on a point (the home base): about `deg` degrees of longitude wide, the point fx of the way across and fy of the way
+// down the clear part, so the sea the swell comes from fills the rest. Clamped to the box like any view.
+export function focusView(box, W, H, { lon, lat, deg = 4, fx = 1 / 2, fy = 1 / 3, top = 0, bot = 0 }) {
+  const v0 = makeView(box, W, H, { top, bot }), s = Math.min(v0.maxS, Math.max(v0.minS, W / (deg * v0.kx)));
+  return makeView(box, W, H, { lon: lon + (.5 - fx) * W / (v0.kx * s), lat: lat - (.5 - fy) * (H - top - bot) / s, zoom: s / v0.minS, top, bot });
+}

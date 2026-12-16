@@ -26,6 +26,7 @@ export function mountTabs() {
   document.addEventListener('focusout', () => setTimeout(sync, 60));   // a re-render that refocuses the field must not flash the bar
 }
 export function setActiveTab(id) {
+  bar?.toggleAttribute('data-none', id == null);   // no tab selected (a map opened by a direct link): the lens is hidden
   bar?.style.setProperty('--i', Math.max(0, TABS.findIndex(t => t.id === id)));
   bar?.querySelectorAll('[data-tab]').forEach(a => { if (a.dataset.tab === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }

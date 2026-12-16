@@ -18,7 +18,7 @@ import { bindPinch } from './pinch.js';
 import { crossfade } from './life.js';
 import { dial, swellDial, relOf, boardTracks, trackScale, arrowSvg, sgn1, AXW, textW, C, zoomOf, dayZoom, hourAtX, timePillX, valuePillX } from './draw.js';
 
-const ui = { id: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
+const ui = { id: null, from: null, day: 0, view: 'graph', hr: null, dayPicked: false, more: false, sx: {}, nowHr: 9 };   // hr: the hour the cards open on (?hr=); sx: each card's hour
 const HERO_PX = 36;   // the band's time numerals: the size Home's .win has (app.css v58)
 const DIAL = 50;   // the now card's wind and swell dials (v60; 62 before)
 const SHOW = 7;   // the day list shows a week, then "All 16 days"
@@ -74,8 +74,9 @@ function failDb() {
     <main class="page"><div class="card empty"><b>No forecast for this spot yet</b><button class="btn press" data-again>Try again</button></div></main>`;
   bindNav(); app.querySelector('[data-again]').onclick = () => render();
 }
-const backHref = () => `#/${ui.day ? `?day=${ui.day}` : ''}`;
-const nav = (facts = false) => `<nav class="nav"><a href="${backHref()}" class="pill press" data-back>${ICON.back}Board</a>
+// opened from a map pin (?from=map&box=): back goes to that map; else to the board on the same day
+const backHref = () => (ui.from ? `#/map${ui.from.box ? `?box=${encodeURIComponent(ui.from.box)}` : ''}` : `#/${ui.day ? `?day=${ui.day}` : ''}`);
+const nav = (facts = false) => `<nav class="nav"><a href="${backHref()}" class="pill press" data-back>${ICON.back}${ui.from ? 'Map' : 'Board'}</a>
   ${facts ? `<button class="pill round press" data-facts aria-label="Spot facts">${ICON.info}</button>` : ''}</nav>`;
 function bindNav() { app.querySelectorAll('[data-back]').forEach(a => a.onclick = e => { if (history.length > 1 && ctx.cameFromApp()) { e.preventDefault(); history.back(); } }); }
 // the spot name is one line: shrink it (not below 22 px) rather than wrap or cut it; below that it may wrap to a second line
@@ -506,7 +507,7 @@ const onScroll = y => document.body.classList.toggle('scrolled', y > 110);
 addEventListener('scroll', () => { if (document.documentElement.dataset.route === 'spot') onScroll(scrollY); }, { passive: true });
 export const spot = {
   mount(el, p, c, id) {
-    app = el; ctx = c; if (ui.id !== id) { pending = null; ui.more = false; ui.sx = {}; } ui.id = id; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph'; if (p.get('days') === 'all') ui.more = true;   // ?days=all: checks only
+    app = el; ctx = c; if (ui.id !== id) { pending = null; ui.more = false; ui.sx = {}; } ui.id = id; ui.from = p.get('from') === 'map' ? { box: p.get('box') || '' } : null; ui.day = +(p.get('day') || 0); ui.dayPicked = p.get('day') != null; ui.view = p.get('view') === 'table' ? 'table' : 'graph'; if (p.get('days') === 'all') ui.more = true;   // ?days=all: checks only
     const hr = p.get('hr') != null ? +p.get('hr') : null; if (hr !== ui.hr) ui.sx = {}; ui.hr = hr; render(); scrollToTableDay();
     app.onscroll = () => onScroll(app.scrollTop);   // ?shot=1 screenshots scroll #app, not the window
   },

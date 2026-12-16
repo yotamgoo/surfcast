@@ -317,6 +317,9 @@ its own cache `surfcast-map-v1` (kept across releases); the box file is asked fo
 the worker keeps one run per file. The page shows the run and a stale note after 36 h. Particles are off under reduced motion and `?shot=1`.
 
 ### Map data
+Cycle choice (`find_cycle`): the newest cycle AWS has complete wins (the last hour's .idx lists SWDIR), even when NOMADS already has a newer
+one; NOMADS is asked only when AWS has none of the five candidates, and then every hour comes from NOMADS. The log says which server answered
+("cycle 20261216 06z complete on AWS"). Tested against stub servers in `tests/map-cycle.test.mjs`.
 Releases after the first data run: the workflow's bot commits put `origin/main` ahead of local `public`, so `git push origin public:main` is refused
 (non fast-forward). Before a release push: `git fetch origin` and `git rebase origin/main` on `public`. Never force-push main (it would drop the fresh
 data). Release commits do not touch `app/data/map/` (that folder belongs to the workflow).
@@ -326,3 +329,15 @@ back to the previous cycle when the wanted one is not complete, commits only `ap
 Repo growth (the fixed files are committed over and over, option a): about 0.41 MB per run (indo.bin + med.bin + meta.json, 0.91 MB raw, zlib-compressed by git; consecutive runs share almost no bytes, so no delta saving is assumed), so about 0.8 MB a day and about 300 MB a year at two runs a day. 150 MB of map history is reached after roughly 6 months.
 To revisit after the trip (mid January 2027) or at 150 MB of map history, whichever comes first. The likely fix is fetching at deploy time instead of committing, which
 changes `pages.yml` and needs a separate yes.
+
+## v65: map fixes
+Map rules: the swell colour and marks show ground swell only, per box (`GROUND_S` in `js/map/swell.js`: indo 8 s, med 5 s,
+judged on the period as shown in whole seconds; the caption takes its number from it). Indo: north of the islands is 3-5 s wind sea, the surf
+coast 11-16 s. Med: a real swell is 6-9 s (17 Dec 21z: 1.0-1.5 m at 7-8 s from WNW on the Israeli coast; 8 s would have hidden 17 of 23
+coast cells). Shorter is coloured as no ground swell, no mark, and a tap reads "Wind sea: 0.2 m, 4 s, from N".
+Opening view: the view the user left on that box (kept while the app runs, so a return from a spot finds it); else, with the home base in
+the box, about 4 deg wide on the base (`FOCUS_DEG`; indo: the base a third down, the sea south of it; med: two thirds across, the sea west);
+else the whole box. No seam where the data ends: the coast rings are cut 0.5 deg outside the box, and the cut runs are not stroked; past
+that rectangle the field runs on from the box edge and land runs on from the edge's land (a sea gap under 40 px, a gulf, runs on as land). Pins: spots the app can rate first, nearest the base first; dots first (30 px apart), then labels in that order, never
+over a dot or another label; only the three spots nearest the base may move later dots off the map to get their label. A pin opens
+`#/spot/<id>?from=map&box=`, whose back pill reads "Map". The map has no tab: it keeps the tab it was opened from; a direct link selects none.
