@@ -44,9 +44,18 @@ test('best already passed: the best window remaining today', () => {
 test('"best is now" means now lies inside the whole day\'s best window, not that the best remaining window starts now', () => {
   const b = { 0: [win('a', 7, 9, 7.9), win('b', 15, 17, 4.2)], 1: BEST[1] };
   const c = heroChoice({ nowIso: '2026-12-16T15:20', day: 0, ...mk(b) });
-  assert.equal(c.pill.kind, 'today'); assert.equal(c.pill.text, 'Best today 15-17 · 4.2');
+  assert.equal(c.pill.kind, 'left'); assert.equal(c.pill.text, 'Best left today: now, until 17', 'v63: inside the best window left, the day\'s best passed');
   assert.equal(heroChoice({ nowIso: '2026-12-16T08:30', day: 0, ...mk(b) }).pill.text, 'Best is now, until 09');
   assert.equal(heroChoice({ nowIso: '2026-12-16T09:00', day: 0, ...mk(b) }).pill.kind, 'today', 'the window ends at 09: not now at 09:00');
+});
+test('v63: now inside the best window left today after the day\'s best has passed: "Best left today: now, until 14", no score', () => {
+  const b = { 0: [win('a', 6, 8, 6.1), win('b', 12, 14, 5.0)], 1: BEST[1] };
+  const c = heroChoice({ nowIso: '2026-12-16T12:50', day: 0, ...mk(b) });
+  assert.equal(c.mode, 'now'); assert.equal(c.pill.kind, 'left'); assert.equal(c.pill.text, 'Best left today: now, until 14');
+  assert.deepEqual([c.pill.window.from, c.pill.window.to, c.pill.day], [12, 14, 0], 'the sheet still gets the window and its score');
+  assert.ok(!/\d\.\d/.test(c.pill.text), 'no score in the pill');
+  assert.equal(heroChoice({ nowIso: '2026-12-16T11:30', day: 0, ...mk(b) }).pill.text, 'Best today 12-14 · 5.0', 'before the window: unchanged');
+  assert.equal(heroChoice({ nowIso: '2026-12-16T07:10', day: 0, ...mk(b) }).pill.text, 'Best is now, until 08', 'inside the day\'s best: unchanged');
 });
 test('no window left today: tomorrow\'s best', () => {
   const c = heroChoice({ nowIso: '2026-12-16T16:40', day: 0, ...mk({ 0: [win('a', 7, 9, 5.1)], 1: BEST[1] }) });
@@ -54,6 +63,6 @@ test('no window left today: tomorrow\'s best', () => {
 });
 test('nothing ranked anywhere: mode none; pill text has no dashes but the plain hyphen', () => {
   assert.equal(heroChoice({ nowIso: '2026-12-16T10:00', day: 0, days, rank: () => null, bestFrom: () => null }).mode, 'none');
-  for (const k of ['now', 'today', 'tomorrow']) assert.ok(!/[–—]/.test(pillOf(k, 0, win('a', 7, 9, 5.1)).text));
+  for (const k of ['now', 'left', 'today', 'tomorrow']) assert.ok(!/[–—]/.test(pillOf(k, 0, win('a', 7, 9, 5.1)).text));
   assert.equal(hhmm(5.8), '05:48'); assert.equal(hhmm(5.999), '06:00');
 });

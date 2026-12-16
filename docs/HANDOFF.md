@@ -305,3 +305,7 @@ One rule for all 46 il_ rows (fixed before the result): a robust straight line (
 within 1 km of the pin, breakwaters, groynes, piers, marinas and ports removed; medium when the stored facing is within 20 deg of the line's
 seaward normal and at least 600 m of coast supports it, else low (unrated). `facing_method` in each row gives the normal, the difference and
 the support. 40 of 46 are rated; unrated: Bat Galim Casino, Ambatia, Danger, Hshover, Dromi, Tayelet (their stored facing differs 23 to 58 deg).
+
+## v63: the best pill when the day's best has passed
+When now lies inside the best window still to come today and the day's best window is over, the pill reads "Best left today: now, until 14"
+(kind 'left' in `js/ui/hero.js`), without a score: the hero shows this hour's, the sheet the window's. All other pill cases are unchanged.

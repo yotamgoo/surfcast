@@ -10,13 +10,16 @@
 //       'firstLight' night at the base: the first daylight hour ahead (label "First light tomorrow 05:48" / "First light 05:48")
 //       'best'       a future day: that day's best time, no pill (the v58 hero)
 //       'none'       nothing to show (the caller falls back to the v58 logic)
-// pill  { kind: 'now'|'today'|'tomorrow', day, window, text } or null (rule: the best time as an answer, not a button)
+// pill  { kind: 'now'|'left'|'today'|'tomorrow', day, window, text } or null (rule: the best time as an answer, not a button)
+//       'left' (v63): now lies inside the best window still to come today, but the day's best has passed; no score in the text (the
+//       hero shows this hour's score, the sheet the window's)
 const pad = n => String(n).padStart(2, '0');
 export const hhmm = h => { let H = Math.floor(h), m = Math.round((h - H) * 60); if (m === 60) { H++; m = 0; } return `${pad(H % 24)}:${pad(m)}`; };
 export const nowHrOf = nowIso => +nowIso.slice(11, 13) + +nowIso.slice(14, 16) / 60;
 
 export function pillOf(kind, day, w) {
-  const text = kind === 'now' ? `Best is now, until ${pad(w.to)}` : `Best ${kind} ${pad(w.from)}-${pad(w.to)} · ${w.num}`;
+  const text = kind === 'now' ? `Best is now, until ${pad(w.to)}` : kind === 'left' ? `Best left today: now, until ${pad(w.to)}`
+    : `Best ${kind} ${pad(w.from)}-${pad(w.to)} · ${w.num}`;
   return { kind, day, window: w, text };
 }
 
@@ -32,7 +35,8 @@ export function heroChoice({ nowIso, day = 0, days = [], rank, bestFrom }) {
     // "Best is now" = the current hour lies inside today's best window (the whole day's, as the board defines it); otherwise the
     // best window still to come today, and when none is left, tomorrow's
     const full = bestFrom(0, 0), w = bestFrom(0, cur);
-    const pill = full && full.from <= cur && cur < full.to ? pillOf('now', 0, full) : w ? pillOf('today', 0, w) : tomorrow();
+    const inside = x => x && x.from <= cur && cur < x.to;
+    const pill = inside(full) ? pillOf('now', 0, full) : inside(w) ? pillOf('left', 0, w) : w ? pillOf('today', 0, w) : tomorrow();
     return { mode: 'now', day: 0, hour: cur, spot: hit, label: 'Now', pill };
   }
   // night: before the first daylight hour of today (after midnight) or after the last one (before midnight)
