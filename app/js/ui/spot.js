@@ -8,7 +8,7 @@
 import * as S from '../store.js';
 import { rate, body, tier, range, TREND_FROM, windText } from '../rating.js';
 import { outsideWindow } from '../score.js';
-import { esc, hh, hhmm, clock, hrsT, heroTime, bandW, scoreW, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
+import { sepLine, esc, hh, hhmm, clock, hrsT, heroTime, bandW, scoreW, kn, compass, dayName, dayLong, dow, dnum, ICON, band, scoreParts, wordHtml, windWord, sheet, ratingHtml, estimateHtml, bodyHigh, TREND_BIAS, statusBanner, rangeFor, approxTags, hrs, cardW, ageSpan, buildTag, dayCol, degC, rainTxt } from './kit.js';
 import { skyAt, applySky } from '../sky.js';
 import { satFor, satCaption, satCredit, framePos, coverView, waterMask, placeArrows, discHtml } from '../sat.js';
 import { dbList } from '../spotdb.js';
@@ -62,7 +62,7 @@ function render() {
     ${daysCard()}
     <div class="views"><div class="seg" role="group" aria-label="View"><button class="press" data-view="graph" aria-pressed="${ui.view === 'graph'}">Graph</button><button class="press" data-view="table" aria-pressed="${ui.view === 'table'}">Table</button></div>${ui.view === 'graph' ? zoomSeg() : ''}</div>
     ${ui.view === 'graph' ? `<div class="trk2 gw" id="gw"></div>${tier(ui.day) === 'trend' ? `<p class="note">${TREND_BIAS}</p>` : ''}` : `<div class="card tbl">${tableHtml(v0)}</div>`}
-    <footer class="foot"><div class="src">Open-Meteo · ${ageSpan(S.state.extra[ui.id] ? ui.id : '')} · ${buildTag()}${satFor(ui.id, dbList()) ? '<br>Satellite pictures contain modified Copernicus Sentinel data' : ''}</div>
+    <footer class="foot"><div class="src">${sepLine(['Open-Meteo', ageSpan(S.state.extra[ui.id] ? ui.id : ''), buildTag()])}${satFor(ui.id, dbList()) ? '<br>Satellite pictures contain modified Copernicus Sentinel data' : ''}</div>
       <div class="links"><button class="press" data-est>How height is estimated</button><button class="press" data-rating>Rating words</button></div></footer>
   </main>`;
   fitTitle();

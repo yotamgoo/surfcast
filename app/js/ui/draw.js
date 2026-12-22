@@ -270,7 +270,7 @@ export function boardTracks(o) {
   const grid = H => all.map(h => `<line x1="${X(h)}" x2="${X(h)}" y1="0" y2="${H}" stroke="${C.grid}"/>`).join('');
   // first and last light: a hairline each, nothing else for night
   const night = H => marks.filter(m => m != null && X(m) > x0 && X(m) < w).map(m => `<line class="lt" x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="0" y2="${H}" stroke="${C.ink}" stroke-opacity=".3" stroke-width="1"/>`).join('');
-  const nowLine = H => (now != null && now >= h0 && now <= h1 ? `<line class="nowl" x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="0" y2="${H}" stroke="${C.deep}" stroke-opacity=".8" stroke-width="1"/>` : '');
+  const nowLine = H => (now != null && now >= h0 && now <= h1 ? `<line class="nowl" x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="0" y2="${H}" stroke="${C.deep}" stroke-opacity=".5" stroke-width=".75"/>` : '');
   const hlab = h => (h < 0 ? h + 24 : h > 24 ? h - 24 : h);   // the neighbouring days' hours, run on past 0 and 24
   // the scale: faint lines across the plot at each tick; the labels in the gutter (inside the svg when fitted, a separate svg when scrolling)
   const lines = (vals, y, noLine = null) => vals.map(v => (v === noLine ? '' : `<line x1="${x0}" x2="${w}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${C.grid}"/>`)).join('');

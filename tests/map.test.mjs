@@ -7,7 +7,7 @@ import { windReadout, swellReadout, readoutText, compass } from '../app/js/map/r
 import * as V from '../app/js/map/view.js';
 import { pinsInBox, layoutPins, spotHref, inBox } from '../app/js/map/pins.js';
 import { parseHash, activeTab, mapBoxKey } from '../app/js/route.js';
-import { hourNow, isStale, staleText, fmtRun, fmtLocal, dayTicks, validMs, frac } from '../app/js/map/slider.js';
+import { hourNow, isStale, staleText, fmtRun, fmtLocal, dayTicks, dayLabels, validMs, frac } from '../app/js/map/slider.js';
 import { swellMarks, strokeOn, lumOf, contrast, blueAt, L_SWITCH, groundS, isGround } from '../app/js/map/swell.js';
 import { decodeRings, onLand, coastPath, clipOf } from '../app/js/map/coast.js';
 import { zoneOf, BOX_UI, FOCUS_DEG } from '../app/js/map/map.js';
@@ -229,4 +229,22 @@ test('coast line: the stretches where a ring was cut (along the clip rectangle) 
   assert.equal(segs.length, 4, 'the diagonal and the island three sides; not the two cut sides');
   assert.ok(!segs.some(([x0, y0, x1, y1]) => (y0 === 4 && y1 === 4) || (x0 === 12 && x1 === 12)));
   delete globalThis.Path2D;
+});
+
+test('slider: the opening day always has its name; names never collide', () => {
+  const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  for (const run of ['2026-12-16T00:00Z', '2026-12-16T06:00Z', '2026-12-16T12:00Z', '2026-12-16T18:00Z']) for (const [tz, off] of [['Asia/Makassar', 8], ['Asia/Jerusalem', 2]])
+    for (const w of [316, 346, 386]) for (const hour of [0, 3, 7, 13, 24, 30, 240]) {
+      const m = { run, hours: [0, 240] }, l = dayLabels(m, tz, w, hour), tag = `${run} ${tz} ${w} ${hour}`;
+      const day = h => D[new Date(Date.parse(run) + (h + off) * 3600e3).getUTCDay()], x = h => 12 + h / 240 * (w - 24);
+      l.forEach((d, k) => { assert.ok(d.x >= 13 && d.x <= w - 13, tag); if (k) assert.ok(d.x - l[k - 1].x >= 30, tag + ' collide'); });
+      if (hour < 240) assert.ok(l.some(d => d.label === day(hour) && Math.abs(d.x - x(hour)) <= 30), tag + ' opening day named');
+    }
+  // the case the owner saw: Wed 16 Dec 19:00 in Israel on the 06z run
+  assert.equal(dayLabels({ run: '2026-12-16T06:00Z', hours: [0, 240] }, 'Asia/Jerusalem', 346, 11)[0].label, 'Wed');
+});
+test('a joined line never wraps with a separator at a line start: each part keeps its own at its end', async () => {
+  const { sepLine } = await import('../app/js/ui/kit.js');
+  assert.equal(sepLine(['a', '', 'b']), '<span class="nw">a ·</span> <span class="nw">b</span>');
+  assert.equal(sepLine(['a']), '<span class="nw">a</span>');
 });

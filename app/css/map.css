@@ -33,7 +33,7 @@
 .mp-slider .fillbar { position: absolute; left: 12px; top: 15px; height: 4px; border-radius: 2px; background: var(--mid, #1E5BE0); width: calc((100% - 24px) * var(--f, 0)); }
 .mp-slider .tick { position: absolute; top: 11px; width: 2px; height: 12px; margin-left: -1px; background: var(--ink4); border-radius: 1px; left: calc(12px + (100% - 24px) * var(--f, 0)); }
 .mp-slider .thumb { position: absolute; top: 7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(14, 23, 48, .12), 0 2px 6px rgba(15, 40, 110, .3); left: calc(12px + (100% - 24px) * var(--f, 0)); }
-.mp-slider .lbl { position: absolute; top: 28px; transform: translateX(-50%); font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); left: calc(12px + (100% - 24px) * var(--f, 0)); }
+.mp-slider .lbl { position: absolute; top: 28px; transform: translateX(-50%); font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); }
 .mp-leg { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: -4px; }
 .mp-leg span { font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); white-space: nowrap; }
 .mp-leg .bar { flex: 1; height: 8px; border-radius: 4px; }

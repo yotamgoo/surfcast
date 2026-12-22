@@ -179,7 +179,6 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .wxs > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wxs span { font-size: var(--fs-11_5); font-weight: 600; color: var(--ink3); }
 .wxs b { font-size: var(--fs-14); font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bwx { margin-top: var(--sp-6); font-size: var(--fs-12_5); font-weight: 600; color: var(--on-band2); }
 .daycard.empty p { font-size: var(--fs-13_5); color: var(--ink2); padding: var(--sp-4) 0; }
 
 /* table */
@@ -435,9 +434,32 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .nowsc b { font-size: 44px; font-weight: 700; line-height: .95; letter-spacing: -.04em; white-space: nowrap; }
 .nowsc b small { font-size: var(--fs-16); font-weight: 600; color: var(--on-band2); margin-left: var(--sp-2); letter-spacing: 0; }
 .nowsc span { font-size: var(--fs-20); font-weight: 650; color: var(--on-band-word); white-space: nowrap; }
-.herobest { width: fit-content; max-width: 100%; height: 36px; margin-top: var(--sp-8); padding: 0 14px 0 16px; gap: var(--sp-10); font-size: var(--fs-15); }   /* 36 px + the pill's 4 px reach each side = a 44 px tap target */
-.herobest span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero.now { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-10); }
+.hero.now > .lab { grid-column: 1 / -1; }
+/* the link is a real box (its focus ring and its press) on rows 2-4 of the hero's grid; a subgrid lets the pill share the score's row beside it */
+.hero.now .herolink { grid-column: 1 / -1; grid-row: 2 / span 3; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; border-radius: var(--rad-7); }
+.hero.now .lab.when, .hero.now .ess { grid-column: 1 / -1; }
+.hero.now .lab.when { grid-row: 1; }
+.hero.now .hm { grid-column: 1; grid-row: 2; min-width: 0; }
+.hero.now .ess { grid-row: 3; }
+.hero.now .herolink { position: relative; }
+.hero.now .herolink:focus-visible { outline: none; }   /* the ring is drawn between the base's line above and the first card below, clear of both */
+.hero.now .herolink:focus-visible::after { content: ''; position: absolute; inset: 4px -7px -4px; border: 2px solid var(--white); border-radius: var(--rad-10); pointer-events: none; }
+/* v66 high/normal marks: "Now" is the present moment (high, white, bold); the score stays the first read (largest); the facts are normal; the tide state
+   is a fact like the wind */
+.hero.now .lab.when { font-size: var(--fs-20); font-weight: 700; letter-spacing: -.01em; color: var(--on-band); }
+.hero.now .nowsc b { font-size: 48px; }
+.hero.now .num.tide { font-weight: 600; }
+/* the best time on the right, two short lines, glass like the search field; 40 px + the 2 px reach each side = 44 */
+.herobest { position: relative; z-index: 1; grid-column: 2; grid-row: 3; align-self: end; width: fit-content; max-width: 100%; min-height: 40px; margin: 0 0 var(--sp-2); padding: 3px 12px 3px 14px; gap: var(--sp-8); font-size: var(--fs-15); text-align: left; }
+.pill.herobest { background: rgba(10, 40, 120, .2); }   /* (after the shared glass rule) the glass blur lifts the band's blue to about 3.8:1 under white; a deep blue tint in it brings the text to 4.5:1 and over */
+.herobest::after { inset: -2px; }
+.herobest span { display: block; min-width: 0; white-space: nowrap; }
+.herobest i { display: block; font-style: normal; font-size: var(--fs-12_5); font-weight: 600; color: var(--on-band); line-height: 1.2; }
+.herobest b { display: block; font-size: var(--fs-15); font-weight: 650; line-height: 1.2; }
 .herobest svg { flex: none; opacity: .85; }
+/* the lowest emphasis on Home (v66): first light, sunrise and sunset words beside a time; lighter than the labels around it */
+.quiet { font-size: var(--fs-12_5); font-weight: 500; color: var(--on-band3); }
 .sheet .openbtn { width: 100%; margin-top: var(--sp-16); background: var(--deep); color: #fff; box-shadow: none; }
 .basebtn { display: inline-flex; align-items: center; gap: 5px; position: relative; margin-right: 3px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .basebtn::after { content: ''; position: absolute; inset: -14px -6px; }
@@ -602,7 +624,6 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
 .score b small { font-size: var(--fs-13); }
 .ess { margin-top: var(--sp-8); }
 .ess .spot { font-size: 17px; }
-.bwx { margin-top: var(--sp-4); }
 .ess .num u { font-size: var(--fs-12_5); }
 .trk2 { gap: var(--sp-8); margin-top: 0; }
 .trkc { padding: 9px var(--card-pad) 8px; }
@@ -735,3 +756,23 @@ html:not([data-kb]) .cancel { display: none; }   /* Cancel only while the keyboa
   :is(.tab, .ib, .pill, .search, .openbtn, .basebtn).press:active { transform: none; }
 }
 html[data-shot] .swell .sw { animation: none; }
+
+/* ---------- v66 owner's marks (high / normal / low) ---------- */
+/* chart cards: the Score card sits over the band edge and read tinted, heavier than the others; it takes the same white the others show over the page */
+.trk2 > .trkc:first-child { background: rgba(255, 255, 255, .94); }
+.trkc .th > b.lo { font-size: var(--fs-12_5); font-weight: 500; color: var(--ink3); }   /* the wind word: low */
+/* list: name, score and word high; height and wind text normal; the wind disc, the sparkline and "All N spots" low */
+.row .n { font-size: var(--fs-16); font-weight: 700; }
+.row .sc b { font-size: 22px; }
+.row .sc span { font-weight: 650; color: var(--ink2); }
+.row .dial, .row .mini { opacity: .55; }
+.rows .morebtn { color: var(--ink3); font-weight: 500; background: none; box-shadow: none; }
+
+/* ---------- v66: the map's row on Home (a normal item after the list; one row, the box it opens on) ---------- */
+.maprow { display: flex; align-items: center; gap: var(--sp-12); min-height: 60px; margin-top: var(--sp-12); padding: var(--sp-10) var(--card-pad); color: var(--ink); text-decoration: none; }
+.maprow .mapic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--fill2); color: var(--deep); }
+.maprow .t { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.maprow b { font-size: var(--fs-15); font-weight: 650; }
+.maprow .t span { font-size: var(--fs-12_5); font-weight: 600; color: var(--ink3); }
+.maprow > svg { flex: none; color: var(--ink3); }
+.maprow:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; border-radius: var(--rad-card, 18px); }

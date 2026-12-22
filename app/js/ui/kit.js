@@ -183,3 +183,7 @@ export function revealDay(root, day) {
   if (!stripRO) stripRO = new ResizeObserver(es => es.forEach(e => stripEdge(e.target)));
   stripRO.observe(strip);
 }
+
+// a line of parts joined by " · " that never wraps with a separator at the start of a line: each part keeps its own separator at its end
+// and does not break inside (empty parts are dropped)
+export const sepLine = parts => { const p = parts.filter(Boolean); return p.map((x, i) => `<span class="nw">${x}${i < p.length - 1 ? ' ·' : ''}</span>`).join(' '); };

@@ -19,12 +19,12 @@ test('daylight now: "Now", the top spot of the ranking at the current hour, no c
 });
 test('night before midnight: first light tomorrow, tomorrow\'s best in the pill', () => {
   const c = heroChoice({ nowIso: '2026-12-16T21:30', day: 0, ...mk(BEST) });
-  assert.equal(c.mode, 'firstLight'); assert.equal(c.day, 1); assert.equal(c.hour, 6); assert.equal(c.label, 'First light tomorrow 05:48');
+  assert.equal(c.mode, 'firstLight'); assert.equal(c.day, 1); assert.equal(c.hour, 6); assert.equal(c.label, 'Tomorrow 05:48'); assert.equal(c.note, 'first light');
   assert.equal(c.spot.spotId, 'a'); assert.equal(c.pill.kind, 'tomorrow'); assert.equal(c.pill.text, 'Best tomorrow 07-09 · 5.4');
 });
 test('night after midnight: first light today (no "tomorrow"), today\'s best in the pill', () => {
   const c = heroChoice({ nowIso: '2026-12-16T02:10', day: 0, ...mk(BEST) });
-  assert.equal(c.mode, 'firstLight'); assert.equal(c.day, 0); assert.equal(c.hour, 6); assert.equal(c.label, 'First light 05:48');
+  assert.equal(c.mode, 'firstLight'); assert.equal(c.day, 0); assert.equal(c.hour, 6); assert.equal(c.label, '05:48'); assert.equal(c.note, 'first light');
   assert.equal(c.pill.kind, 'today'); assert.equal(c.pill.text, 'Best today 15-17 · 6.2');
 });
 test('a future day picked: its best time as before, no "now", no pill', () => {
@@ -65,4 +65,21 @@ test('nothing ranked anywhere: mode none; pill text has no dashes but the plain 
   assert.equal(heroChoice({ nowIso: '2026-12-16T10:00', day: 0, days, rank: () => null, bestFrom: () => null }).mode, 'none');
   for (const k of ['now', 'left', 'today', 'tomorrow']) assert.ok(!/[–—]/.test(pillOf(k, 0, win('a', 7, 9, 5.1)).text));
   assert.equal(hhmm(5.8), '05:48'); assert.equal(hhmm(5.999), '06:00');
+});
+
+test('v66: the compact pill, two short lines per state (the full sentence stays in text)', () => {
+  const w = win('b', 15, 17, 6.2);
+  assert.deepEqual(pillOf('today', 0, w).short, ['Best today', '15-17 · 6.2']);
+  assert.deepEqual(pillOf('tomorrow', 1, w).short, ['Best tomorrow', '15-17 · 6.2']);
+  assert.deepEqual(pillOf('now', 0, w).short, ['Best is now', 'until 17']);
+  assert.deepEqual(pillOf('left', 0, w).short, ['Best left today', 'now, until 17']);
+  for (const k of ['now', 'left', 'today', 'tomorrow']) { const sh = pillOf(k, 0, w).short; assert.equal(sh.length, 2); assert.ok(!/[–—]/.test(sh.join(' '))); }
+  assert.ok(!/\d\.\d/.test(pillOf('left', 0, w).short.join(' ')), 'left: no score');
+  assert.equal(heroChoice({ nowIso: '2026-12-16T15:20', day: 0, ...mk(BEST) }).pill.short[1], 'until 17');
+});
+test('v66: first light is a quiet note, the label names the hour; after dawn "From 06:00" has no note', () => {
+  assert.equal(heroChoice({ nowIso: '2026-12-16T21:30', day: 0, ...mk(BEST) }).note, 'first light');
+  assert.equal(heroChoice({ nowIso: '2026-12-16T10:40', day: 0, ...mk(BEST) }).note, undefined);
+  const late = heroChoice({ nowIso: '2026-12-16T05:55', day: 0, days: [{ date: 'x', sun: { ...SUN, dawn: 5.5 } }, days[1]], rank, bestFrom: mk(BEST).bestFrom });
+  assert.equal(late.label, 'From 06:00'); assert.equal(late.note, null);
 });

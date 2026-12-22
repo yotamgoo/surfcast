@@ -7,7 +7,7 @@
 //                  no spot has a daylight score then: { spotId, name }
 // bestFrom(d, hr)  the best window among the spots in reach on day d from hour hr on: { spotId, name, from, to, score, num, peakHr } or null
 // mode  'now'        today, daylight at the base: the top spot at the current hour
-//       'firstLight' night at the base: the first daylight hour ahead (label "First light tomorrow 05:48" / "First light 05:48")
+//       'firstLight' night at the base: the first daylight hour ahead (label "Tomorrow 05:48" / "05:48", note "first light")
 //       'best'       a future day: that day's best time, no pill (the v58 hero)
 //       'none'       nothing to show (the caller falls back to the v58 logic)
 // pill  { kind: 'now'|'left'|'today'|'tomorrow', day, window, text } or null (rule: the best time as an answer, not a button)
@@ -17,10 +17,13 @@ const pad = n => String(n).padStart(2, '0');
 export const hhmm = h => { let H = Math.floor(h), m = Math.round((h - H) * 60); if (m === 60) { H++; m = 0; } return `${pad(H % 24)}:${pad(m)}`; };
 export const nowHrOf = nowIso => +nowIso.slice(11, 13) + +nowIso.slice(14, 16) / 60;
 
+// text: the full sentence (the button's aria-label); short: the two lines the hero shows beside the score (v66, same meaning)
 export function pillOf(kind, day, w) {
   const text = kind === 'now' ? `Best is now, until ${pad(w.to)}` : kind === 'left' ? `Best left today: now, until ${pad(w.to)}`
     : `Best ${kind} ${pad(w.from)}-${pad(w.to)} · ${w.num}`;
-  return { kind, day, window: w, text };
+  const short = kind === 'now' ? ['Best is now', `until ${pad(w.to)}`] : kind === 'left' ? ['Best left today', `now, until ${pad(w.to)}`]
+    : [`Best ${kind}`, `${pad(w.from)}-${pad(w.to)} · ${w.num}`];
+  return { kind, day, window: w, text, short };
 }
 
 export function heroChoice({ nowIso, day = 0, days = [], rank, bestFrom }) {
@@ -46,8 +49,9 @@ export function heroChoice({ nowIso, day = 0, days = [], rank, bestFrom }) {
   if (!spot) return { mode: 'none', day: 0, hour: null, spot: null, label: null, pill: null };
   const dawn = days[d]?.sun?.dawn;
   const ahead = dawn != null && (d === 1 || dawn > nowHr);   // first light itself still to come: its time; else the first hour that scores
-  const label = ahead ? `First light${d === 1 ? ' tomorrow' : ''} ${hhmm(dawn)}` : `From ${pad(hr)}:00`;
+  // v66: the label names the hour ("Tomorrow 05:48", "05:48"); that it is first light is the quiet note beside it
+  const label = ahead ? `${d === 1 ? 'Tomorrow ' : ''}${hhmm(dawn)}` : `From ${pad(hr)}:00`, note = ahead ? 'first light' : null;
   const w = bestFrom(d, d === 0 ? cur : 0);   // before midnight the next day's best is "tomorrow", after midnight it is "today"
   const pill = w ? pillOf(d === 0 ? 'today' : 'tomorrow', d, w) : d === 0 ? tomorrow() : null;
-  return { mode: 'firstLight', day: d, hour: hr, spot, label, pill };
+  return { mode: 'firstLight', day: d, hour: hr, spot, label, note, pill };
 }

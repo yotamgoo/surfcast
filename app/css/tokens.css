@@ -23,6 +23,7 @@
   --band-edge-h: 34px;       /* height of the wave edge drawn over the band's bottom */
   --on-band: #FFFFFF;
   --on-band2: rgba(255, 255, 255, .92);   /* secondary text in the band: 4.8:1 on --band-mid */
+  --on-band3: rgba(255, 255, 255, .88);   /* the quietest text in the band (first light beside a time): 4.6:1 on --band-mid */
   --on-band-word: #E2F6FF;   /* the rating word under the band score */
   --band-glass: rgba(255, 255, 255, .2); /* search field, nav buttons, banner in the band */
   --band-glass-line: rgba(255, 255, 255, .3);

@@ -30,7 +30,7 @@ test('the Appearance buttons and the calendar button are gone; the sheet path is
   assert.ok(!/class="ib press"/.test(src('js/ui/board.js')), 'no calendar icon beside the field');
   assert.ok(!/look:/.test(src('js/app.js')), '?sheet=look removed');
   assert.ok(src('js/ui/spot.js').includes('data-est') && src('js/ui/spot.js').includes('Rating words'));
-  assert.ok(src('js/ui/board.js').includes('Rating words'));
+  assert.ok(!src('js/ui/board.js').includes('Rating words'), 'v66: Home has no Rating words link; the spot screen footer is its one place');
 });
 test('Settings sets and reads the same preference the sheet did', async () => {
   const S = await import('../app/js/store.js'), { chooseLook, lookSection, LOOKS } = await import('../app/js/ui/settings.js'), { lookOf, currentLook } = await import('../app/js/sky.js');

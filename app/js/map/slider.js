@@ -26,13 +26,29 @@ export function dayTicks(meta, tz) {
   return out;
 }
 export const frac = (meta, h) => (h - meta.hours[0]) / (meta.hours[meta.hours.length - 1] - meta.hours[0]);
+// The day names under a track w px wide: [{ x (centre, px), label }]. The ticks are midnights, so a name sits under the middle of its own day,
+// between two ticks, never on one (a name on the midnight tick read as the evening before). The day of the opening hour always has its name;
+// the others follow at an even stride, the smallest that fits; a short first or last day without room for its name goes without.
+export function dayLabels(meta, tz, w, hour, { labelW = 26, gap = 4, inset = 12 } = {}) {
+  const h0 = meta.hours[0], h1 = meta.hours[meta.hours.length - 1], cuts = [h0, ...dayTicks(meta, tz).map(t => t.h).filter(h => h > h0 && h < h1), h1];
+  const X = h => inset + frac(meta, h) * (w - 2 * inset);
+  const days = cuts.slice(0, -1).map((a, i) => {
+    const x = (X(a) + X(cuts[i + 1])) / 2;
+    return { i, x: Math.min(w - labelW / 2, Math.max(labelW / 2, x)), label: DOW[localParts(validMs(meta.run, a), tz).dow] };
+  });
+  const n = days.length, at = Math.max(0, days.findLastIndex(d => cuts[d.i] <= hour)), clash = (p, q) => q.x - p.x < labelW + gap;
+  for (let step = 1; ; step++) {
+    const out = days.filter(d => (d.i - at) % step === 0);
+    if (out.length > 1 && out[0].i === 0 && at !== 0 && clash(out[0], out[1])) out.shift();
+    if (out.length > 1 && out[out.length - 1].i === n - 1 && at !== n - 1 && clash(out[out.length - 2], out[out.length - 1])) out.pop();
+    if (step >= n || out.every((d, k) => !k || !clash(out[k - 1], d))) return out.map(({ x, label }) => ({ x, label }));
+  }
+}
 
 // The control. mount(el, meta, tz, { hour, onInput(hour) }) -> { set(hour), destroy() }
 export function mountSlider(el, meta, tz, { hour, onInput }) {
   const h0 = meta.hours[0], h1 = meta.hours[meta.hours.length - 1], W = () => el.clientWidth || 1;
-  const ticks = dayTicks(meta, tz), labelW = 26, w0 = W();
-  let last = -1e9, labels = '';
-  for (const t of ticks) { const x = 12 + frac(meta, t.h) * (w0 - 24); if (x - last >= labelW + 4 && x + labelW / 2 < w0 + 2 && x - labelW / 2 > -2) { labels += `<span class="lbl" style="--f:${frac(meta, t.h).toFixed(4)}">${t.label}</span>`; last = x; } }
+  const ticks = dayTicks(meta, tz), w0 = W(), labels = dayLabels(meta, tz, w0, hour).map(l => `<span class="lbl" style="left:${(l.x / w0 * 100).toFixed(2)}%">${l.label}</span>`).join('');
   el.innerHTML = `<div class="track"></div>${ticks.map(t => `<i class="tick" style="--f:${frac(meta, t.h).toFixed(4)}"></i>`).join('')}<div class="fillbar"></div><div class="thumb"></div>${labels}`;
   el.setAttribute('role', 'slider'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', 'Forecast time'); el.setAttribute('aria-valuemin', h0); el.setAttribute('aria-valuemax', h1);
   const thumb = el.querySelector('.thumb'), fill = el.querySelector('.fillbar'); let cur = hour;

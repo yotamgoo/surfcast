@@ -26,7 +26,7 @@ export function chooseUnit(key, val) {
 export const unitsSection = cur => `<section class="card setc"><h2>Units</h2>${UNIT_ROWS.map(r => `<div class="urow"><span id="u-${r.key}">${r.label}</span><div class="seg" role="group" aria-labelledby="u-${r.key}">${r.opts.map(([v, t]) =>
   `<button class="press" type="button" aria-pressed="${cur[r.key] === v}" data-unit="${r.key}" data-val="${v}">${t}</button>`).join('')}</div></div>`).join('')}</section>`;
 
-// the map is reached from here for now (Home gets its own entry later)
+// the map is reached from here and from its row on Home (v66): two views, each says it once
 export const mapSection = () => `<section class="card setc"><div class="bases"><a class="mapro press" href="#/map"><span><b>Map</b></span>${ICON.chev}</a></div></section>`;
 
 let app = null;

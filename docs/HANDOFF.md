@@ -341,3 +341,15 @@ else the whole box. No seam where the data ends: the coast rings are cut 0.5 deg
 that rectangle the field runs on from the box edge and land runs on from the edge's land (a sea gap under 40 px, a gulf, runs on as land). Pins: spots the app can rate first, nearest the base first; dots first (30 px apart), then labels in that order, never
 over a dot or another label; only the three spots nearest the base may move later dots off the map to get their label. A pin opens
 `#/spot/<id>?from=map&box=`, whose back pill reads "Map". The map has no tab: it keeps the tab it was opened from; a direct link selects none.
+
+## v66: Home hierarchy and the map row
+Hero for today: "Now" (or the hour of first light, with the quiet note "first light", `heroChoice().note`) high, the score the largest, the best
+time as a glass pill on the score's row in two short lines (`pillOf(...).short`; `text` stays the full sentence for the aria-label, which names
+the spot when it is not the hero's), the hero hour's tide state as the last fact; water and rain are not on Home's hero. The hero link is a real
+box on rows 2-4 of the hero's grid with a subgrid (Safari 16, Chrome 117), so it has its focus ring and its press while the pill, a button
+that cannot sit inside a link, shares its row. Charts: the Score card is as white as the others, the wind word is low, the now line is thinner.
+The "Rating words" link is on the spot screen only. The list: name, score and word high, the dial, the sparkline and "All N spots" low.
+Map row: one row after the list, "Swell and wind map" and the box it opens on (`mapBoxKey`). The Settings row stays: another screen, said once in each.
+`sepLine` (kit.js) joins a line's parts with " · " kept at each part's end, so a wrapped line never starts with a separator; use it for such lines.
+Map slider: the ticks are local midnights and a day's name sits under the middle of its day (`dayLabels`); the day of the opening hour always has
+its name, the others follow at an even stride.

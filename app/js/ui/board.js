@@ -6,8 +6,10 @@
 import * as S from '../store.js';
 import { rate, tier, sortKey, range, windText, TREND_FROM } from '../rating.js';
 import { searchSpots, dbList, dbSource, facingOf, pinOf, ratable } from '../spotdb.js';
-import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, capText, clock, heroTime, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, dayWx } from './kit.js';
+import { esc, kn, dow, dnum, dayLong, ICON, band, scoreParts, wordHtml, statusBanner, rangeFor, revealDay, hrsT, capText, clock, heroTime, vw, bandW, scoreW, cardW, sheet, closeSheet, ratingHtml, ageSpan, buildTag, sepLine } from './kit.js';
 import { titleIcon } from './icons.js';
+import { BOX_UI } from '../map/map.js';
+import { mapBoxKey } from '../route.js';
 import * as U from '../units.js';
 import { dial, relOf, dayBar, mini, boardTracks, trackScale, hhmm, sgn1, zoomOf, boardRange } from './draw.js';
 import { bindPinch } from './pinch.js';
@@ -83,7 +85,7 @@ function heroNow(ch) {
   const id = ch.spot.spotId, d = ch.day, v = sv(id, d), ph = v.hours.find(x => x.hr === ch.hour), p = scoreParts(ph.score, ph.factors?.size);
   // the window shaded in the cards is the pill's, and only when the pill is about this spot (one definition, one window on screen)
   const pw = ch.pill && ch.pill.window.spotId === id && ch.pill.day === d ? ch.pill.window : null, win = pw, wp = win ? scoreParts(win.score, win.size) : null;
-  return { mode: ch.mode, label: ch.label, s: { spotId: id, name: ch.spot.name, peakHr: ch.hour, from: win ? win.from : null, to: win ? win.to : null }, v, ph, p,
+  return { mode: ch.mode, label: ch.label, note: ch.note, s: { spotId: id, name: ch.spot.name, peakHr: ch.hour, from: win ? win.from : null, to: win ? win.to : null }, v, ph, p,
     weak: !wp || wp.r === 'n' || wp.r < 2, date: S.dayDates()[d], nowHr: ch.mode === 'now' ? nowHrOf(S.localNowIso()) : null };
 }
 // The hero's hour in one object (the motion lane reads it): { mode, spotId, name, day, hr, height: [lo, hi] (m), hb, periodS, windKn, windD, score, num, word }
@@ -105,6 +107,9 @@ function heroOf(d) {
   const p = scoreParts(s.score, ph?.factors?.size);
   return { s, v, ph, p, weak: p.r === 'n' || p.r < 2, date };
 }
+// v66: the hero hour's tide state is one of the hero's facts (the Tide card's header no longer says it); water and rain are not on Home's hero
+const tideState = ph => (!ph || ph.sea == null || ph.tideWord == null || ph.tideWord === 'unknown' ? '' : `${ph.tideWord}${ph.rising == null ? '' : ph.rising ? ', rising' : ', falling'}`);
+const tideNum = ph => (tideState(ph) ? `<span class="num tide">${esc(tideState(ph))}</span>` : '');
 function heroHtml(H) {
   if (!H) {
     const late = eff === 0;
@@ -122,23 +127,23 @@ function heroHtml(H) {
     <div class="hm"><div class="win${weak ? ' weak' : ''}" style="font-size:${T.size}px">${T.html}</div>
       <div class="score"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(s.hb, eff)}<u>${U.hUnit()}</u></span><span class="num">${Math.round(s.swT)}<u>s</u></span>
-      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 24, { band: true, min: true })}${kn(s.windKn)}<u>${U.wUnit()}</u></span></span></div>${(wx => (wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''))(dayWx(v.hours, s.peakHr))}</a></div>`;
+      <span class="num">${dial(relOf(ph?.windD, v.spot.offshore), 24, { band: true, min: true })}${kn(s.windKn)}<u>${U.wUnit()}</u></span>${tideNum(ph)}</span></div></a></div>`;
 }
 
 // the hero for today (v59): "Now" (or the first light ahead) over one dominant number, the score at that hour with its word; under it the
-// spot and that hour's height, period and wind, then water and rain. No clock range: the best time is the pill under it.
+// spot and that hour's height, period and wind, then the water temperature. No clock range: the best time is the pill on the right.
 function nowHeroHtml(H) {
   const { s, v, ph, p } = H, href = `#/spot/${s.spotId}?day=${eff}&hr=${s.peakHr}`;
-  const wx = dayWx(v.hours, s.peakHr);
   return `<div class="hero now"><div class="lab"><button class="basebtn press" type="button" data-base aria-haspopup="dialog" aria-label="Home base ${esc(S.base().name)}, change">Near ${esc(baseShort(S.base()))}${ICON.chev}</button></div>
-    <a class="herolink press" href="${href}" aria-label="Open ${esc(s.name)}, ${esc(H.label)}, ${p.num} out of 10 ${esc(p.word)}">
-    <div class="lab when">${esc(H.label)}</div>
+    <a class="herolink press" href="${href}" aria-label="Open ${esc(s.name)}, ${esc(H.label)}${H.note ? `, ${H.note}` : ''}, ${p.num} out of 10 ${esc(p.word)}">
+    <div class="lab when">${esc(H.label)}${H.note ? ` <span class="quiet">${esc(H.note)}</span>` : ''}</div>
     <div class="hm"><div class="nowsc"><b>${p.num}<small>/10</small></b><span>${wordHtml(p)}</span></div></div>
     <div class="ess"><span class="spot">${esc(s.name)}${ICON.chev}</span><span class="nums"><span class="num">${rangeFor(ph.hb, eff)}<u>${U.hUnit()}</u></span><span class="num">${Math.round(ph.dominantSwT)}<u>s</u></span>
-      <span class="num">${dial(relOf(ph.windD, v.spot.offshore), 24, { band: true, min: true })}${kn(ph.wind)}<u>${U.wUnit()}</u></span></span></div>${wx.length ? `<div class="bwx">${wx.map(x => `<span class="nw">${x}</span>`).join(' · ')}</div>` : ''}</a>${pillHtml(curChoice.pill)}</div>`;
+      <span class="num">${dial(relOf(ph.windD, v.spot.offshore), 24, { band: true, min: true })}${kn(ph.wind)}<u>${U.wUnit()}</u></span>${tideNum(ph)}</span></div></a>${pillHtml(curChoice.pill, s.spotId)}</div>`;
 }
 // the best time as an answer under the facts, not a generic button: "Best today 15-17 · 6.2" with a chevron; it opens the sheet
-const pillHtml = pill => (pill ? `<button class="pill herobest press" type="button" data-best aria-haspopup="dialog" aria-label="${esc(pill.text.replace(' · ', ', '))}, details"><span>${esc(pill.text)}</span>${ICON.chev}</button>` : '');
+// v66: on the right of the hero beside the score, two short lines (pill.short); its aria-label keeps the full sentence, and names the spot when it is not the hero's
+const pillHtml = (pill, heroSpot) => (pill ? `<button class="pill herobest press" type="button" data-best aria-haspopup="dialog" aria-label="${esc(pill.text.replace(' · ', ', '))}${pill.window.spotId !== heroSpot ? ` at ${esc(pill.window.name)}` : ''}, details"><span><i>${esc(pill.short[0])}</i><b>${esc(pill.short[1])}</b></span>${ICON.chev}</button>` : '');
 function bestSheet(pill) {
   const w = pill.window, d = pill.day, v = sv(w.spotId, d), h = v.hours.find(x => x.hr === w.peakHr), p = scoreParts(w.score, w.size);
   const row = (k, val) => `<dt>${k}</dt><dd>${val}</dd>`, href = `#/spot/${w.spotId}?day=${d}&hr=${w.peakHr}`;
@@ -177,12 +182,10 @@ function tracksCard(H) {
   const rowsT = [['Score', '', T.score], ['Waves', U.hUnit(), T.waves], ['Wind', U.wUnit(), T.wind], ['Tide', U.hUnit(), T.tide]];
   // the board's headers are not scrubbed, so what the hero already says is not said again. A future day (hero = its best time, v58):
   // score and window, height, the tide's own chart label are dropped, wind keeps its word. Today (hero = one hour, v59): the hero
-  // has that hour's score, height, period and wind speed, so Score and Waves say nothing (the shaded column is the pill's window, drawn
-  // only when the pill is about this spot), Wind the word for the hero's hour, Tide that hour's state.
-  const tideSt = ph.sea == null || ph.tideWord == null || ph.tideWord === 'unknown' ? '' : `${ph.tideWord}${ph.rising == null ? '' : ph.rising ? ', rising' : ', falling'}`;
-  const dup = H.mode === 'best' ? { Score: '', Waves: '', Wind: windText(ph.wind, ph.windKind), Tide: '' }
-    : { Score: '', Waves: '', Wind: windText(ph.wind, ph.windKind), Tide: tideSt };
-  const head = (n, unit) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span>${dup[n] ? `<b>${esc(dup[n])}</b>` : ''}</div>`;
+  // has that hour's score, height, period, wind speed and tide state, so Score, Waves and Tide say nothing (the shaded column is the pill's
+  // window, drawn only when the pill is about this spot), Wind keeps the word for the hero's hour (low emphasis, v66).
+  const dup = { Score: '', Waves: '', Wind: windText(ph.wind, ph.windKind), Tide: '' };
+  const head = (n, unit) => `<div class="th"><span>${titleIcon(n, 17)}${n}${unit ? ` <i>${unit}</i>` : ''}</span>${dup[n] ? `<b class="lo">${esc(dup[n])}</b>` : ''}</div>`;
   // the cards are plain (owner: a tap anywhere on the board threw him to the spot screen); the hero and one explicit button
   // under the last card are the ways in, to the same day and peak hour
   return `<div class="trk2">${rowsT.map(([n, unit, g], i) => `<div class="card trkc">${head(n, unit)}${g}${i === 3 ? T.axis : ''}</div>`).join('')}</div>
@@ -238,7 +241,10 @@ function dbRowHtml(rec, alt) {
 const searchField = (n, active) => `<label class="search${ui.q ? ' has' : ''}">${ICON.search}
   <input id="q" type="search" placeholder="Search ${n} spots" value="${esc(ui.q)}" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search spots">
   <button class="clear press" type="button" aria-label="Clear search">${ICON.close}</button></label>${active ? '<button class="cancel press" type="button">Cancel</button>' : ''}`;
-const foot = () => `<footer class="foot"><div class="src"><span class="nw">Open-Meteo · ${ageSpan()} · ${buildTag()} ·</span> <span class="nw">height is our estimate at the break</span>${dbSource() === 'db' ? ' · <span class="nw">search: spot database</span>' : ''}</div></footer>`;
+const foot = () => `<footer class="foot"><div class="src">${sepLine(['Open-Meteo', ageSpan(), buildTag(), 'height is our estimate at the break', dbSource() === 'db' ? 'search: spot database' : ''])}</div></footer>`;
+// v66: the map is a normal item on Home, after the list: one row, the box it opens on (the one that holds the home base)
+const mapRow = () => `<a class="card maprow press" href="#/map"><span class="mapic" aria-hidden="true">${MAPIC}</span><span class="t"><b>Swell and wind map</b><span>${esc(BOX_UI[mapBoxKey(null, S.isIsraelBase())].label)}</span></span>${ICON.chev}</a>`;
+const MAPIC = '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M2.5,5.2 L8,3 L14,5.4 L19.5,3.2 L19.5,16.8 L14,19 L8,16.6 L2.5,18.8 Z M8,3 L8,16.6 M14,5.4 L14,19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 
 function render() {
   cache = new Map(); reach = null; bfMemo = new Map();
@@ -265,9 +271,9 @@ function render() {
     ${dayCard(H)}
     ${strip()}
     <div class="ctl"><div class="seg" role="group" aria-label="Time of day">${WINS.map(w => `<button class="press" aria-pressed="${w.id === ui.win}" data-win="${w.id}" aria-label="${tabAria(w)}">${tabText(w)}</button>`).join('')}</div></div>
-    <div class="cap"><span>${capText(all.length, W.w, tier(eff) === 'trend')}</span>
-      <button class="lk press" data-rating aria-label="Rating words">Rating words ${ICON.info}</button></div>
+    <div class="cap"><span>${capText(all.length, W.w, tier(eff) === 'trend')}</span></div>
     <div class="card rows" id="spotrows">${(ui.more ? all : all.slice(0, TOP)).map(rowHtml).join('')}${all.length > TOP ? `<button class="morebtn press" type="button" aria-expanded="${ui.more}" aria-controls="spotrows" data-more>${ui.more ? 'Show less' : `All ${all.length} spots`}${ICON.chev}</button>` : ''}</div>
+    ${mapRow()}
     ${foot()}
   </main>`;
   bind();
@@ -314,7 +320,6 @@ function bind() {
   app.querySelector('[data-clear]')?.addEventListener('click', () => { ui.q = ''; ctx.setQ({ q: null }); render(); focusQ(); });
   app.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { ui.day = +b.dataset.day; ui.dayPicked = true; ctx.setQ({ day: ui.day || null }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
   app.querySelectorAll('[data-win]').forEach(b => b.onclick = () => { ui.win = b.dataset.win; ctx.setQ({ win: ui.win === 'best' ? null : ui.win }); const x = app.querySelector('.strip')?.scrollLeft; render(); const st = app.querySelector('.strip'); if (st && x != null) st.scrollLeft = x; });
-  app.querySelector('[data-rating]')?.addEventListener('click', () => sheet('Rating words', ratingHtml(null)));
   app.querySelectorAll('[data-base]').forEach(b => b.onclick = baseSheet);
   app.querySelector('[data-best]')?.addEventListener('click', () => bestSheet(curChoice.pill));
   app.querySelector('[data-more]')?.addEventListener('click', () => {
